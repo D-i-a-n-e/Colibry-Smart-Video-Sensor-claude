@@ -56,7 +56,7 @@ With 160 × 120 input and 4× downscaling, the requested output is 40 × 30. The
 
 ## Current firmware ISP control setup
 
-In `person_count/firmware/camera_live/main.c`, `configure_isp_for_pag7920_mono()`:
+In `firmware/camera_live/main.c`, `configure_isp_for_pag7920_mono()`:
 - bypasses cropper,
 - bypasses Bayer2RGB,
 - bypasses RGB2GRAY,

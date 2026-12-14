@@ -4,7 +4,7 @@
 
 - Board: ASYGN Colibry EvalboardTiny
 - Sensor: PAG7920LT
-- Firmware: `person_count/firmware/camera_live/main.c`
+- Firmware: `firmware/camera_live/main.c`
 - Capture mode: one physical sensor frame; `CAMIF_PATTERN_TEST = 0`
 - Sensor mode reported by firmware: QQVGA, 160 × 120
 - Intended ISP output: 40 × 30 grayscale
@@ -53,7 +53,7 @@ The physical PAG7920LT camera remained connected to the Colibry board. A person 
 
 ### Commands used
 
-From `person_count/firmware/camera_live`:
+From `firmware/camera_live`:
 
 ```bash
 stty -F /dev/ttyUSB2 115200 raw -echo -ixon -ixoff cs8 -cstopb

@@ -1,4 +1,4 @@
-# Python environments and caches
+# Python
 .venv/
 venv/
 __pycache__/
@@ -12,29 +12,13 @@ __pycache__/
 *.tmp
 *.log
 
-# Generated model binaries (explicit exceptions below)
+# Training outputs and generated model binaries
+/models/
 *.tflite
 *.nnpa
 *.h5
 *.keras
-*.onnx
-!person_detector/models/colibry_person_detector_int8.tflite.nnpa
-!professor_tasks/task2_two_layer_cnn/model/simple_person_cnn.keras
-!professor_tasks/task2_two_layer_cnn/model/simple_person_cnn.tflite
+*.npz
 
 # Firmware build outputs
 build/
-
-# person_count: training outputs
-/person_count/models/
-
-# person_detector: downloaded / generated dataset files
-/person_detector/dataset/coco2017_annotations/
-/person_detector/dataset/coco_person_1000/processed/
-/person_detector/dataset/coco_person_1000/review_excluded/
-/person_detector/dataset/audit/*.jpg
-/person_detector/compiler_smoke/output/
-runs/
-
-# professor_tasks: local binary dataset
-/professor_tasks/task2_two_layer_cnn/dataset/

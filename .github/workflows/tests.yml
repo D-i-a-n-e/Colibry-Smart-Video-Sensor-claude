@@ -21,12 +21,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install dependencies
+        run: pip install "tensorflow-cpu==2.18.1" "tf_keras==2.18.0" numpy pillow scikit-learn
+
       - name: Compile all Python sources
-        run: python -m compileall -q person_count person_detector tools professor_tasks tests
+        run: python -m compileall -q training firmware tests
 
-      - name: Validate JSON configuration
-        run: python -m json.tool person_detector/compat/yolo_colibry_check.json > /dev/null
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
 
-      - name: Run dependency-light tests
-        run: |
-          python -m unittest -v tests.test_yolo_colibry_compat tests.test_colibry_person_training_contract
+      - name: Check the dataset and model (no training)
+        run: python training/train_own_count_cnn.py --check-only
