@@ -58,8 +58,8 @@ def main() -> int:
     )
     parser.add_argument(
         "--port",
-        default="ftdi://ftdi:4232hp:5:2/1",
-        help="PyFtdi JTAG interface URL",
+        default=None,
+        help="PyFtdi JTAG URL, e.g. ftdi://ftdi:4232hp/1 (default: found by the SDK)",
     )
     parser.add_argument("--frequency", type=int, default=400000)
     parser.add_argument("--address", type=lambda x: int(x, 0), default=0x20000)
@@ -173,7 +173,8 @@ def main() -> int:
                 except Exception as exc:
                     print(f"JTAG close warning: {exc!r}")
             else:
-                print("CRITICAL: JTAG API unavailable for automatic CPU restart.")
+                print("The probe connection failed before any flash access.")
+                print("If the board seems stuck, do a Wait Start reset (see README).")
 
         if not restart_ok:
             print("Check the board before attempting any further operation.")

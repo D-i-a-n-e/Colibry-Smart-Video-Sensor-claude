@@ -87,6 +87,16 @@ Testé sous Linux (Ubuntu, machine x86) avec la carte branchée en USB-C via la 
    s'écrivent donc `uv run make ...`, pour qu'ils trouvent `pyftdi`.
 4. **Compilateur C du PC** (`cc`/`gcc`) pour les tests unitaires.
 
+**Vérifier que le PC voit la carte** (sonde branchée en USB-C, interrupteur de la sonde sur JTAG) :
+```bash
+lsusb | grep 0403:6043          # doit afficher une ligne (FTDI)
+ls /dev/ttyUSB*                 # doit afficher /dev/ttyUSB0 à /dev/ttyUSB3
+```
+Si `lsusb` n'affiche rien : câble (il doit transmettre les données, pas seulement
+l'alimentation), autre port USB, ou périphérique non transmis à la machine virtuelle.
+Si `lsusb` voit la sonde mais qu'il n'y a pas de `/dev/ttyUSB*` : règles udev de l'étape 2
+absentes ou non rechargées ; rebrancher la carte après les avoir installées.
+
 Port série de la carte : `/dev/ttyUSB2`, 115200 bauds. Pour enregistrer le journal UART
 dans un terminal séparé :
 ```bash
