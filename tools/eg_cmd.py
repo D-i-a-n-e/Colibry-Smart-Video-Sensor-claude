@@ -11,6 +11,7 @@ this tool waits for that (the UART then shows EG_BG_CALIB / EG_COUNTS_RESET /
 EG_FPS_SET). Do not run it while uart_log.py run holds the FTDI (use 'uart_log.py cmd' then).
 """
 import argparse
+import os
 import sys
 import time
 from pathlib import Path
@@ -25,7 +26,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=("calib", "reset", "fps"))
     ap.add_argument("value", nargs="?", type=int)
-    ap.add_argument("--sdk", default=str(Path.home() / "colibryNPU_SDK"))
+    ap.add_argument("--sdk", default=os.environ.get("COLIBRY_SDK_PATH", str(Path.home() / "colibryNPU_SDK")))
     ap.add_argument("-p", default=None, help="FTDI URL (default: the SDK's)")
     a = ap.parse_args()
     if a.cmd == "fps" and not (a.value and 1 <= a.value <= 30):

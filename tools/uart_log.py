@@ -18,6 +18,7 @@ previous phase ends there. Kinds: empty, wait, walk_lr, walk_rl,
 sit, leave, prep (prep and expected '-' are not scored).
 """
 import argparse
+import os
 import json
 import sys
 import time
@@ -117,7 +118,7 @@ def main():
     r.add_argument("session", type=Path)
     r.add_argument("--tty", default="", help="read this kernel tty instead of pyftdi (no SPIS)")
     r.add_argument("--seconds", type=float, default=0)
-    r.add_argument("--sdk", default=str(Path.home() / "colibryNPU_SDK"))
+    r.add_argument("--sdk", default=os.environ.get("COLIBRY_SDK_PATH", str(Path.home() / "colibryNPU_SDK")))
     c = sub.add_parser("cmd")
     c.add_argument("session", type=Path)
     c.add_argument("words", nargs="+")

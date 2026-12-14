@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import importlib.util
 import sys
 from pathlib import Path
@@ -52,7 +53,8 @@ def main() -> int:
     parser.add_argument(
         "--sdk-root",
         type=Path,
-        default=Path.home() / "colibryNPU_SDK",
+        default=Path(os.environ.get("COLIBRY_SDK_PATH", Path.home() / "colibryNPU_SDK")),
+        help="SDK root (default: $COLIBRY_SDK_PATH or ~/colibryNPU_SDK)",
     )
     parser.add_argument(
         "--port",
@@ -150,24 +152,28 @@ def main() -> int:
         print("Read method: cache-invalidated RX FIFO reads; 256-byte transactions")
 
     finally:
-        print("\n===== CPU RESTART CLEANUP =====")
-        if api is None and reader is not None:
-            api = getattr(reader, "jtag_api", None)
-
-        if api is not None:
-            try:
-                api.cpu_restart()
-                restart_ok = True
-                print("CPU restart command sent (boot address 0x10000000).")
-            except Exception as exc:  # report cleanup failure explicitly
-                print(f"CRITICAL: CPU restart failed: {exc!r}")
-
-            try:
-                api.jtag.close()
-            except Exception as exc:
-                print(f"JTAG close warning: {exc!r}")
+        if reader is None:
+            # Failed before opening the probe (e.g. SDK not found): board untouched.
+            print("\nNothing was sent to the board.")
+            restart_ok = True
         else:
-            print("CRITICAL: JTAG API unavailable for automatic CPU restart.")
+            print("\n===== CPU RESTART CLEANUP =====")
+            if api is None:
+                api = getattr(reader, "jtag_api", None)
+            if api is not None:
+                try:
+                    api.cpu_restart()
+                    restart_ok = True
+                    print("CPU restart command sent (boot address 0x10000000).")
+                except Exception as exc:  # report cleanup failure explicitly
+                    print(f"CRITICAL: CPU restart failed: {exc!r}")
+
+                try:
+                    api.jtag.close()
+                except Exception as exc:
+                    print(f"JTAG close warning: {exc!r}")
+            else:
+                print("CRITICAL: JTAG API unavailable for automatic CPU restart.")
 
         if not restart_ok:
             print("Check the board before attempting any further operation.")

@@ -50,8 +50,20 @@ fichiers de [`results/`](results), état du projet [`docs/STATUS_2026-12-07.md`]
 
 Testé sous Linux (Ubuntu, machine x86) avec la carte branchée en USB-C via la ColibryProbe.
 
-1. **SDK ColibryNPU** d'ASYGN (fourni avec le kit, non redistribué ici) dans
-   `~/colibryNPU_SDK`, ou ailleurs avec `export COLIBRY_SDK_PATH=/chemin/du/SDK`.
+0. **Récupérer le projet** :
+   ```bash
+   git clone https://github.com/D-i-a-n-e/colibry-smart-video-sensor.git
+   cd colibry-smart-video-sensor
+   ```
+   (ou décompresser l'archive reçue et ouvrir un terminal dans ce dossier).
+   **Toutes les commandes de ce README se lancent depuis ce dossier**, sauf après `cd firmware`.
+1. **SDK ColibryNPU** d'ASYGN (fourni avec le kit, non redistribué ici). S'il n'est pas
+   dans `~/colibryNPU_SDK`, indiquer son emplacement (à refaire dans chaque nouveau
+   terminal, ou à ajouter à `~/.bashrc`) :
+   ```bash
+   export COLIBRY_SDK_PATH=/chemin/du/colibryNPU_SDK
+   ```
+   Le `Makefile` et les outils de `tools/` utilisent alors ce chemin.
    La chaîne de compilation RISC-V du SDK (`riscv32-corev-elf-gcc`) doit être dans le `PATH`.
 2. **Accès USB à la sonde** (FTDI 0403:6043) sans `sudo` (manuel utilisateur ASYGN, §3.3.2) :
    créer `/etc/udev/rules.d/99-asygn.rules` contenant
@@ -68,6 +80,7 @@ Testé sous Linux (Ubuntu, machine x86) avec la carte branchée en USB-C via la 
    source .venv/bin/activate
    pip install -r requirements.txt
    ```
+   Dans chaque nouveau terminal : `source .venv/bin/activate`.
 4. **Compilateur C du PC** (`cc`/`gcc`) pour les tests unitaires.
 
 Port série de la carte : `/dev/ttyUSB2`, 115200 bauds. Pour enregistrer le journal UART
