@@ -61,9 +61,27 @@ export does not prove NNPA compatibility: the compiler must still accept it.
 The exporter verifies the two trainable layers, parameter count, saved/reloaded weights and prediction parity.
 The four-class 71+111 export is kept separate from the historical three-class artifacts.
 
-## 4. Then
+## 4. Compile to NNPA
 
-Compile to NNPA, record the new size and SHA-256 in [../MODEL_ARTIFACTS.md](../MODEL_ARTIFACTS.md),
+The compiler rejects the trainer's `own_count_cnn_uint8.tflite`
+(`The layer SHAPE is unsupported`, from the Keras 3 Flatten). Compile the
+legacy H5 instead and let the compiler quantize it:
+
+```bash
+python3 person_count/training/make_calibration_npz.py --output person_count/models/calibration.npz
+cd person_count/models
+nnpa-compiler own_count_cnn_legacy.h5 --apply_ptq --calibration-npz calibration.npz \
+  --quant-output-dir . --quant-output-name own_count_cnn_uint8.tflite --verbose
+```
+
+(Pass `--output person_count/models/own_count_cnn_legacy.h5` to the exporter, or adjust the path.)
+Verified 2026-12-14: 19,392-byte NNPA, 8,426 cycles, ~0.5 µJ estimated. The
+quantized interface is **int8** (input scale 1/255, zero-point −128), unlike the
+historical uint8 3-class model: check host/board agreement before trusting board outputs.
+
+## 5. Then
+
+Record the new NNPA size and SHA-256 in [../MODEL_ARTIFACTS.md](../MODEL_ARTIFACTS.md),
 and only then update the firmware header checks, class count and output parser.
 The board firmware currently still embeds the historical 3-class NNPA.
 

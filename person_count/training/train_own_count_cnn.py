@@ -483,8 +483,8 @@ def main() -> None:
             "tflite_bytes": tflite_path.stat().st_size,
             "uint8_tflite_model": str(uint8_tflite_path),
             "uint8_tflite_bytes": uint8_tflite_path.stat().st_size,
-            "uint8_input_shape": list(input_detail["shape"]),
-            "uint8_output_shape": list(output_detail["shape"]),
+            "uint8_input_shape": [int(v) for v in input_detail["shape"]],
+            "uint8_output_shape": [int(v) for v in output_detail["shape"]],
             "uint8_input_quantization": {
                 "scale": float(input_scale), "zero_point": int(input_zero_point)
             },

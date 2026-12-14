@@ -51,6 +51,8 @@ Details: [person_count/README.md](person_count/README.md#status-as-of-2026-11-21
 - Colibry NPU compiler 0.2.1 (`nnpa-compiler model.tflite --verbose`).
 - Python: TensorFlow 2.18.x for training; [`requirements.txt`](requirements.txt) for dataset scripts; PyFtdi (SDK venv) for board tools.
 
+Step-by-step test guide (PC then board): [docs/TESTING.md](docs/TESTING.md).
+
 Run Python scripts **from the repository root**; build firmware from its own folder (`make all board=EVBTINY`).
 
 ## Safety rules
