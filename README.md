@@ -56,7 +56,8 @@ Testé sous Linux (Ubuntu, machine x86) avec la carte branchée en USB-C via la 
    cd colibry-smart-video-sensor
    ```
    (ou décompresser l'archive reçue et ouvrir un terminal dans ce dossier).
-   **Toutes les commandes de ce README se lancent depuis ce dossier**, sauf après `cd firmware`.
+   **Toutes les commandes de ce README se lancent depuis ce dossier** (le firmware se compile
+   avec `make -C firmware ...`, sans changer de dossier).
 1. **SDK ColibryNPU** d'ASYGN (fourni avec le kit, non redistribué ici). S'il n'est pas
    dans `~/colibryNPU_SDK`, indiquer son emplacement (à refaire dans chaque nouveau
    terminal, ou à ajouter à `~/.bashrc`) :
@@ -97,16 +98,24 @@ l'alimentation), autre port USB, ou périphérique non transmis à la machine vi
 Si `lsusb` voit la sonde mais qu'il n'y a pas de `/dev/ttyUSB*` : règles udev de l'étape 2
 absentes ou non rechargées ; rebrancher la carte après les avoir installées.
 
-Port série de la carte : `/dev/ttyUSB2`, 115200 bauds. Pour enregistrer le journal UART
-dans un terminal séparé :
+**Journal UART** (port `/dev/ttyUSB2`, 115200 bauds) : on le lit dans un **second terminal**,
+ouvert dans le dossier du projet, **avant** de lancer le programme sur la carte :
 ```bash
 stty -F /dev/ttyUSB2 115200 raw -echo -ixon -ixoff cs8 -cstopb -parenb
-cat /dev/ttyUSB2 | tee uart.log
+cat /dev/ttyUSB2 | tee uart.log        # Ctrl+C pour arrêter
 ```
 
-**Si la carte ne répond plus** (chargement bloqué) : « Wait Start » – maintenir PWR_OFF
-(sur la sonde), maintenir le bouton USER de la carte, relâcher PWR_OFF, puis relâcher USER,
-et relancer la commande.
+**« Wait Start »** : à faire si un chargement affiche `JTAG IDCODE: 0xffffffff` /
+`Unable to connect to Colibry target`, ou si la carte ne répond plus. Un programme déjà
+présent en flash (par exemple une version basse consommation qui met la puce en veille)
+peut empêcher la sonde de prendre la main ; « Wait Start » démarre la carte en attente :
+1. maintenir **PWR_OFF** (sur la sonde) ;
+2. maintenir le bouton **USER** de la carte ;
+3. relâcher PWR_OFF ;
+4. relâcher USER ;
+5. relancer la commande.
+
+Vérifier aussi que l'interrupteur de la sonde est sur **JTAG**.
 
 **Sécurité** : alimenter la carte soit par l'USB-C, soit par la batterie/EXT_VBAT, jamais
 les deux en même temps.
@@ -114,8 +123,7 @@ les deux en même temps.
 ## 2. Tests sans la carte
 
 ```bash
-cd firmware
-make test
+make -C firmware test
 ```
 Compile et lance sur le PC le post-traitement (`edgeguard_postproc.c` : décodage, NMS,
 suivi, comptage dans les deux sens, deux personnes croisées, rejet de l'oscillation sur la
@@ -133,42 +141,59 @@ Le firmware lit le modèle compilé dans la flash à l'adresse `0x20000`.
    ```
 2. Écrire le modèle :
    ```bash
-   cd firmware
-   uv run make nnpa bitstream=../model/edgeguard_v2_uint8.tflite.nnpa
+   uv run make -C firmware nnpa bitstream=../model/edgeguard_v2_uint8.tflite.nnpa
    ```
+   (`../model` : le chemin est lu depuis le dossier `firmware/`.)
 
 Pour revenir en arrière : `uv run python ${COLIBRY_SDK_PATH:-~/colibryNPU_SDK}/riscv_runtime/tools/bin_loader/colibry-flashtool.py flash_0x20000_backup.bin 0x20000 -i spi`.
 
 ## 4. Vérifier que la carte calcule la même chose que le PC
 
-Le mode `calibrate` prend une image de la caméra, lance une inférence sur le NNPA et envoie
-sur l'UART l'entrée et la sortie brutes du NNPA, puis s'arrête.
+Le mode `calibrate` prend une image de la caméra, lance une inférence sur le NNPA, envoie
+sur l'UART l'entrée et la sortie brutes du NNPA, puis s'arrête. Le modèle doit déjà être
+dans la flash (étape 3).
 
-```bash
-cd firmware
-make clean && make all board=EVBTINY mode=calibrate
-uv run make tosram                      # charge en SRAM et lance ; enregistrer l'UART dans uart_calib.log
-cd ..
-uv run python tools/calibrate_ofmap_layout.py firmware/uart_calib.log model/edgeguard_v2_uint8.tflite
-```
+1. Compiler :
+   ```bash
+   make -C firmware clean
+   make -C firmware all board=EVBTINY mode=calibrate
+   ```
+2. **Terminal 2** : enregistrer l'UART dans `uart_calib.log` (laisser tourner) :
+   ```bash
+   stty -F /dev/ttyUSB2 115200 raw -echo -ixon -ixoff cs8 -cstopb -parenb
+   cat /dev/ttyUSB2 | tee uart_calib.log
+   ```
+3. **Terminal 1** : charger et lancer (faire d'abord un « Wait Start » si la connexion échoue) :
+   ```bash
+   uv run make -C firmware tosram
+   ```
+   Attendre la ligne `EG_CALIBRATION_DONE` dans le terminal 2, puis **Ctrl+C** dans le
+   terminal 2.
+4. Comparer la carte et le PC :
+   ```bash
+   uv run python tools/calibrate_ofmap_layout.py uart_calib.log model/edgeguard_v2_uint8.tflite
+   ```
+
 Le script reconstruit l'image vue par le NNPA (`calib_frame.png`), la passe dans le modèle
 TFLite sur le PC et compare les deux sorties. Résultat attendu :
-`MATCH: board inference agrees with TFLite using layout ...`.
+`MATCH: board inference agrees with TFLite using layout HWC_PAD8`.
 
-Le `firmware/model_params.h` livré utilise la disposition mémoire `HWC_PAD8`. Si le script
-en indique une autre, régénérer le fichier :
+**Seulement si** le script indique une autre disposition que `HWC_PAD8` (celle du
+`firmware/model_params.h` livré), régénérer ce fichier avec le nom affiché, par exemple :
 ```bash
-uv run python training/gen_model_params.py model/edgeguard_v2_uint8.tflite --layout <DISPOSITION>
+uv run python training/gen_model_params.py model/edgeguard_v2_uint8.tflite --layout HWC
 ```
 
 Attention : `make clean` du SDK efface tout `firmware/build/` ; relancer ensuite `make all`.
 
 ## 5. Compter les entrées et les sorties
 
+Terminal 2 : journal UART, comme à l'étape 4 (`cat /dev/ttyUSB2 | tee uart_run.log`).
+Terminal 1 :
 ```bash
-cd firmware
-make clean && make all board=EVBTINY
-uv run make tosram
+make -C firmware clean
+make -C firmware all board=EVBTINY
+uv run make -C firmware tosram
 ```
 Après le démarrage, la carte apprend pendant ~5 s le fond de la scène : **le champ doit
 être vide**. Ensuite, sur l'UART :
@@ -221,10 +246,10 @@ présente sur le nRF.
 ## 7. Fonctionnement autonome et consommation
 
 ```bash
-cd firmware
-make clean && make all board=EVBTINY lp=5     # version basse consommation
-uv run make toflash                                   # démarre seule depuis la flash
-./build_lp.sh                                  # (option) toutes les étapes lp=0..5 dans bin/lp/
+make -C firmware clean
+make -C firmware all board=EVBTINY lp=5     # version basse consommation
+uv run make -C firmware toflash             # écrite en flash : la carte démarre seule
+firmware/build_lp.sh                        # (option) toutes les étapes lp=0..5 dans firmware/bin/lp/
 ```
 `lp=1..5` ajoute une économie à la fois (UART/LED coupés, SRAM réduite, horloge lente pendant
 la lecture caméra, 1 img/s quand personne n'est là, BLE par rafales). Avec `lp=5`, lancer
@@ -246,7 +271,7 @@ uv run python training/export_detector_int8.py --model runs/v3/edgeguard_detecto
        --images ~/edgeguard_data/processed/images/train --out model/edgeguard_v3_uint8.tflite --compile
 uv run python training/gen_model_params.py model/edgeguard_v3_uint8.tflite --layout HWC_PAD8
 ```
-puis `uv run make nnpa bitstream=../model/edgeguard_v3_uint8.tflite.nnpa` et l'étape 4.
+puis `uv run make -C firmware nnpa bitstream=../model/edgeguard_v3_uint8.tflite.nnpa` et l'étape 4.
 
 L'export force une quantification **uint8 par tenseur** : `nnpa-compiler` (0.2.1) ne gère
 pas la quantification par canal, qui donnerait silencieusement des résultats différents sur
