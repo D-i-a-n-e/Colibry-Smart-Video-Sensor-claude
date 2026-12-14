@@ -22,13 +22,15 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install "tensorflow-cpu==2.18.1" "tf_keras==2.18.0" numpy pillow scikit-learn
+        run: pip install numpy pillow
 
       - name: Compile all Python sources
-        run: python -m compileall -q training firmware tests
+        run: python -m compileall -q training tools receiver
 
-      - name: Run tests
-        run: python -m unittest discover -s tests -v
+      - name: Golden values of the background model are up to date (C == Python)
+        run: |
+          python tools/gen_bg_golden.py
+          git diff --exit-code firmware/test/bg_golden.h
 
-      - name: Check the dataset and model (no training)
-        run: python training/train_own_count_cnn.py --check-only
+      - name: Firmware post-processing and background unit tests (host C compiler)
+        run: make -C firmware test

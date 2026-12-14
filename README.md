@@ -1,194 +1,235 @@
-# Colibry Smart Video Sensor — comptage de personnes sur ColibryNPU
+# EdgeGuard – compteur d'entrées / sorties de personnes sur ColibryNPU
 
-Projet réalisé dans le cadre du **Challenge AIDGE 2026 (CEA / Embedded France), sujet « Smart Video
-Sensor »**, sur la carte **ASYGN Colibry Tiny Evalboard** (microcontrôleur RISC-V et accélérateur
-neuronal NNPA).
+Projet AIDGE Challenge, phase 2, sur la carte **ColibryNPU EvalboardTiny** d'ASYGN
+(caméra PAG7920LT, NPU « NNPA », processeur RISC-V, BLE nRF52832).
 
-Le projet compte les personnes présentes dans une image en niveaux de gris : un petit réseau de
-neurones convolutif (CNN) est entraîné sur PC avec notre propre jeu de photos, compilé pour le NNPA,
-puis exécuté sur la carte.
+La carte filme un passage, détecte les personnes avec un réseau de neurones exécuté sur
+le NNPA, les suit d'une image à l'autre et compte celles qui franchissent une ligne
+virtuelle dans un sens (**entrées**) ou dans l'autre (**sorties**). Les compteurs sont
+envoyés en Bluetooth Low Energy ; tout le traitement se fait sur la carte.
 
-```text
-.
-├── README.md                    ce fichier
-├── requirements.txt             dépendances Python (Python 3.12)
-├── dataset/                     nos photos 160x120 en niveaux de gris (archives ZIP) + description
-├── training/                    entraînement, export et préparation de la compilation (PC)
-│   ├── train_own_count_cnn.py
-│   ├── export_legacy_keras_for_colibry.py
-│   └── make_calibration_npz.py
-├── firmware/                    programmes C pour la carte (chargés en SRAM)
-│   ├── led_blinker/             test minimal : clignotement de la LED
-│   ├── camera_probe/            détection du capteur caméra
-│   ├── batch_inference/         inférence NNPA sur des images du dataset embarquées
-│   └── camera_live/             caméra → ISP → NNPA (en cours de mise au point)
-├── tests/                       tests automatiques (modèle et dataset)
-└── docs/
-    ├── TESTING.md               procédure de test complète, pas à pas
-    ├── MODEL_ARTIFACTS.md       tailles, empreintes SHA-256 et quantification des modèles
-    └── hardware/                notes de mise au point caméra / ISP
+```
+Caméra PAG7920LT 160x120 niveaux de gris (QQVGA), 8 img/s
+  -> CAMIF -> ISP -> NNPA : détecteur de personnes, entrée uint8 160x120x1,
+                            sortie uint8 grille 40x30x5 (objectness, x, y, w, h)
+  -> RISC-V : seuil de confiance -> NMS -> filtre des boîtes imbriquées
+              -> modèle de fond (rejette les fausses boîtes statiques, gère la lumière)
+              -> suivi (identifiants) -> franchissement de la ligne virtuelle
+  -> UART (journal) + LED USER (clignote à chaque passage)
+  -> BLE : balise 8 octets « entrées / sorties / personnes visibles »
 ```
 
-## 1. Le modèle
+## Résultats
 
-| Élément | Valeur |
+| | |
 |---|---|
-| Entrée | image 40 × 30 × 1 en niveaux de gris (image caméra 160 × 120 réduite 4×) |
-| Couches entraînables | exactement deux : `Conv2D(4 filtres, 3×3, ReLU)` → `Flatten` → `Dense(4)` |
-| Sortie | 4 classes : 1, 2, 3 ou 4 personnes visibles (19 244 paramètres) |
-| Compilation NNPA | 19 392 octets, 8 426 cycles par inférence, ≈ 0,5 µJ estimé par le compilateur |
+| Modèle | `edgeguard_v2` : 16 k paramètres, 8 blocs résiduels (convolutions depthwise 5x5) |
+| Format | TFLite **uint8** de bout en bout (entrée échelle 1/255, point zéro 0), quantification par tenseur |
+| Sur le NNPA | 18 112 octets, 1 269 976 cycles ≈ **32 ms** par inférence, ≈ 69 µJ (estimation du compilateur) |
+| Comptage, scènes de test jamais vues | 46 % des images exactes, **85 % à ±1 personne** (C du firmware, seuil 0,5) |
+| Sur la carte (2026-12-07) | pièce vide : 0 comptage sur 827 images ; allumage/extinction : 0 faux comptage ; BLE : entrées 3 / sorties 2, identiques au journal UART |
+| Consommation | estimée de 1,33 mW (`lp=0`) à 0,19 mW (`lp=5`, champ vide) ; **mesure PPK2 à faire** |
 
-Le modèle classe l'image entière : il ne produit pas de boîtes englobantes et n'a pas de classe
-« 0 personne ».
+Détails : rapport [`docs/EdgeGuard_Phase2_Report.pdf`](docs/EdgeGuard_Phase2_Report.pdf),
+fichiers de [`results/`](results), état du projet [`docs/STATUS_2026-12-07.md`](docs/STATUS_2026-12-07.md).
 
-## 2. Prérequis
+## Contenu du dossier
 
-**Matériel** : Colibry Tiny Evalboard avec son module caméra (PAG7920LT), Colibry Probe et câble USB-C.
-L'USB-C alimente les deux cartes : **ne jamais brancher de pile ou de batterie en même temps.**
+| Dossier | Contenu |
+|---|---|
+| [`firmware/`](firmware) | Code C de la carte : `main.c` (caméra, NNPA, LED, BLE, modes), `edgeguard_postproc.c/.h` (décodage, NMS, suivi, comptage), `eg_bg.c/.h` (modèle de fond), `app_config.h` (**tous les réglages**), `model_params.h` (quantification de la sortie, généré), `Makefile`, `build_lp.sh` (images basse consommation), `test/` (tests unitaires sur PC) |
+| [`model/`](model) | Modèle livré : `edgeguard_v2.keras` (flottant), `edgeguard_v2_uint8.tflite` (uint8), `edgeguard_v2_uint8.tflite.nnpa` (compilé pour le NNPA) |
+| [`training/`](training) | Ré-entraînement : `build_coco_160x120.py` (jeu COCO en 160x120 gris), `edgeguard_model.py` (architecture), `train_edgeguard.py`, `export_detector_int8.py` (Keras → TFLite uint8 + `nnpa-compiler`), `gen_model_params.py` (TFLite → `firmware/model_params.h`) |
+| [`dataset/`](dataset) | Nos 111 images 160x120 de scènes de passage, rangées par nombre de personnes (test de comptage, option `--own`), et les boîtes vérifiées à la main (`own_verified_labels.json`) |
+| [`tools/`](tools) | Outils PC pour la carte : vérification de l'inférence (`calibrate_ofmap_layout.py`), sauvegarde de la flash (`read_flash_backup.py`), journal UART et test de passage (`uart_log.py`, `walk_report.py`), commandes (`eg_cmd.py`), test « C == Python » du modèle de fond (`eg_bg.py`, `gen_bg_golden.py`) ; `nnpa_image.py`, `spis_fast.py`, `eg_uart.py` sont des modules partagés |
+| [`receiver/`](receiver) | Récepteur BLE sur l'ordinateur : page web (`edgeguard_ble_web.py` + `index.html`) ou terminal (`ble_receiver.py`) |
+| [`results/`](results) | Rapports d'entraînement et d'évaluation, comptage par image, rapport du compilateur NNPA, rejeu du firmware sur une scène |
+| [`docs/`](docs) | Rapport de phase 2, état au 2026-12-07, basse consommation et procédure PPK2 (`POWER.md`, `STAGE_C_RESULTS.md`) |
 
-**Logiciel** (Linux, testé sous Ubuntu) :
+## 1. Installation
 
-1. SDK ColibryNPU installé dans `~/colibryNPU_SDK`, et chaîne de compilation RISC-V
-   (`gcc-riscv32-corev-elf`), tous deux fournis par ASYGN.
-2. Règles udev de la Colibry Probe (manuel utilisateur, §3.3.2), puis
-   `sudo udevadm control --reload && sudo udevadm trigger`. Le fichier
-   `/etc/udev/rules.d/99-asygn.rules` doit contenir :
+Testé sous Linux (Ubuntu, machine x86) avec la carte branchée en USB-C via la ColibryProbe.
+
+1. **SDK ColibryNPU** d'ASYGN (fourni avec le kit, non redistribué ici) dans
+   `~/colibryNPU_SDK`, ou ailleurs avec `export COLIBRY_SDK_PATH=/chemin/du/SDK`.
+   La chaîne de compilation RISC-V du SDK (`riscv32-corev-elf-gcc`) doit être dans le `PATH`.
+2. **Accès USB à la sonde** (FTDI 0403:6043) sans `sudo` (manuel utilisateur ASYGN, §3.3.2) :
+   créer `/etc/udev/rules.d/99-asygn.rules` contenant
    ```text
    SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0403", ATTR{idProduct}=="6043", MODE="0666"
    SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6043", MODE="0666"
    ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6043", RUN+="/sbin/modprobe ftdi_sio", RUN+="/bin/sh -c 'echo 0403 6043 > /sys/bus/usb-serial/drivers/ftdi_sio/new_id'"
    ```
-3. Python **3.12** et les dépendances du projet :
+   puis `sudo udevadm control --reload && sudo udevadm trigger` et rebrancher la carte.
+   Sans ces règles, PyFtdi affiche `The device has no langid` ou `No FTDI SPI device found`.
+3. **Python 3.12** (TensorFlow 2.18 ne fonctionne pas avec Python 3.13) :
    ```bash
-   python3.12 -m venv ~/venvs/colibry
-   source ~/venvs/colibry/bin/activate
+   python3.12 -m venv .venv
+   source .venv/bin/activate
    pip install -r requirements.txt
    ```
-4. `picocom`, pour lire la console série de la carte.
+4. **Compilateur C du PC** (`cc`/`gcc`) pour les tests unitaires.
 
-Toutes les commandes Python se lancent **depuis la racine du dépôt**, avec l'environnement activé.
+Port série de la carte : `/dev/ttyUSB2`, 115200 bauds. Pour enregistrer le journal UART
+dans un terminal séparé :
+```bash
+stty -F /dev/ttyUSB2 115200 raw -echo -ixon -ixoff cs8 -cstopb -parenb
+cat /dev/ttyUSB2 | tee uart.log
+```
 
-## 3. Entraîner et compiler le modèle (sur PC)
+**Si la carte ne répond plus** (chargement bloqué) : « Wait Start » – maintenir PWR_OFF
+(sur la sonde), maintenir le bouton USER de la carte, relâcher PWR_OFF, puis relâcher USER,
+et relancer la commande.
+
+**Sécurité** : alimenter la carte soit par l'USB-C, soit par la batterie/EXT_VBAT, jamais
+les deux en même temps.
+
+## 2. Tests sans la carte
 
 ```bash
-# 1. Vérifier le dataset et le modèle (rien n'est écrit)
-python training/train_own_count_cnn.py --check-only
+cd firmware
+make test
+```
+Compile et lance sur le PC le post-traitement (`edgeguard_postproc.c` : décodage, NMS,
+suivi, comptage dans les deux sens, deux personnes croisées, rejet de l'oscillation sur la
+ligne, objets statiques…) et le modèle de fond (`eg_bg.c`, comparé image par image à
+sa copie Python `tools/eg_bg.py`). Résultat attendu : `All tests passed` et
+`test_bg: all passed`.
 
-# 2. Entraîner → models/four_class_71plus111_group_split/
-python training/train_own_count_cnn.py --epochs 40
+## 3. Mettre le modèle dans la flash de la carte
 
-# 3. Export au format Keras « legacy » (.h5) lu par le compilateur
-python training/export_legacy_keras_for_colibry.py --output models/own_count_cnn_legacy.h5
+Le firmware lit le modèle compilé dans la flash à l'adresse `0x20000`.
 
-# 4. Images de calibration pour la quantification
-python training/make_calibration_npz.py --output models/calibration.npz
+1. **Sauvegarder** d'abord la zone qui va être écrasée (lecture seule) :
+   ```bash
+   python tools/read_flash_backup.py --address 0x20000 --size 0x10000 --output flash_0x20000_backup.bin
+   ```
+2. Écrire le modèle :
+   ```bash
+   cd firmware
+   make nnpa bitstream=../model/edgeguard_v2_uint8.tflite.nnpa
+   ```
 
-# 5. Quantification et compilation pour le NNPA → models/own_count_cnn_uint8.tflite.nnpa
-cd models
-nnpa-compiler own_count_cnn_legacy.h5 --apply_ptq --calibration-npz calibration.npz \
-  --quant-output-dir . --quant-output-name own_count_cnn_uint8.tflite --verbose
+Pour revenir en arrière : `python ~/colibryNPU_SDK/riscv_runtime/tools/bin_loader/colibry-flashtool.py flash_0x20000_backup.bin 0x20000 -i spi`.
+
+## 4. Vérifier que la carte calcule la même chose que le PC
+
+Le mode `calibrate` prend une image de la caméra, lance une inférence sur le NNPA et envoie
+sur l'UART l'entrée et la sortie brutes du NNPA, puis s'arrête.
+
+```bash
+cd firmware
+make clean && make all board=EVBTINY mode=calibrate
+make tosram                      # charge en SRAM et lance ; enregistrer l'UART dans uart_calib.log
 cd ..
+python tools/calibrate_ofmap_layout.py firmware/uart_calib.log model/edgeguard_v2_uint8.tflite
+```
+Le script reconstruit l'image vue par le NNPA (`calib_frame.png`), la passe dans le modèle
+TFLite sur le PC et compare les deux sorties. Résultat attendu :
+`MATCH: board inference agrees with TFLite using layout ...`.
+
+Le `firmware/model_params.h` livré utilise la disposition mémoire `HWC_PAD8`. Si le script
+en indique une autre, régénérer le fichier :
+```bash
+python training/gen_model_params.py model/edgeguard_v2_uint8.tflite --layout <DISPOSITION>
 ```
 
-Points importants :
+Attention : `make clean` du SDK efface tout `firmware/build/` ; relancer ensuite `make all`.
 
-- La validation garde des **scènes entières** hors de l'entraînement, pour éviter que des images
-  voisines d'une même scène se retrouvent des deux côtés. Les métriques et la matrice de
-  confusion sont dans `models/four_class_71plus111_group_split/experiment_report.json`.
-- Il faut compiler le `.h5` comme indiqué : le compilateur refuse le fichier `.tflite` écrit
-  directement par l'entraînement (`The layer SHAPE is unsupported`).
-- Le modèle quantifié par le compilateur a une entrée et une sortie **int8** (l'ancien modèle 3 classes
-  était en uint8). Il faut vérifier que la carte et le PC donnent la même prédiction avant d'utiliser
-  ce modèle sur la carte (voir `docs/TESTING.md`, étape 7).
-
-## 4. Exécuter sur la carte
-
-Brancher la carte, puis ouvrir la console série dans un second terminal :
+## 5. Compter les entrées et les sorties
 
 ```bash
-picocom -b 115200 --imap lfcrlf /dev/ttyUSB2
+cd firmware
+make clean && make all board=EVBTINY
+make tosram
+```
+Après le démarrage, la carte apprend pendant ~5 s le fond de la scène : **le champ doit
+être vide**. Ensuite, sur l'UART :
+```
+F 12 dets=1 visible=1 in=3 out=1 total=4     (une ligne par image + les boîtes)
+CROSSING ...                                  (à chaque passage compté)
+EG_BLE C seq=.. in=3 out=1 visible=1          (message BLE envoyé)
+```
+La LED USER clignote à chaque passage compté. Test : passer N fois dans chaque sens devant
+la caméra et comparer avec `in` / `out`.
+
+Réglages dans [`firmware/app_config.h`](firmware/app_config.h) (recompiler après modification) :
+
+| Réglage | Rôle | Valeur |
+|---|---|---|
+| `EG_LINE_ORIENT`, `EG_LINE_POS_PX` | ligne virtuelle (verticale/horizontale, position en pixels) | verticale, x = 80 |
+| `EG_SCORE_THRESHOLD` | seuil de détection (monter s'il y a de fausses boîtes, baisser si des personnes sont manquées) | 0,50 |
+| `EG_VIDEO_FPS` | images par seconde au démarrage | 8 |
+| `EG_BLE_HEARTBEAT_MS` | renvoi périodique des compteurs en BLE | 10 s |
+
+Commandes pendant le fonctionnement (par la sonde, canal SPIS) :
+```bash
+python tools/eg_cmd.py calib     # réapprendre le fond (champ vide !)
+python tools/eg_cmd.py reset     # remettre les compteurs à 0
+python tools/eg_cmd.py fps 4     # changer la cadence de la caméra
 ```
 
-Chaque firmware se compile et se charge **en mémoire SRAM** depuis son dossier :
+Test de passage noté automatiquement (facultatif) : enregistrer la session, annoncer chaque
+phase avec ce qui est attendu, puis produire le rapport :
+```bash
+python tools/uart_log.py run sessions/test1                          # terminal 1, jusqu'à Ctrl+C
+python tools/uart_log.py mark sessions/test1 "2 passages G->D" walk_lr 2 0 60   # terminal 2
+python tools/walk_report.py sessions/test1
+```
+
+## 6. Recevoir les compteurs en Bluetooth
+
+Sur un ordinateur avec Bluetooth (`pip install bleak`) :
+```bash
+python receiver/edgeguard_ble_web.py --demo   # test de la page sans carte
+python receiver/edgeguard_ble_web.py          # page sur http://127.0.0.1:8080
+python receiver/ble_receiver.py               # ou affichage dans le terminal
+```
+Trame (8 octets après l'identifiant constructeur `0xABAA`, petit-boutiste) :
+`0xAC 0x54 | seq | entrées (u16) | sorties (u16) | visibles (u8)`.
+Envoyée au démarrage, à chaque passage, à la remise à zéro et toutes les 10 s.
+L'application nRF52832 d'ASYGN livrée avec le kit (`40_video_numbers_ble`) doit être
+présente sur le nRF.
+
+## 7. Fonctionnement autonome et consommation
 
 ```bash
-make clean all board=EVBTINY tosram     # led_blinker et camera_probe ; voir ci-dessous pour les deux autres
+cd firmware
+make clean && make all board=EVBTINY lp=5     # version basse consommation
+make toflash                                   # démarre seule depuis la flash
+./build_lp.sh                                  # (option) toutes les étapes lp=0..5 dans bin/lp/
 ```
+`lp=1..5` ajoute une économie à la fois (UART/LED coupés, SRAM réduite, horloge lente pendant
+la lecture caméra, 1 img/s quand personne n'est là, BLE par rafales). Avec `lp=5`, lancer
+le récepteur avec `--heartbeat 30`.
 
-Le chargement en SRAM n'écrit rien en Flash : on ne perd rien en débranchant la carte. **Ne pas
-utiliser `make toflash` ni `make nnpa`** : la Flash (secteur `0x20000`) contient un ancien modèle et des
-données d'origine dont nous gardons des sauvegardes. Si la carte ne répond plus, la remettre en
-mode « Wait Start » : maintenir PWR_OFF (Probe), maintenir le bouton User (Evalboard), relâcher
-PWR_OFF, puis relâcher User.
+Mesure au PPK2 : mode Source Meter, 2 V sur EXT_VBAT/GND (J2), **sonde débranchée**, carte
+démarrant depuis la flash. Procédure complète et estimations dans [`docs/POWER.md`](docs/POWER.md).
 
-| Ordre | Firmware | Ce qu'il fait | Résultat attendu |
-|---|---|---|---|
-| 1 | `firmware/led_blinker` | Fait clignoter la LED utilisateur | LED rouge : 300 ms allumée, 300 ms éteinte |
-| 2 | `firmware/camera_probe` | Alimente et détecte le capteur caméra | `CAMERA_DETECTION_RESULT: PAG7920LT`, `CAMERA_INITIALIZATION: SUCCESS` |
-| 3 | `firmware/batch_inference` | Copie le modèle dans le NNPA, puis classe jusqu'à 16 images embarquées | Une ligne `RESULT,index,attendu,prédit,logits…` par image |
-| 4 | `firmware/camera_live` | Caméra → ISP (réduction 160×120 vers 40×30) → NNPA | En cours : relevé des registres caméra/ISP (voir § 6) |
+## 8. Ré-entraîner le modèle (facultatif)
 
-Pour `camera_live` : `make clean`, puis `make prepare-model NNPA_MODEL=/chemin/vers/modele.nnpa`, puis `make all board=EVBTINY tosram`.
-
-Le firmware `batch_inference` nécessite le fichier `.nnpa` du modèle et l'archive du dataset :
+Le modèle livré dans `model/` suffit pour les étapes 3 à 7.
 
 ```bash
-cd firmware/batch_inference
-make clean          # avant prepare-data : « clean » efface tout build/, y compris l'en-tête généré
-make prepare-data PYTHON=$(which python) NNPA=/chemin/vers/modele.nnpa BATCH_START=0 BATCH_SIZE=16
-make check-inputs NNPA=/chemin/vers/modele.nnpa
-make all board=EVBTINY tosram
-# après les 5 lots (BATCH_START = 0, 16, 32, 48, 64), UART enregistrée dans build/batch_0N_uart.log :
-python summarize_batch_results.py build/batch_0*_uart.log --csv build/all_71_board_results.csv
+python training/build_coco_160x120.py      # ~/edgeguard_data/processed : COCO en 160x120 gris + boîtes
+unzip dataset/OWN_Dataset_71plus111_Deduplicated_Scene_Frames_160x120.zip -d ~/edgeguard_data/own
+python training/train_edgeguard.py --dataset ~/edgeguard_data/processed \
+       --own ~/edgeguard_data/own --out runs/v3 --epochs 25 --lr 5e-4 --init model/edgeguard_v2.keras
+python training/export_detector_int8.py --model runs/v3/edgeguard_detector.keras \
+       --images ~/edgeguard_data/processed/images/train --out model/edgeguard_v3_uint8.tflite --compile
+python training/gen_model_params.py model/edgeguard_v3_uint8.tflite --layout HWC_PAD8
 ```
+puis `make nnpa bitstream=../model/edgeguard_v3_uint8.tflite.nnpa` et l'étape 4.
 
-Ce firmware et `camera_live` sont encore écrits pour l'**ancien modèle à 3 classes** : ils vérifient
-la taille et l'empreinte SHA-256 de ce modèle et attendent 3 sorties (voir `docs/MODEL_ARTIFACTS.md`).
-Pour les utiliser avec le modèle 4 classes, il faut mettre à jour ensemble l'empreinte attendue
-(`generate_board_data.py`, `generate_nnpa_header.py`), le nombre de classes (`main.c`) et l'analyse
-des résultats (`summarize_batch_results.py`).
+L'export force une quantification **uint8 par tenseur** : `nnpa-compiler` (0.2.1) ne gère
+pas la quantification par canal, qui donnerait silencieusement des résultats différents sur
+la carte.
 
-Chaque dossier `firmware/*/` a un README détaillé (commandes exactes, messages UART attendus).
+## Limites connues
 
-## 5. Résultats obtenus
-
-Le test sur carte du 18/11/2026 a été fait avec le modèle à 3 classes, entraîné sur 71 images,
-chargé en SRAM.
-
-- Le modèle s'exécute sur le NNPA, et la carte donne la même classe que le modèle quantifié sur PC.
-- Sur les 71 images, en 5 lots : **68/71 correctes (95,8 %)**. Les 3 erreurs sont des sous-comptages.
-
-| Réel \ Prédit | 1 personne | 2 personnes | 3 personnes |
-|---|---:|---:|---:|
-| 1 personne (59) | 59 | 0 | 0 |
-| 2 personnes (8) | 2 | 6 | 0 |
-| 3 personnes (4) | 0 | 1 | 3 |
-
-Ces images avaient servi au développement du modèle : ce résultat montre que la chaîne fonctionne,
-ce n'est pas une mesure de précision sur des images nouvelles.
-
-- La caméra PAG7920LT est détectée et initialisée. En mode vidéo, son compteur d'images avance
-  à la cadence demandée, de 1 à 150 images/s.
-
-## 6. Limites et travail restant
-
-1. **Capture caméra** : la dernière capture a échoué (`ISP_SCALER_PSB_ERR=1`,
-   `CAMIF_DATA_FIFO_OVERFLOW=1`, image invalide). Le suivi est dans `docs/hardware/`.
-2. Intégrer le modèle 4 classes dans les firmwares, puis le valider sur la carte.
-3. Collecter davantage de scènes indépendantes (2 à 4 personnes, scènes vides).
-4. Pas encore réalisé : tracking, comptage au franchissement d'une ligne, envoi BLE, démarrage
-   autonome depuis la Flash, mesure de consommation.
-
-## 7. Tests
-
-```bash
-python -m unittest discover -s tests -v     # forme du modèle, contenu du dataset, séparation par scène
-```
-
-La procédure complète, du PC jusqu'à la carte, est dans [docs/TESTING.md](docs/TESTING.md).
-
-## Données
-
-Le dossier `dataset/` contient des photos de l'équipe, réduites en 160 × 120 niveaux de gris.
-Sa description, la convention de nommage et les comptes par classe sont dans
-[dataset/README.md](dataset/README.md).
+- Les personnes qui traversent de droite à gauche sont parfois détectées trop tard (déjà
+  passées la ligne) et ne sont pas comptées ; une personne très proche de la caméra peut
+  être prise pour un changement de lumière.
+- Le modèle est entraîné surtout sur COCO et nos photos au téléphone ; un jeu d'images
+  prises avec la caméra de la carte, sur le lieu final, améliorerait le comptage.
+- La consommation est estimée, pas encore mesurée au PPK2.

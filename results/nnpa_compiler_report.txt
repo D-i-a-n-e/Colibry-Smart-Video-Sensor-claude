@@ -1,0 +1,105 @@
+*** INFO: Colibry NPU compiler version: 0.2.1
+*** INFO: Running extractor...
+*** INFO: TFLite model constraints check passed.
+*** INFO: Found layer 1: QUANTIZE
+*** INFO: Found layer 2: CONV_2D
+*** INFO: Found layer 3: DEPTHWISE_CONV_2D
+*** INFO: Found layer 4: CONV_2D
+*** INFO: Found layer 5: DEPTHWISE_CONV_2D
+*** INFO: Found layer 6: CONV_2D
+*** INFO: Found layer 7: ADD
+*** INFO: Found layer 8: DEPTHWISE_CONV_2D
+*** INFO: Found layer 9: CONV_2D
+*** INFO: Found layer 10: ADD
+*** INFO: Found layer 11: DEPTHWISE_CONV_2D
+*** INFO: Found layer 12: CONV_2D
+*** INFO: Found layer 13: ADD
+*** INFO: Found layer 14: DEPTHWISE_CONV_2D
+*** INFO: Found layer 15: CONV_2D
+*** INFO: Found layer 16: ADD
+*** INFO: Found layer 17: DEPTHWISE_CONV_2D
+*** INFO: Found layer 18: CONV_2D
+*** INFO: Found layer 19: ADD
+*** INFO: Found layer 20: DEPTHWISE_CONV_2D
+*** INFO: Found layer 21: CONV_2D
+*** INFO: Found layer 22: ADD
+*** INFO: Found layer 23: DEPTHWISE_CONV_2D
+*** INFO: Found layer 24: CONV_2D
+*** INFO: Found layer 25: ADD
+*** INFO: Found layer 26: DEPTHWISE_CONV_2D
+*** INFO: Found layer 27: CONV_2D
+*** INFO: Found layer 28: ADD
+*** INFO: Found layer 29: CONV_2D
+*** INFO: Found layer 30: QUANTIZE
+__________________________________________________________________________________________
+Layer name          Weights #      Data #              Cycles #            MACs #              
+==========================================================================================
+edgeguard_detector/stem_conv/Relu;edgeguard_detector/stem_conv/BiasAdd;edgeguard_detector/stem_conv/Conv2D;edgeguard_detector/stem_conv/BiasAdd/ReadVariableOp1192            76800               48012               768000              
+__________________________________________________________________________________________
+edgeguard_detector/downsample_dw/Relu;edgeguard_detector/downsample_dw/BiasAdd;edgeguard_detector/downsample_dw/depthwise;edgeguard_detector/downsample_dw/BiasAdd/ReadVariableOp1192            19200               12012               192000              
+__________________________________________________________________________________________
+edgeguard_detector/expand_pw/Relu;edgeguard_detector/expand_pw/BiasAdd;edgeguard_detector/expand_pw/Conv2D;edgeguard_detector/expand_pw/BiasAdd/ReadVariableOp1608            38400               38416               652800              
+__________________________________________________________________________________________
+edgeguard_detector/dw_1/Relu;edgeguard_detector/dw_1/BiasAdd;edgeguard_detector/dw_1/depthwise;edgeguard_detector/dw_1/BiasAdd/ReadVariableOp1896            38400               62416               998400              
+__________________________________________________________________________________________
+edgeguard_detector/pw_1/BiasAdd;edgeguard_detector/pw_1/Conv2D;edgeguard_detector/pw_1/BiasAdd/ReadVariableOp11120           38400               76816               1267200             
+__________________________________________________________________________________________
+edgeguard_detector/relu_1/Relu;edgeguard_detector/add_1/add3              38400               4808                76800               
+__________________________________________________________________________________________
+edgeguard_detector/dw_2/Relu;edgeguard_detector/dw_2/BiasAdd;edgeguard_detector/dw_2/depthwise;edgeguard_detector/dw_2/BiasAdd/ReadVariableOp1896            38400               62416               998400              
+__________________________________________________________________________________________
+edgeguard_detector/pw_2/BiasAdd;edgeguard_detector/pw_2/Conv2D;edgeguard_detector/pw_2/BiasAdd/ReadVariableOp11120           38400               76816               1267200             
+__________________________________________________________________________________________
+edgeguard_detector/relu_2/Relu;edgeguard_detector/add_2/add3              38400               4808                76800               
+__________________________________________________________________________________________
+edgeguard_detector/dw_3/Relu;edgeguard_detector/dw_3/BiasAdd;edgeguard_detector/dw_3/depthwise;edgeguard_detector/dw_3/BiasAdd/ReadVariableOp1896            38400               62416               998400              
+__________________________________________________________________________________________
+edgeguard_detector/pw_3/BiasAdd;edgeguard_detector/pw_3/Conv2D;edgeguard_detector/pw_3/BiasAdd/ReadVariableOp11120           38400               76816               1267200             
+__________________________________________________________________________________________
+edgeguard_detector/relu_3/Relu;edgeguard_detector/add_3/add3              38400               4808                76800               
+__________________________________________________________________________________________
+edgeguard_detector/dw_4/Relu;edgeguard_detector/dw_4/BiasAdd;edgeguard_detector/dw_4/depthwise;edgeguard_detector/dw_4/BiasAdd/ReadVariableOp1896            38400               62416               998400              
+__________________________________________________________________________________________
+edgeguard_detector/pw_4/BiasAdd;edgeguard_detector/pw_4/Conv2D;edgeguard_detector/pw_4/BiasAdd/ReadVariableOp11120           38400               76816               1267200             
+__________________________________________________________________________________________
+edgeguard_detector/relu_4/Relu;edgeguard_detector/add_4/add3              38400               4808                76800               
+__________________________________________________________________________________________
+edgeguard_detector/dw_5/Relu;edgeguard_detector/dw_5/BiasAdd;edgeguard_detector/dw_5/depthwise;edgeguard_detector/dw_5/BiasAdd/ReadVariableOp1896            38400               62416               998400              
+__________________________________________________________________________________________
+edgeguard_detector/pw_5/BiasAdd;edgeguard_detector/pw_5/Conv2D;edgeguard_detector/pw_5/BiasAdd/ReadVariableOp11120           38400               76816               1267200             
+__________________________________________________________________________________________
+edgeguard_detector/relu_5/Relu;edgeguard_detector/add_5/add3              38400               4808                76800               
+__________________________________________________________________________________________
+edgeguard_detector/dw_6/Relu;edgeguard_detector/dw_6/BiasAdd;edgeguard_detector/dw_6/depthwise;edgeguard_detector/dw_6/BiasAdd/ReadVariableOp1896            38400               62416               998400              
+__________________________________________________________________________________________
+edgeguard_detector/pw_6/BiasAdd;edgeguard_detector/pw_6/Conv2D;edgeguard_detector/pw_6/BiasAdd/ReadVariableOp11120           38400               76816               1267200             
+__________________________________________________________________________________________
+edgeguard_detector/relu_6/Relu;edgeguard_detector/add_6/add3              38400               4808                76800               
+__________________________________________________________________________________________
+edgeguard_detector/dw_7/Relu;edgeguard_detector/dw_7/BiasAdd;edgeguard_detector/dw_7/depthwise;edgeguard_detector/dw_7/BiasAdd/ReadVariableOp1896            38400               62416               998400              
+__________________________________________________________________________________________
+edgeguard_detector/pw_7/BiasAdd;edgeguard_detector/pw_7/Conv2D;edgeguard_detector/pw_7/BiasAdd/ReadVariableOp11120           38400               76816               1267200             
+__________________________________________________________________________________________
+edgeguard_detector/relu_7/Relu;edgeguard_detector/add_7/add3              38400               4808                76800               
+__________________________________________________________________________________________
+edgeguard_detector/dw_8/Relu;edgeguard_detector/dw_8/BiasAdd;edgeguard_detector/dw_8/depthwise;edgeguard_detector/dw_8/BiasAdd/ReadVariableOp1896            38400               62416               998400              
+__________________________________________________________________________________________
+edgeguard_detector/pw_8/BiasAdd;edgeguard_detector/pw_8/Conv2D;edgeguard_detector/pw_8/BiasAdd/ReadVariableOp11120           38400               76816               1267200             
+__________________________________________________________________________________________
+edgeguard_detector/relu_8/Relu;edgeguard_detector/add_8/add3              38400               4808                76800               
+__________________________________________________________________________________________
+StatefulPartitionedCall:01175            6000                19210               198000              
+__________________________________________________________________________________________
+                                                                                          
+Total               17319          -                   1269976             20550000            
+__________________________________________________________________________________________
+*** INFO: Inference requires 7200 data words 8 data buffer.
+*** INFO: Parameter sfin=255, offin=0
+*** INFO: Configuration scaling_din=4096, offset_din=0
+*** INFO: The NNPA model configuration uses 18112 bytes, 1132 words, 2 buffers.
+*** INFO: Inference requires 1269976 cycles
+*** INFO: Power Consumption (rough estimation, VDD=0.8V): 68.7 uJ per inference
+*** INFO: The NNPA model configuration + data fits the Colibry memory constraints
+*** INFO: Start Evaluating the NNPA model on VWW Person Classification dataset
+*** INFO: Model ID is 0xF90F
+*** INFO: Writing file edgeguard_v2_uint8.tflite.nnpa

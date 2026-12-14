@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Verify on-board inference and find the NNPA output memory layout.
+
+1. Build and run the firmware with `make all board=EVBTINY mode=calibrate`,
+   capturing UART to a log (see README). The firmware grabs one camera frame,
+   runs the NNPA, and dumps the raw NNPA input and output memory.
+2. Run:
+     python tools/calibrate_ofmap_layout.py uart_calib.log model/edgeguard_v2_uint8.tflite
+
+The script rebuilds the exact camera frame the NNPA saw, runs the same frame
+through the TFLite model on the PC, and compares the board output with the PC
+output for every supported memory layout. A match proves end-to-end inference
+on the board is correct (roadmap step 3); the best layout name goes into
+model_params.h via `gen_model_params.py --layout <NAME>`.
+"""
+import argparse
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from nnpa_image import descramble_nnpa_image  # noqa: E402
+
+GRID_H, GRID_W, CH = 30, 40, 5
+
+
+HEX = set("0123456789abcdefABCDEF")
+_HEXB = b"0123456789abcdef"
+
+
+def _build_repair():
+    """Map each byte to the hex digit it was before a single bit flip.
+
+    The UART link flips single high bits: bit 7 on letters ('f'->0xE6), bit 6 on
+    digits ('2'->'r'), rarely bit 5 ('f'->'F'). Bytes like 'r' are one bit away
+    from both '2' (bit 6) and 'b' (bit 4), so flips are tried in that observed
+    order of likelihood (7, 6, 5, then the rest). Anything else stays None.
+    """
+    table = [None] * 256
+    for b in range(256):
+        if b in _HEXB:
+            table[b] = chr(b)
+            continue
+        for bit in (7, 6, 5, 4, 3, 2, 1, 0):
+            if (b ^ (1 << bit)) in _HEXB:
+                table[b] = chr(b ^ (1 << bit))
+                break
+    return table
+
+
+_REPAIR = _build_repair()
+
+
+def repair_hex(line: str) -> str:
+    """Repair single-bit flips in a hex line read as latin-1 (1 char == 1 byte)."""
+    return "".join(_REPAIR[ord(c)] or "?" if ord(c) < 256 else "?" for c in line)
+
+
+def parse_blocks(text: str):
+    """Return [(declared_len, bytes, valid_mask)] for every *_BEGIN ... *_END block.
+
+    The UART flips single bits in ~5% of characters; repair_hex() undoes those
+    (see _build_repair). Markers are matched loosely, and each 64-byte hex line is decoded on its own: a line of the right
+    length with a bad character loses only that byte; a line of the wrong length
+    is masked as a whole. Nothing shifts, so one bad character cannot corrupt the
+    rest of the dump.
+    """
+    lines = text.splitlines()
+    blocks, i = [], 0
+    while i < len(lines):
+        m = re.search(r"_BEGIN (\d+)", lines[i])
+        if not m:
+            i += 1
+            continue
+        n = int(m.group(1))
+        data = np.zeros(n, np.uint8)
+        valid = np.zeros(n, bool)
+        pos = 0
+        i += 1
+        while i < len(lines) and "_END" not in lines[i] and "END" not in lines[i][-6:] and pos < n:
+            ln = repair_hex(lines[i].strip())
+            want = min(128, 2 * (n - pos))
+            if len(ln) == want:
+                for k in range(want // 2):
+                    pair = ln[2 * k: 2 * k + 2]
+                    if pair[0] in HEX and pair[1] in HEX:
+                        data[pos + k] = int(pair, 16)
+                        valid[pos + k] = True
+            pos += want // 2
+            i += 1
+        blocks.append((n, data, valid))
+    return blocks
+
+
+def layout_views(raw: np.ndarray):
+    need = {"HWC": GRID_H * GRID_W * CH, "CHW": GRID_H * GRID_W * CH,
+            "HWC_PAD8": GRID_H * GRID_W * 8, "HWC_PAD16": GRID_H * GRID_W * 16}
+    out = {}
+    if len(raw) >= need["HWC"]:
+        out["HWC"] = raw[: need["HWC"]].reshape(GRID_H, GRID_W, CH)
+        out["CHW"] = raw[: need["CHW"]].reshape(CH, GRID_H, GRID_W).transpose(1, 2, 0)
+    if len(raw) >= need["HWC_PAD8"]:
+        out["HWC_PAD8"] = raw[: need["HWC_PAD8"]].reshape(GRID_H, GRID_W, 8)[..., :CH]
+    if len(raw) >= need["HWC_PAD16"]:
+        out["HWC_PAD16"] = raw[: need["HWC_PAD16"]].reshape(GRID_H, GRID_W, 16)[..., :CH]
+    return out
+
+
+def run_tflite(model: Path, img: np.ndarray) -> np.ndarray:
+    try:
+        from tflite_runtime.interpreter import Interpreter  # type: ignore
+    except ImportError:
+        import tensorflow as tf  # type: ignore
+        Interpreter = tf.lite.Interpreter
+    interp = Interpreter(model_path=str(model))
+    interp.allocate_tensors()
+    i, o = interp.get_input_details()[0], interp.get_output_details()[0]
+    x = img[None, :, :, None]
+    if i["dtype"] == np.uint8:
+        x = x.astype(np.uint8)
+    else:  # int8 or float model
+        scale, zp = i["quantization"]
+        f = x.astype(np.float32) / 255.0
+        x = np.clip(np.round(f / scale + zp), -128, 127).astype(i["dtype"]) if scale else f
+    interp.set_tensor(i["index"], x)
+    interp.invoke()
+    return interp.get_tensor(o["index"])[0]
+
+
+def output_quant(model: Path):
+    try:
+        from tflite_runtime.interpreter import Interpreter  # type: ignore
+    except ImportError:
+        import tensorflow as tf  # type: ignore
+        Interpreter = tf.lite.Interpreter
+    scale, zp = Interpreter(model_path=str(model)).get_output_details()[0]["quantization"]
+    return (scale or 1.0), zp
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("log", type=Path)
+    ap.add_argument("tflite", type=Path)
+    ap.add_argument("--save-frame", type=Path, default=Path("calib_frame.png"))
+    args = ap.parse_args()
+
+    text = args.log.read_bytes().decode("latin-1")   # 1 char per byte, for repair
+    blocks = [b for b in parse_blocks(text) if b[2].mean() > 0.9]
+    if len(blocks) < 2:
+        raise SystemExit("Need a complete EG_INPUT and EG_OFMAP block in the log (found %d)." % len(blocks))
+    (_, inp, inp_ok), (_, ofm, ofm_ok) = blocks[-2], blocks[-1]   # last INPUT then OFMAP
+    print(f"UART check: input {inp_ok.mean():.2%} bytes intact, output {ofm_ok.mean():.2%} intact")
+    inp = inp.copy()
+    for k in np.flatnonzero(~inp_ok):            # patch the few lost input bytes
+        inp[k] = inp[k - 1] if k else 0
+    inp = bytes(inp)
+
+    img = descramble_nnpa_image(inp, 120, 160)
+    try:
+        from PIL import Image
+        Image.fromarray(img, mode="L").resize((640, 480)).save(args.save_frame)
+        print(f"Camera frame seen by NNPA -> {args.save_frame} "
+              f"(min={img.min()} max={img.max()} mean={img.mean():.1f})")
+    except Exception as exc:  # pragma: no cover
+        print(f"(could not save frame: {exc})")
+    if img.max() < 20:
+        print("WARNING: frame is almost black. Fix the camera first (lighting, exposure, FPS).")
+
+    ref = run_tflite(args.tflite, img).astype(np.int16)
+    if ref.shape != (GRID_H, GRID_W, CH):
+        print(f"ERROR: TFLite output shape {ref.shape}, expected {(GRID_H, GRID_W, CH)}")
+        return 1
+
+    print("\nLayout       exact   within±2   within±5   mean|diff|")
+    results = {}
+    masks = layout_views(ofm_ok.astype(np.uint8))
+    views = layout_views(ofm)
+    for name, view in views.items():
+        ok = masks[name].astype(bool)
+        diff = np.abs(view.astype(np.int16) - ref)[ok]
+        results[name] = diff.mean()
+        print(f"{name:<11} {float((diff == 0).mean()):7.1%}   {float((diff <= 2).mean()):7.1%}"
+              f"    {float((diff <= 5).mean()):7.1%}   {diff.mean():8.2f}")
+    ranked = sorted(results, key=results.get)
+    best, best_err = ranked[0], results[ranked[0]]
+    runner_up = results[ranked[1]] if len(ranked) > 1 else np.inf
+
+    # The NNPA requantizes slightly differently from TFLite, so a few LSB of
+    # noise is expected. What matters: (1) one layout is clearly right, and
+    # (2) the person decisions (objectness > 0.5) agree.
+    o_scale, o_zp = output_quant(args.tflite)
+    sig = lambda q: 1.0 / (1.0 + np.exp(-(q.astype(np.float32) - o_zp) * o_scale))
+    ref_hit = sig(ref[..., 0]) > 0.5
+    brd_hit = sig(views[best][..., 0]) > 0.5
+    agree = float((ref_hit == brd_hit).mean())
+    print(f"\nObjectness>0.5 cells: TFLite {int(ref_hit.sum())}, board {int(brd_hit.sum())}, "
+          f"cell agreement {agree:.2%}")
+
+    print()
+    if best_err <= 3.0 and runner_up >= 5 * best_err and agree >= 0.98:
+        print(f"MATCH: board inference agrees with TFLite using layout {best} "
+              f"(mean|diff| {best_err:.2f} LSB vs {runner_up:.2f} for the next layout).")
+        print(f"Next: python training/gen_model_params.py {args.tflite} --layout {best}")
+        return 0
+    print("No layout matches well. Possible causes:")
+    print("  - the .nnpa in flash is not compiled from this .tflite (re-run make nnpa bitstream=...)")
+    print("  - the output uses a different NNPA memory packing: send the log + .tflite for analysis")
+    first = ref.reshape(-1)[:16]
+    print("  reference first 16 values (HWC):", " ".join(f"{v:02x}" for v in first))
+    print("  board dump first 32 bytes      :", " ".join(f"{v:02x}" for v in ofm[:32]))
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

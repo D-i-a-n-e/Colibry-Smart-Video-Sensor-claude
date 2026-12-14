@@ -1,10 +1,13 @@
-# Python 3.12 (TensorFlow 2.18 does not support Python 3.13)
-tensorflow==2.18.1
-tf_keras==2.18.0
+# Python 3.12 (TensorFlow 2.18 ne fonctionne pas avec Python 3.13)
 numpy
 pillow
-scikit-learn
-# Colibry NPU compiler (provides the nnpa-compiler command, tested with 0.2.1)
+# Entraînement, export et vérification du modèle (training/, tools/calibrate_ofmap_layout.py)
+tensorflow==2.18.1
+tf_keras==2.18.0
+# Compilateur ColibryNPU (commande nnpa-compiler, testé avec la version 0.2.1)
 colibry-npu
-# ColibryProbe FTDI access for the SDK loaders (colibry-sramtool.py)
+# Accès à la carte par la ColibryProbe (outils du SDK et tools/)
 pyftdi>=0.57.2
+pyserial
+# Récepteur BLE (receiver/)
+bleak

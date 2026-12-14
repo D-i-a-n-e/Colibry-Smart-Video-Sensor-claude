@@ -4,21 +4,18 @@ venv/
 __pycache__/
 *.py[cod]
 
-# OS / editor
+# OS / éditeur
 .DS_Store
 
-# Temporary files and logs
-*.bak
-*.tmp
+# Sorties de compilation du firmware et des tests sur PC
+firmware/build/
+firmware/bin/
+firmware/test/test_postproc
+firmware/test/test_bg
+
+# Sorties locales (entraînement, sessions, journaux, sauvegardes de la flash)
+runs/
+sessions/
 *.log
-
-# Training outputs and generated model binaries
-/models/
-*.tflite
-*.nnpa
-*.h5
-*.keras
-*.npz
-
-# Firmware build outputs
-build/
+flash_*.bin
+calib_frame.png
