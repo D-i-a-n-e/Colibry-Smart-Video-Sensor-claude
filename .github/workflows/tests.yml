@@ -1,0 +1,32 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile all Python sources
+        run: python -m compileall -q person_count person_detector tools professor_tasks tests
+
+      - name: Validate JSON configuration
+        run: python -m json.tool person_detector/compat/yolo_colibry_check.json > /dev/null
+
+      - name: Run dependency-light tests
+        run: |
+          python -m unittest -v tests.test_yolo_colibry_compat tests.test_colibry_person_training_contract
