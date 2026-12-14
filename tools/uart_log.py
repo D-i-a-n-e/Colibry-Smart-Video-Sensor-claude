@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Headless board session logger: UART -> walk_sessions/<name>/ in the same
+"""Headless board session logger: UART -> sessions/<name>/ in the same
 format (uart.jsonl, dets.jsonl, phases.jsonl) that walk_report.py scores.
 For scripted board tests (no image preview).
 
-    python tools/uart_log.py run walk_sessions/20261207_board_A        # logs until Ctrl+C / --seconds
-    python tools/uart_log.py mark walk_sessions/20261207_board_A "LAMP ON/OFF" wait 0 0 [seconds]
-    python tools/uart_log.py cmd walk_sessions/20261207_board_A calib  # calib | reset | fps N
+    python tools/uart_log.py run sessions/20261207_board_A        # logs until Ctrl+C / --seconds
+    python tools/uart_log.py mark sessions/20261207_board_A "LAMP ON/OFF" wait 0 0 [seconds]
+    python tools/uart_log.py cmd sessions/20261207_board_A calib  # calib | reset | fps N
 
 'run' opens the SPIS channel first and then the UART through pyftdi, in one
 process (with the kernel ftdi_sio driver on the UART channel, SPIS reads return

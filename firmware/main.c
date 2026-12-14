@@ -50,7 +50,7 @@
 /* SCU_CORE_MSG_0 handshake values (must match the PC streaming scripts).
  * 5 -> 10 is the vendor protocol (stream_img_spi.py): the
  *   board WAITS until the PC has read the frame from NNPA memory (~1.5 s).
- * 6 -> 11 is the EdgeGuard preview protocol (PC live viewer used during development): the
+ * 6 -> 11 is the EdgeGuard preview protocol (tools/live_web.py): the
  *   board copies the frame to an SRAM buffer (~1 ms), writes its address to
  *   SCU_CORE_MSG_2 and the number of the 'F' line that follows to
  *   SCU_CORE_MSG_3, sets 11 and carries on. The PC reads the copy while the

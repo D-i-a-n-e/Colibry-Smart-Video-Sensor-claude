@@ -41,7 +41,7 @@ fichiers de [`results/`](results), état du projet [`docs/STATUS_2026-12-07.md`]
 | [`model/`](model) | Modèle livré : `edgeguard_v2.keras` (flottant), `edgeguard_v2_uint8.tflite` (uint8), `edgeguard_v2_uint8.tflite.nnpa` (compilé pour le NNPA) |
 | [`training/`](training) | Ré-entraînement : `build_coco_160x120.py` (jeu COCO en 160x120 gris), `edgeguard_model.py` (architecture), `train_edgeguard.py`, `export_detector_int8.py` (Keras → TFLite uint8 + `nnpa-compiler`), `gen_model_params.py` (TFLite → `firmware/model_params.h`) |
 | [`dataset/`](dataset) | Nos 111 images 160x120 de scènes de passage, rangées par nombre de personnes (test de comptage, option `--own`), et les boîtes vérifiées à la main (`own_verified_labels.json`) |
-| [`tools/`](tools) | Outils PC pour la carte : vérification de l'inférence (`calibrate_ofmap_layout.py`), sauvegarde de la flash (`read_flash_backup.py`), journal UART et test de passage (`uart_log.py`, `walk_report.py`), commandes (`eg_cmd.py`), test « C == Python » du modèle de fond (`eg_bg.py`, `gen_bg_golden.py`) ; `nnpa_image.py`, `spis_fast.py`, `eg_uart.py` sont des modules partagés |
+| [`tools/`](tools) | Outils PC pour la carte : **visualisation en direct** de l'image, des boîtes et des compteurs (`live_web.py` + `live_web.html`), vérification de l'inférence (`calibrate_ofmap_layout.py`), sauvegarde de la flash (`read_flash_backup.py`), journal UART et test de passage (`uart_log.py`, `walk_report.py`), commandes (`eg_cmd.py`), test « C == Python » du modèle de fond (`eg_bg.py`, `gen_bg_golden.py`) ; `nnpa_image.py`, `spis_fast.py`, `eg_uart.py` sont des modules partagés |
 | [`receiver/`](receiver) | Récepteur BLE sur l'ordinateur : page web (`edgeguard_ble_web.py` + `index.html`) ou terminal (`ble_receiver.py`) |
 | [`results/`](results) | Rapports d'entraînement et d'évaluation, comptage par image, rapport du compilateur NNPA, rejeu du firmware sur une scène |
 | [`docs/`](docs) | Rapport de phase 2, état au 2026-12-07, basse consommation et procédure PPK2 (`POWER.md`, `STAGE_C_RESULTS.md`) |
@@ -204,6 +204,26 @@ EG_BLE C seq=.. in=3 out=1 visible=1          (message BLE envoyé)
 ```
 La LED USER clignote à chaque passage compté. Test : passer N fois dans chaque sens devant
 la caméra et comparer avec `in` / `out`.
+
+### Voir en direct ce que voit la carte
+
+La carte tournant (commandes ci-dessus), arrêter le `cat` du terminal 2 (la page lit
+elle-même l'UART par la sonde) et lancer :
+```bash
+uv run python tools/live_web.py
+```
+puis ouvrir http://127.0.0.1:8000 dans le navigateur. La page affiche :
+- l'image 160x120 vue par le NNPA (agrandie 4 fois), la ligne de comptage en rouge et les
+  boîtes détectées avec leur score (vertes : gardées ; rouges en pointillés : rejetées par
+  le modèle de fond) ;
+- les compteurs **entrées / sorties / visibles** envoyés par la carte ;
+- des boutons : remise à zéro des compteurs, réapprentissage du fond (champ vide !) ;
+- un **test de passage guidé** (« marchez de gauche à droite maintenant… » avec compte à
+  rebours), enregistré dans `sessions/<date>/` et noté ensuite par
+  `uv run python tools/walk_report.py sessions/<date>`.
+
+Ctrl+C arrête la page ; la carte continue de compter seule. La page et `tools/eg_cmd.py` /
+`tools/uart_log.py` utilisent la même sonde : n'en lancer qu'un à la fois.
 
 Réglages dans [`firmware/app_config.h`](firmware/app_config.h) (recompiler après modification) :
 

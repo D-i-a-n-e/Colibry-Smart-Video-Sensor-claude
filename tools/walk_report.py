@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Per-phase report of a walk test recorded by tools/uart_log.py.
 
-    python tools/walk_report.py walk_sessions/<time>
-    python tools/walk_report.py walk_sessions/<time> --replay match_dist=60,max_missed=4,score=60
+    python tools/walk_report.py sessions/<time>
+    python tools/walk_report.py sessions/<time> --replay match_dist=60,max_missed=4,score=60
 
 Without --replay the numbers are what the board printed (detections and the
 in/out counters from its 'F' lines). With --replay the board's logged boxes are

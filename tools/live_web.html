@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdgeGuard Live</title>
+<style>
+  :root { --bg:#111418; --panel:#1b2027; --ink:#e8eaed; --dim:#8b949e; --ok:#3fb950;
+          --warn:#d29922; --bad:#f85149; --walk:#1f6feb; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--ink);
+         font:15px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+  main { max-width:1180px; margin:0 auto; display:grid; gap:16px;
+         grid-template-columns: minmax(0,640px) minmax(260px,1fr); }
+  @media (max-width: 960px) { main { grid-template-columns:1fr; } }
+  .pausebar { display:none; margin:0 0 8px; padding:10px 14px; border-radius:8px; background:#5a3a06;
+              color:#ffd28a; font-weight:700; font-size:18px; }
+  .pausebar.on { display:block; }
+  .pausebar small { display:block; font-weight:500; font-size:13px; color:#f1c27d; }
+  .view { position:relative; width:100%; aspect-ratio:4/3; background:#000; border-radius:8px; overflow:hidden; }
+  .view img { width:100%; height:100%; display:block; image-rendering:pixelated; }
+  .stale { position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+           background:rgba(0,0,0,.6); font-size:22px; color:var(--warn); text-align:center; padding:16px; }
+  .panel { background:var(--panel); border-radius:8px; padding:14px 16px; }
+  .stats { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-variant-numeric:tabular-nums; }
+  .stats dt { color:var(--dim); } .stats dd { margin:0; }
+  .counts { display:flex; gap:24px; font-size:40px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .counts small { display:block; font-size:13px; font-weight:500; color:var(--dim); }
+  #prompt { grid-column:1 / -1; border-radius:10px; padding:22px; text-align:center; background:var(--panel); }
+  #prompt .msg { font-size:clamp(28px, 5vw, 56px); font-weight:800; letter-spacing:.01em; }
+  #prompt .cd { font-size:clamp(40px, 8vw, 96px); font-weight:800; font-variant-numeric:tabular-nums; }
+  #prompt .sub { color:var(--dim); }
+  #prompt.empty { background:#3a2a0c; } #prompt.walk_lr, #prompt.walk_rl { background:var(--walk); }
+  #prompt.sit { background:#1d4d2b; } #prompt.leave { background:#4a2f5e; } #prompt.prep { background:#2b3138; }
+  #prompt.done { background:#1d4d2b; }
+  button { font:inherit; font-weight:600; padding:10px 18px; border-radius:6px; border:0; cursor:pointer; }
+  #start { background:var(--ok); color:#06210f; } #stop { background:var(--bad); color:#fff; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .note { color:var(--dim); font-size:13px; }
+  .s-ok { color:var(--ok); } .s-warn { color:var(--warn); }
+  button.sel { outline:3px solid var(--ink); }
+  .ghost { background:#2b3138; color:var(--ink); }
+  #recP { background:#1f6feb; color:#fff; } #recN { background:#8957e5; color:#fff; }
+  .recbar { display:none; align-items:center; gap:8px; font-weight:700; color:var(--bad); }
+  .recbar.on { display:flex; }
+  .dot { width:12px; height:12px; border-radius:50%; background:var(--bad); animation:blink 1s infinite; }
+  @keyframes blink { 50% { opacity:.2; } }
+  .tally { display:grid; grid-template-columns:auto auto auto; gap:2px 16px; font-variant-numeric:tabular-nums; }
+  .tally b { font-size:22px; }
+  h2 { font-size:14px; margin:0 0 8px; color:var(--dim); font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+</style>
+</head>
+<body>
+<main>
+  <section id="prompt" class="prep">
+    <div class="msg" id="pmsg">Walk test not running</div>
+    <div class="cd" id="pcd"></div>
+    <div class="sub" id="psub">Check the view below, then press Start walk test. Left/right mean as seen on this image.</div>
+  </section>
+
+  <div>
+    <div class="pausebar" id="pausebar">IMAGE PAUSED<small id="pausesub"></small></div>
+    <div class="view">
+      <img id="frame" alt="live camera frame">
+      <div class="stale" id="stale">No frame yet</div>
+    </div>
+    <p class="note">160×120 frame scaled 4×. Red line: counting line at x = 80. Green: detections from the board (run mode).
+      <span id="dirnote">Direction: unknown until the board boots (EG_CFG line).</span></p>
+  </div>
+
+  <div style="display:grid; gap:16px; align-content:start">
+    <div class="panel">
+      <div class="counts">
+        <div><small>in</small><span id="cin">–</span></div>
+        <div><small>out</small><span id="cout">–</span></div>
+        <div><small>visible</small><span id="cvis">–</span></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="ghost" id="reset">Reset counts</button>
+        <span class="note" id="resetnote">Every walk test also starts from 0.</span>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="ghost" id="calib">Calibrate background</button>
+        <span class="note" id="calibnote">Room must be empty for ~1 s. Red dashed boxes = dropped as background.</span>
+      </div>
+      <div class="note" id="bgnote" style="margin-top:4px">Background: –</div>
+    </div>
+    <div class="panel">
+      <dl class="stats">
+        <dt>Frame</dt><dd id="seq">–</dd>
+        <dt>Board frame</dt><dd id="bf">–</dd>
+        <dt>Time</dt><dd id="tm">–</dd>
+        <dt>Mean brightness</dt><dd id="mean">–</dd>
+        <dt>Preview rate</dt><dd id="fps">–</dd>
+        <dt>Board rate</dt><dd id="bfps">–</dd>
+        <dt>Camera</dt><dd id="cam">–</dd>
+        <dt>SPIS</dt><dd id="spis">–</dd>
+        <dt>UART</dt><dd id="uart">–</dd>
+        <dt>Session</dt><dd id="sess">–</dd>
+      </dl>
+    </div>
+    <div class="panel">
+      <h2>Preview</h2>
+      <div class="row">
+        <button class="ghost" id="live">Live</button>
+        <button class="ghost" id="pause">Pause</button>
+      </div>
+      <p class="note" id="prevnote">Fast preview: the board copies each frame and carries on, so Live doesn't
+        slow it down. (Old firmware: each frame stalls the board ~1.5 s; Pause to let it run at full speed.)</p>
+    </div>
+    <div class="panel">
+      <h2>Walk test</h2>
+      <div class="row">
+        <button id="start">Start walk test</button>
+        <button id="stop">Stop</button>
+      </div>
+      <p class="note">About 5 minutes: 3 walks each way, alternating, so you never cross back through the view.
+        Left/right = <b>your own</b> left/right. A beep marks each new prompt. With the fast preview the image
+        stays live and every frame is saved to the session; with old firmware it pauses (one snapshot every 10 s
+        outside walks) so the board counts at full speed.</p>
+    </div>
+    <div class="panel">
+      <h2>Record dataset</h2>
+      <div class="recbar" id="recbar"><span class="dot"></span><span id="rectxt">Recording</span></div>
+      <div class="row" style="margin:8px 0">
+        <button id="recP">Record person frames</button>
+        <button id="recN">Record empty / no-person frames</button>
+        <button class="ghost" id="recStop">Stop recording</button>
+      </div>
+      <div class="tally">
+        <span></span><span class="note">total</span><span class="note">this run</span>
+        <span>person</span><b id="tP">0</b><span id="rP">0</span>
+        <span>negative</span><b id="tN">0</b><span id="rN">0</span>
+      </div>
+      <p class="note"><span id="skip">0</span> unchanged frames skipped. Saved to <span id="dsdir">sessions/board_cam</span>/.
+        Negatives matter as much as people: laptop, chair, lamp, empty room, different light.</p>
+    </div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let shownSeq = -1, loading = false, lastPhase = null, audio = null;
+
+function beep(freq) {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.value = freq; o.connect(g); g.connect(audio.destination);
+  g.gain.setValueAtTime(0.25, audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.35);
+  o.start(); o.stop(audio.currentTime + 0.35);
+}
+
+function loadFrame(seq) {
+  if (loading || seq === shownSeq) return;
+  loading = true;
+  const img = new Image();
+  img.onload = () => { $("frame").src = img.src; shownSeq = seq; loading = false; };
+  img.onerror = () => { loading = false; };
+  img.src = "/frame.png?seq=" + seq;
+}
+
+async function tick() {
+  try {
+    const st = await (await fetch("/state.json", {cache: "no-store"})).json();
+    $("seq").textContent = st.seq;
+    $("bf").textContent = st.board_frame ?? "– (no UART detections)";
+    $("tm").textContent = st.time;
+    $("mean").textContent = st.mean ?? "–";
+    $("fps").textContent = st.streaming ? (st.fps ? st.fps + " fps" : "–") : "paused";
+    $("bfps").textContent = st.board_fps ? st.board_fps + " fps" : "– (needs run mode)";
+    const fs = st.fw_stats;
+    $("cam").textContent = fs ? `${fs.fps} fps set · skipped ${fs.skipped} · late ${fs.late} · ovf ${fs.ovf}` +
+      ` · bottom rows ${fs.bot} vs middle ${fs.mid}` : "–";
+    $("cam").className = fs && (fs.skipped || fs.ovf || fs.sizeerr) ? "s-warn" : "";
+    $("prevnote").style.display = "block";
+    const paused = !st.streaming && st.seq > 0;
+    $("pausebar").classList.toggle("on", paused);
+    $("pausesub").textContent = "Last frame " + (st.age ?? "–") + " s old. Boxes and counts are live (orange); the picture is not. " +
+      (st.next_snap !== null ? (st.test && st.test.kind.startsWith("walk") ? "No snapshot during WALK phases." :
+        "Next snapshot in " + Math.ceil(st.next_snap) + " s.") :
+        (st.fast ? "Press Live to stream (fast preview: the board is not slowed)." :
+                   "Press Live to stream (slows the board to ~0.65 fps)."));
+    $("resetnote").textContent = st.reset_pending ? "Sending reset…" :
+      (st.reset_seen ? "Board reset its counts at " + st.reset_seen + "." : "Every walk test also starts from 0.");
+    $("calibnote").textContent = st.calib_pending ? "Sending calibrate…" :
+      (st.calib_seen ? "Board started learning at " + st.calib_seen + " (room must be empty)." :
+       "Room must be empty for ~1 s. Red dashed boxes = dropped as background.");
+    const bg = st.bg;
+    $("bgnote").textContent = bg ? `Background: ${bg.state} · ${bg.changed}% cells changed · frame/bg correlation ${bg.g_ncc}%` +
+      ` · mean ${bg.mean}/${bg.mean_bg} · last frame kept ${bg.kept}, dropped ${bg.drop}` +
+      (st.bg_event ? ` · ${st.bg_event[1] === "light" ? "lighting change" : "learned"} at ${st.bg_event[0]}` : "")
+      : "Background: – (no EG_BG lines: firmware without the gate, or not in run mode)";
+    $("live").classList.toggle("sel", st.stream_on); $("pause").classList.toggle("sel", !st.stream_on);
+    $("recbar").classList.toggle("on", !!st.record);
+    $("rectxt").textContent = st.record === "person" ? "Recording PERSON frames" :
+                              "Recording NO-PERSON frames (keep people out of view)";
+    $("tP").textContent = st.rec_total.person; $("tN").textContent = st.rec_total.negative;
+    $("rP").textContent = st.rec_run.person; $("rN").textContent = st.rec_run.negative;
+    $("skip").textContent = st.rec_skipped; $("dsdir").textContent = st.dataset;
+    $("spis").textContent = st.spis + (st.spis_tune ? " · " + st.spis_tune : "");
+    $("spis").className = st.spis === "streaming" ? "s-ok" : "s-warn";
+    $("uart").textContent = st.uart; $("uart").className = st.uart.startsWith("run mode") ? "s-ok" : "s-warn";
+    $("sess").textContent = st.session ?? "–";
+    if (st.fw_cfg) {
+      const inv = / invert=1/.test(" " + st.fw_cfg);
+      $("dirnote").textContent = (inv ? "Moving to the image LEFT counts as in (EG_COUNT_INVERT 1)." :
+        "Moving to the image RIGHT counts as in (EG_COUNT_INVERT 0).") + " Board: " + st.fw_cfg;
+    }
+    $("cin").textContent = st.in ?? "–"; $("cout").textContent = st.out ?? "–";
+    $("cvis").textContent = st.visible ?? "–";
+    const stale = st.seq === 0 || (st.streaming && st.age > 4);
+    $("stale").style.display = stale ? "flex" : "none";
+    $("stale").textContent = st.seq === 0 ? "No frame yet: " + st.spis : "Frame is " + st.age + " s old: " + st.spis;
+    if (st.seq > 0) loadFrame(st.seq);
+
+    const t = st.test, p = $("prompt");
+    if (t) {
+      p.className = t.kind;
+      $("pmsg").textContent = t.prompt;
+      $("pcd").textContent = t.kind === "done" ? "" : Math.ceil(t.remaining);
+      $("psub").textContent = t.index >= 0 && t.kind !== "done" ? `Step ${t.index + 1} of ${t.n}` :
+                              (t.kind === "done" ? "Logged to " + st.session : "");
+      const key = t.index + t.prompt;
+      if (key !== lastPhase) { beep(t.kind.startsWith("walk") ? 880 : 520); lastPhase = key; }
+    } else if (lastPhase !== null) {
+      p.className = "prep"; $("pmsg").textContent = "Walk test stopped"; $("pcd").textContent = "";
+      $("psub").textContent = ""; lastPhase = null;
+    }
+  } catch (e) {
+    $("spis").textContent = "web server not reachable"; $("spis").className = "s-warn";
+  }
+}
+
+$("start").onclick = () => {
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {}
+  fetch("/start_test", {method: "POST"});
+};
+$("stop").onclick = () => fetch("/stop_test", {method: "POST"});
+$("reset").onclick = () => fetch("/reset_counts", {method: "POST"});
+$("calib").onclick = () => { if (confirm("Learn a new background now? Nobody may be in view for ~1 s.")) fetch("/calib_bg", {method: "POST"}); };
+$("live").onclick = () => fetch("/preview/on", {method: "POST"});
+$("pause").onclick = () => fetch("/preview/off", {method: "POST"});
+$("recP").onclick = () => fetch("/record/person", {method: "POST"});
+$("recN").onclick = () => fetch("/record/negative", {method: "POST"});
+$("recStop").onclick = () => fetch("/record/off", {method: "POST"});
+setInterval(tick, 200);
+tick();
+</script>
+</body>
+</html>
