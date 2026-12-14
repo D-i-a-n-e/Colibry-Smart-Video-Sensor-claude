@@ -74,13 +74,17 @@ Testé sous Linux (Ubuntu, machine x86) avec la carte branchée en USB-C via la 
    ```
    puis `sudo udevadm control --reload && sudo udevadm trigger` et rebrancher la carte.
    Sans ces règles, PyFtdi affiche `The device has no langid` ou `No FTDI SPI device found`.
-3. **Python 3.12** (TensorFlow 2.18 ne fonctionne pas avec Python 3.13) :
+3. **Python avec [uv](https://docs.astral.sh/uv/)** : uv installe Python 3.12 (TensorFlow 2.18
+   ne fonctionne pas avec Python 3.13) et les dépendances dans `.venv/`, sans toucher au
+   Python du système :
    ```bash
-   python3.12 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
+   curl -LsSf https://astral.sh/uv/install.sh | sh     # une seule fois, puis rouvrir le terminal
+   uv venv --python 3.12
+   uv pip install -r requirements.txt
    ```
-   Dans chaque nouveau terminal : `source .venv/bin/activate`.
+   Ensuite, chaque commande Python commence par `uv run` (rien à activer). Les cibles
+   `make tosram`, `make toflash` et `make nnpa` lancent les chargeurs Python du SDK : elles
+   s'écrivent donc `uv run make ...`, pour qu'ils trouvent `pyftdi`.
 4. **Compilateur C du PC** (`cc`/`gcc`) pour les tests unitaires.
 
 Port série de la carte : `/dev/ttyUSB2`, 115200 bauds. Pour enregistrer le journal UART
@@ -115,15 +119,15 @@ Le firmware lit le modèle compilé dans la flash à l'adresse `0x20000`.
 
 1. **Sauvegarder** d'abord la zone qui va être écrasée (lecture seule) :
    ```bash
-   python tools/read_flash_backup.py --address 0x20000 --size 0x10000 --output flash_0x20000_backup.bin
+   uv run python tools/read_flash_backup.py --address 0x20000 --size 0x10000 --output flash_0x20000_backup.bin
    ```
 2. Écrire le modèle :
    ```bash
    cd firmware
-   make nnpa bitstream=../model/edgeguard_v2_uint8.tflite.nnpa
+   uv run make nnpa bitstream=../model/edgeguard_v2_uint8.tflite.nnpa
    ```
 
-Pour revenir en arrière : `python ~/colibryNPU_SDK/riscv_runtime/tools/bin_loader/colibry-flashtool.py flash_0x20000_backup.bin 0x20000 -i spi`.
+Pour revenir en arrière : `uv run python ${COLIBRY_SDK_PATH:-~/colibryNPU_SDK}/riscv_runtime/tools/bin_loader/colibry-flashtool.py flash_0x20000_backup.bin 0x20000 -i spi`.
 
 ## 4. Vérifier que la carte calcule la même chose que le PC
 
@@ -133,9 +137,9 @@ sur l'UART l'entrée et la sortie brutes du NNPA, puis s'arrête.
 ```bash
 cd firmware
 make clean && make all board=EVBTINY mode=calibrate
-make tosram                      # charge en SRAM et lance ; enregistrer l'UART dans uart_calib.log
+uv run make tosram                      # charge en SRAM et lance ; enregistrer l'UART dans uart_calib.log
 cd ..
-python tools/calibrate_ofmap_layout.py firmware/uart_calib.log model/edgeguard_v2_uint8.tflite
+uv run python tools/calibrate_ofmap_layout.py firmware/uart_calib.log model/edgeguard_v2_uint8.tflite
 ```
 Le script reconstruit l'image vue par le NNPA (`calib_frame.png`), la passe dans le modèle
 TFLite sur le PC et compare les deux sorties. Résultat attendu :
@@ -144,7 +148,7 @@ TFLite sur le PC et compare les deux sorties. Résultat attendu :
 Le `firmware/model_params.h` livré utilise la disposition mémoire `HWC_PAD8`. Si le script
 en indique une autre, régénérer le fichier :
 ```bash
-python training/gen_model_params.py model/edgeguard_v2_uint8.tflite --layout <DISPOSITION>
+uv run python training/gen_model_params.py model/edgeguard_v2_uint8.tflite --layout <DISPOSITION>
 ```
 
 Attention : `make clean` du SDK efface tout `firmware/build/` ; relancer ensuite `make all`.
@@ -154,7 +158,7 @@ Attention : `make clean` du SDK efface tout `firmware/build/` ; relancer ensuite
 ```bash
 cd firmware
 make clean && make all board=EVBTINY
-make tosram
+uv run make tosram
 ```
 Après le démarrage, la carte apprend pendant ~5 s le fond de la scène : **le champ doit
 être vide**. Ensuite, sur l'UART :
@@ -177,26 +181,26 @@ Réglages dans [`firmware/app_config.h`](firmware/app_config.h) (recompiler apr�
 
 Commandes pendant le fonctionnement (par la sonde, canal SPIS) :
 ```bash
-python tools/eg_cmd.py calib     # réapprendre le fond (champ vide !)
-python tools/eg_cmd.py reset     # remettre les compteurs à 0
-python tools/eg_cmd.py fps 4     # changer la cadence de la caméra
+uv run python tools/eg_cmd.py calib     # réapprendre le fond (champ vide !)
+uv run python tools/eg_cmd.py reset     # remettre les compteurs à 0
+uv run python tools/eg_cmd.py fps 4     # changer la cadence de la caméra
 ```
 
 Test de passage noté automatiquement (facultatif) : enregistrer la session, annoncer chaque
 phase avec ce qui est attendu, puis produire le rapport :
 ```bash
-python tools/uart_log.py run sessions/test1                          # terminal 1, jusqu'à Ctrl+C
-python tools/uart_log.py mark sessions/test1 "2 passages G->D" walk_lr 2 0 60   # terminal 2
-python tools/walk_report.py sessions/test1
+uv run python tools/uart_log.py run sessions/test1                          # terminal 1, jusqu'à Ctrl+C
+uv run python tools/uart_log.py mark sessions/test1 "2 passages G->D" walk_lr 2 0 60   # terminal 2
+uv run python tools/walk_report.py sessions/test1
 ```
 
 ## 6. Recevoir les compteurs en Bluetooth
 
-Sur un ordinateur avec Bluetooth (`pip install bleak`) :
+Sur l'ordinateur, s'il a le Bluetooth (`bleak` est dans `requirements.txt`) :
 ```bash
-python receiver/edgeguard_ble_web.py --demo   # test de la page sans carte
-python receiver/edgeguard_ble_web.py          # page sur http://127.0.0.1:8080
-python receiver/ble_receiver.py               # ou affichage dans le terminal
+uv run python receiver/edgeguard_ble_web.py --demo   # test de la page sans carte
+uv run python receiver/edgeguard_ble_web.py          # page sur http://127.0.0.1:8080
+uv run python receiver/ble_receiver.py               # ou affichage dans le terminal
 ```
 Trame (8 octets après l'identifiant constructeur `0xABAA`, petit-boutiste) :
 `0xAC 0x54 | seq | entrées (u16) | sorties (u16) | visibles (u8)`.
@@ -209,7 +213,7 @@ présente sur le nRF.
 ```bash
 cd firmware
 make clean && make all board=EVBTINY lp=5     # version basse consommation
-make toflash                                   # démarre seule depuis la flash
+uv run make toflash                                   # démarre seule depuis la flash
 ./build_lp.sh                                  # (option) toutes les étapes lp=0..5 dans bin/lp/
 ```
 `lp=1..5` ajoute une économie à la fois (UART/LED coupés, SRAM réduite, horloge lente pendant
@@ -224,15 +228,15 @@ démarrant depuis la flash. Procédure complète et estimations dans [`docs/POWE
 Le modèle livré dans `model/` suffit pour les étapes 3 à 7.
 
 ```bash
-python training/build_coco_160x120.py      # ~/edgeguard_data/processed : COCO en 160x120 gris + boîtes
+uv run python training/build_coco_160x120.py      # ~/edgeguard_data/processed : COCO en 160x120 gris + boîtes
 unzip dataset/OWN_Dataset_71plus111_Deduplicated_Scene_Frames_160x120.zip -d ~/edgeguard_data/own
-python training/train_edgeguard.py --dataset ~/edgeguard_data/processed \
+uv run python training/train_edgeguard.py --dataset ~/edgeguard_data/processed \
        --own ~/edgeguard_data/own --out runs/v3 --epochs 25 --lr 5e-4 --init model/edgeguard_v2.keras
-python training/export_detector_int8.py --model runs/v3/edgeguard_detector.keras \
+uv run python training/export_detector_int8.py --model runs/v3/edgeguard_detector.keras \
        --images ~/edgeguard_data/processed/images/train --out model/edgeguard_v3_uint8.tflite --compile
-python training/gen_model_params.py model/edgeguard_v3_uint8.tflite --layout HWC_PAD8
+uv run python training/gen_model_params.py model/edgeguard_v3_uint8.tflite --layout HWC_PAD8
 ```
-puis `make nnpa bitstream=../model/edgeguard_v3_uint8.tflite.nnpa` et l'étape 4.
+puis `uv run make nnpa bitstream=../model/edgeguard_v3_uint8.tflite.nnpa` et l'étape 4.
 
 L'export force une quantification **uint8 par tenseur** : `nnpa-compiler` (0.2.1) ne gère
 pas la quantification par canal, qui donnerait silencieusement des résultats différents sur

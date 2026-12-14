@@ -1,4 +1,4 @@
-# Python 3.12 (TensorFlow 2.18 ne fonctionne pas avec Python 3.13)
+# Python 3.12 (TensorFlow 2.18 ne fonctionne pas avec Python 3.13) ; installation : uv venv --python 3.12 && uv pip install -r requirements.txt
 numpy
 pillow
 # Entraînement, export et vérification du modèle (training/, tools/calibrate_ofmap_layout.py)
