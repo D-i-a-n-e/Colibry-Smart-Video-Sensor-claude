@@ -26,12 +26,13 @@ Caméra PAG7920LT 160x120 niveaux de gris (QQVGA), 8 img/s
 | Modèle | `edgeguard_v2` : 16 k paramètres, 8 blocs résiduels (convolutions depthwise 5x5) |
 | Format | TFLite **uint8** de bout en bout (entrée échelle 1/255, point zéro 0), quantification par tenseur |
 | Sur le NNPA | 18 112 octets, 1 269 976 cycles ≈ **32 ms** par inférence, ≈ 69 µJ (estimation du compilateur) |
-| Comptage, scènes de test jamais vues | 46 % des images exactes, **85 % à ±1 personne** (C du firmware, seuil 0,5) |
+| Comptage par image, scènes jamais vues à l'entraînement (39 images) | **54 % exact, 87 % à ±1 personne**, erreur moyenne 0,62 personne (modèle uint8 + post-traitement C du firmware, seuil 0,5) ; sur les 111 images : 55 % / 93 % / 0,53 |
+| Détection (boîtes vérifiées à la main, IoU ≥ 0,5) | précision 0,98, rappel 0,96 (39 images, dont 32 issues de scènes utilisées à l'entraînement) |
 | Sur la carte (2026-12-07) | pièce vide : 0 comptage sur 827 images ; allumage/extinction : 0 faux comptage ; BLE : entrées 3 / sorties 2, identiques au journal UART |
 | Consommation | estimée de 1,33 mW (`lp=0`) à 0,19 mW (`lp=5`, champ vide) ; **mesure PPK2 à faire** |
 
 Détails : rapport [`docs/EdgeGuard_Phase2_Report.pdf`](docs/EdgeGuard_Phase2_Report.pdf),
-fichiers de [`results/`](results), état du projet [`docs/STATUS_2026-12-07.md`](docs/STATUS_2026-12-07.md).
+fichiers de [`results/`](results) (dont `eval_edgeguard_v2_uint8.json`, produit par l'étape 2), état du projet [`docs/STATUS_2026-12-07.md`](docs/STATUS_2026-12-07.md).
 
 ## Contenu du dossier
 
@@ -39,7 +40,7 @@ fichiers de [`results/`](results), état du projet [`docs/STATUS_2026-12-07.md`]
 |---|---|
 | [`firmware/`](firmware) | Code C de la carte : `main.c` (caméra, NNPA, LED, BLE, modes), `edgeguard_postproc.c/.h` (décodage, NMS, suivi, comptage), `eg_bg.c/.h` (modèle de fond), `app_config.h` (**tous les réglages**), `model_params.h` (quantification de la sortie, généré), `Makefile`, `build_lp.sh` (images basse consommation), `test/` (tests unitaires sur PC) |
 | [`model/`](model) | Modèle livré : `edgeguard_v2.keras` (flottant), `edgeguard_v2_uint8.tflite` (uint8), `edgeguard_v2_uint8.tflite.nnpa` (compilé pour le NNPA) |
-| [`training/`](training) | Ré-entraînement : `build_coco_160x120.py` (jeu COCO en 160x120 gris), `edgeguard_model.py` (architecture), `train_edgeguard.py`, `export_detector_int8.py` (Keras → TFLite uint8 + `nnpa-compiler`), `gen_model_params.py` (TFLite → `firmware/model_params.h`) |
+| [`training/`](training) | Ré-entraînement : `build_coco_160x120.py` (jeu COCO en 160x120 gris), `edgeguard_model.py` (architecture), `train_edgeguard.py`, `export_detector_int8.py` (Keras → TFLite uint8 + `nnpa-compiler`), `evaluate.py` (métriques du modèle avec le post-traitement du firmware), `gen_model_params.py` (TFLite → `firmware/model_params.h`) |
 | [`dataset/`](dataset) | Nos 111 images 160x120 de scènes de passage, rangées par nombre de personnes (test de comptage, option `--own`), et les boîtes vérifiées à la main (`own_verified_labels.json`) |
 | [`tools/`](tools) | Outils PC pour la carte : **visualisation en direct** de l'image, des boîtes et des compteurs (`live_web.py` + `live_web.html`), vérification de l'inférence (`calibrate_ofmap_layout.py`), sauvegarde de la flash (`read_flash_backup.py`), journal UART et test de passage (`uart_log.py`, `walk_report.py`), commandes (`eg_cmd.py`), test « C == Python » du modèle de fond (`eg_bg.py`, `gen_bg_golden.py`) ; `nnpa_image.py`, `spis_fast.py`, `eg_uart.py` sont des modules partagés |
 | [`receiver/`](receiver) | Récepteur BLE sur l'ordinateur : page web (`edgeguard_ble_web.py` + `index.html`) ou terminal (`ble_receiver.py`) |
@@ -120,7 +121,9 @@ Vérifier aussi que l'interrupteur de la sonde est sur **JTAG**.
 **Sécurité** : alimenter la carte soit par l'USB-C, soit par la batterie/EXT_VBAT, jamais
 les deux en même temps.
 
-## 2. Tests sans la carte
+## 2. Tests et évaluation sans la carte
+
+### Tests unitaires
 
 ```bash
 make -C firmware test
@@ -130,6 +133,43 @@ suivi, comptage dans les deux sens, deux personnes croisées, rejet de l'oscilla
 ligne, objets statiques…) et le modèle de fond (`eg_bg.c`, comparé image par image à
 sa copie Python `tools/eg_bg.py`). Résultat attendu : `All tests passed` et
 `test_bg: all passed`.
+
+### Évaluer le modèle (métriques)
+
+```bash
+uv run python training/evaluate.py
+```
+Le script fait tourner sur le PC le modèle **uint8** (`model/edgeguard_v2_uint8.tflite`,
+celui compilé pour le NNPA) et passe ses sorties dans **le code C du firmware**
+(`edgeguard_postproc.c`, réglages de `firmware/app_config.h`) : les métriques sont celles
+de la carte, caméra mise à part. Il affiche (≈ 30 s) :
+
+1. **Comptage par image** sur nos 111 images (dossier `N_person` = N personnes), pour
+   plusieurs seuils de détection : part d'images au compte exact, à ±1 personne, erreur
+   moyenne (MAE), personnes comptées / réelles ; séparément sur les **scènes 007, 009, 013,
+   014, jamais vues à l'entraînement**, et sur toutes les images. Puis la matrice de
+   confusion (nombre réel × nombre prédit) au seuil du firmware.
+2. **Détection** sur les 39 images dont les boîtes ont été vérifiées à la main :
+   précision, rappel, F1 (IoU ≥ 0,5), fausses boîtes par image. Ces boîtes sont des
+   propositions d'un ancien modèle gardées après vérification visuelle, et 32 de ces
+   images viennent de scènes utilisées à l'entraînement : chiffres optimistes.
+3. **Détection sur COCO** (optionnel) : avec `--coco ~/edgeguard_data/processed`, après
+   `training/build_coco_160x120.py` (étape 8).
+
+Le rapport complet (dont le résultat image par image) est écrit dans
+`results/eval_<modèle>.json`. Options utiles : `--model model/<autre>.tflite` (comparer un
+modèle ré-entraîné), `--thresholds 0.4,0.5,0.6`, `--contain 70` (filtre des boîtes
+imbriquées ; 70 redonne exactement les chiffres du rapport de phase 2 : 46 % / 82 % / 0,74).
+
+Exemple (modèle livré, seuil 0,5) :
+
+| Images | Exact | ±1 | Erreur moyenne | Comptées / réelles |
+|---|---|---|---|---|
+| Scènes jamais vues (39) | 54 % | 87 % | 0,62 | 82 / 104 |
+| Toutes (111) | 55 % | 93 % | 0,53 | 211 / 260 |
+
+Les erreurs sont surtout des sous-comptages quand des personnes sont proches ou se masquent
+(matrice de confusion : 20 images à 2 personnes comptées 1, 13 images à 3 comptées 2).
 
 ## 3. Mettre le modèle dans la flash de la carte
 
@@ -291,7 +331,7 @@ uv run python training/export_detector_int8.py --model runs/v3/edgeguard_detecto
        --images ~/edgeguard_data/processed/images/train --out model/edgeguard_v3_uint8.tflite --compile
 uv run python training/gen_model_params.py model/edgeguard_v3_uint8.tflite --layout HWC_PAD8
 ```
-puis `uv run make -C firmware nnpa bitstream=../model/edgeguard_v3_uint8.tflite.nnpa` et l'étape 4.
+puis `uv run python training/evaluate.py --model model/edgeguard_v3_uint8.tflite` pour comparer avec le modèle livré, `uv run make -C firmware nnpa bitstream=../model/edgeguard_v3_uint8.tflite.nnpa` et l'étape 4.
 
 L'export force une quantification **uint8 par tenseur** : `nnpa-compiler` (0.2.1) ne gère
 pas la quantification par canal, qui donnerait silencieusement des résultats différents sur

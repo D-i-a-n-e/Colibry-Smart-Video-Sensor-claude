@@ -52,6 +52,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sdk_path import SDK_HELP, check_sdk, default_sdk  # noqa: E402
 from nnpa_image import (CAMIF_IMG_SIZE_CFG_ADDR, INPUT_START_MADDR_ADDR,  # noqa: E402
                             MSG_IMAGE_READY_FOR_DL, MSG_NO_STREAMING, MSG_READ_REGISTER,
                             MSG_WAIT_IMAGE_READY, NNPA_MEM_BASE, descramble_nnpa_image)
@@ -678,8 +679,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--sdk", default=os.environ.get("COLIBRY_SDK_PATH", str(Path.home() / "colibryNPU_SDK")),
-                    help="SDK root (default: $COLIBRY_SDK_PATH or ~/colibryNPU_SDK)")
+    ap.add_argument("--sdk", default=default_sdk(), help=SDK_HELP)
     ap.add_argument("-p", default=None, help="FTDI URL, e.g. ftdi://ftdi:4232hp/2 (default: found by the SDK)")
     ap.add_argument("--freq", type=float, default=10e6, help="SPI clock in Hz")
     ap.add_argument("--uart", default=FAST.UART_URL,
@@ -698,6 +698,7 @@ def main():
                     help="use the vendor handshake (board waits for each download)")
     ap.add_argument("--fps", type=int, default=0, help="set the camera frame rate at start (EG_CMD_SET_FPS)")
     args = ap.parse_args()
+    check_sdk(args.sdk)
     S.snap_every = args.test_snapshot_s
     S.test_pause = args.test_pause
     args_min_change[0] = args.min_change

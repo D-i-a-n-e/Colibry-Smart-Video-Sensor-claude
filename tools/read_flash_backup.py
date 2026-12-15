@@ -19,11 +19,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import os
 import importlib.util
 import sys
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sdk_path import SDK_HELP, check_sdk, default_sdk  # noqa: E402
 
 
 def load_flash_tool(sdk_root: Path) -> Any:
@@ -53,8 +55,8 @@ def main() -> int:
     parser.add_argument(
         "--sdk-root",
         type=Path,
-        default=Path(os.environ.get("COLIBRY_SDK_PATH", Path.home() / "colibryNPU_SDK")),
-        help="SDK root (default: $COLIBRY_SDK_PATH or ~/colibryNPU_SDK)",
+        default=Path(default_sdk()),
+        help=SDK_HELP,
     )
     parser.add_argument(
         "--port",
@@ -71,6 +73,7 @@ def main() -> int:
         default=Path("flash_backup.bin"),
     )
     args = parser.parse_args()
+    check_sdk(args.sdk_root)
 
     if args.address < 0 or args.address > 0xFFFFFF:
         parser.error("--address must fit the 24-bit flash address")

@@ -24,7 +24,8 @@ endif
 endif
 uart_printf ?= 1
 
-COLIBRY_SDK_PATH ?= $(HOME)/colibryNPU_SDK
+# SDK: $COLIBRY_SDK_PATH, else ~/colibryNPU_SDK, else colibryNPU_SDK next to the project folder
+COLIBRY_SDK_PATH ?= $(firstword $(patsubst %/riscv_runtime,%,$(wildcard $(HOME)/colibryNPU_SDK/riscv_runtime $(abspath $(CURDIR)/../..)/colibryNPU_SDK/riscv_runtime)) $(HOME)/colibryNPU_SDK)
 
 APP = edgeguard
 APP_SRCS = ./main.c ./edgeguard_postproc.c ./eg_bg.c
@@ -46,6 +47,9 @@ CFLAGS += -DEG_MODE=EG_MODE_RUN
 endif
 
 ifneq ($(MAKECMDGOALS),test)
+ifeq ($(wildcard ${COLIBRY_SDK_PATH}/riscv_runtime/runtime.mk),)
+$(error ColibryNPU SDK not found in ${COLIBRY_SDK_PATH}. Run: export COLIBRY_SDK_PATH=/path/to/colibryNPU_SDK)
+endif
 include ${COLIBRY_SDK_PATH}/components_drivers/BOARDS/colibry_board.mk
 # The SDK's colibry_board.mk lists LIS2DW12/lis2dw12.c but the SDK ships lis2dw12.cpp.
 # Use whichever exists, without editing the SDK.
@@ -63,3 +67,4 @@ test:
 	./test/test_postproc
 	cc -O2 -Wall -Wextra -Werror -I. -Itest eg_bg.c test/test_bg.c -o test/test_bg
 	./test/test_bg
+	cc -O2 -Wall -Wextra -Werror -I. test/eval_detect.c edgeguard_postproc.c -lm -o test/eval_detect

@@ -18,13 +18,13 @@ previous phase ends there. Kinds: empty, wait, walk_lr, walk_rl,
 sit, leave, prep (prep and expected '-' are not scored).
 """
 import argparse
-import os
 import json
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sdk_path import SDK_HELP, check_sdk, default_sdk  # noqa: E402
 from eg_uart import FrameAssembler, clean_line, parse_line  # noqa: E402
 
 
@@ -118,7 +118,7 @@ def main():
     r.add_argument("session", type=Path)
     r.add_argument("--tty", default="", help="read this kernel tty instead of pyftdi (no SPIS)")
     r.add_argument("--seconds", type=float, default=0)
-    r.add_argument("--sdk", default=os.environ.get("COLIBRY_SDK_PATH", str(Path.home() / "colibryNPU_SDK")))
+    r.add_argument("--sdk", default=default_sdk(), help=SDK_HELP)
     c = sub.add_parser("cmd")
     c.add_argument("session", type=Path)
     c.add_argument("words", nargs="+")
@@ -131,6 +131,8 @@ def main():
     m.add_argument("seconds", nargs="?", type=float, default=60)
     a = ap.parse_args()
     if a.cmd == "run":
+        if not a.tty:
+            check_sdk(a.sdk)
         run(a.session, a.tty, a.seconds, a.sdk)
     elif a.cmd == "cmd":
         (a.session / "cmd").write_text(" ".join(a.words))
