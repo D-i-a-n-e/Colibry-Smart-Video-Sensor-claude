@@ -42,7 +42,7 @@ fichiers de [`results/`](results) (dont `eval_edgeguard_v2_uint8.json`, produit 
 |---|---|
 | [`firmware/`](firmware) | Code C de la carte : `main.c` (caméra, NNPA, LED, BLE, modes), `edgeguard_postproc.c/.h` (décodage, NMS, suivi, comptage), `eg_bg.c/.h` (modèle de fond), `app_config.h` (**tous les réglages**), `model_params.h` (quantification de la sortie, généré), `Makefile`, `build_lp.sh` (images basse consommation), `test/` (tests unitaires sur PC) |
 | [`model/`](model) | Modèle livré : `edgeguard_v2.keras` (flottant), `edgeguard_v2_uint8.tflite` (uint8), `edgeguard_v2_uint8.tflite.nnpa` (compilé pour le NNPA) |
-| [`training/`](training) | Ré-entraînement : `build_coco_160x120.py` (jeu COCO en 160x120 gris), `edgeguard_model.py` (architecture), `train_edgeguard.py`, `export_detector_int8.py` (Keras → TFLite uint8 + `nnpa-compiler`), `evaluate.py` (métriques du modèle avec le post-traitement du firmware), `compare_formats.py` (float32 / float16 / int8 / uint8), `gen_model_params.py` (TFLite → `firmware/model_params.h`) |
+| [`training/`](training) | Ré-entraînement : `build_coco_160x120.py` (jeu COCO en 160x120 gris), `edgeguard_model.py` (architecture), `train_edgeguard.py`, `export_detector_int8.py` (Keras → TFLite uint8 + `nnpa-compiler`), `evaluate.py` (métriques du modèle avec le post-traitement du firmware), `compare_formats.py` (float32 / float16 / int8 / uint8), `gen_model_params.py` (TFLite → `firmware/model_params.h`) ; [`training/gpu/`](training/gpu/README.md) : entraînement GPU (PyTorch), comparaison d'architectures, flux Aidge |
 | [`dataset/`](dataset) | Nos 111 images 160x120 de scènes de passage, rangées par nombre de personnes (test de comptage, option `--own`), et les boîtes vérifiées à la main (`own_verified_labels.json`) |
 | [`tools/`](tools) | Outils PC pour la carte : **visualisation en direct** de l'image, des boîtes et des compteurs (`live_web.py` + `live_web.html`), vérification de l'inférence (`calibrate_ofmap_layout.py`), sauvegarde de la flash (`read_flash_backup.py`), journal UART et test de passage (`uart_log.py`, `walk_report.py`), commandes (`eg_cmd.py`), test « C == Python » du modèle de fond (`eg_bg.py`, `gen_bg_golden.py`) ; `nnpa_image.py`, `spis_fast.py`, `eg_uart.py` sont des modules partagés |
 | [`receiver/`](receiver) | Récepteur BLE sur l'ordinateur : page web (`edgeguard_ble_web.py` + `index.html`) ou terminal (`ble_receiver.py`) |
@@ -375,6 +375,15 @@ puis `uv run python training/evaluate.py --model model/edgeguard_v3_uint8.tflite
 L'export force une quantification **uint8 par tenseur** : `nnpa-compiler` (0.2.1) ne gère
 pas la quantification par canal, qui donnerait silencieusement des résultats différents sur
 la carte.
+
+### Sur une machine avec GPU : COCO complet, comparaison d'architectures et flux Aidge
+
+[`training/gpu/`](training/gpu/README.md) entraîne le détecteur en PyTorch sur tout COCO
+(environ 31 000 images avec personnes), compare 8 architectures compatibles ColibryNPU
+(précision contre énergie mesurée par `nnpa-compiler`), puis applique le flot Aidge du sujet
+(FP32 → quantification 8 bits → export ColibryNPU, comme l'exemple BikeCounter). Il produit
+aussi le modèle uint8 pour la carte, avec le même contrat que le modèle actuel (firmware
+inchangé). Mode d'emploi complet : [`training/gpu/README.md`](training/gpu/README.md).
 
 ## Limites connues
 

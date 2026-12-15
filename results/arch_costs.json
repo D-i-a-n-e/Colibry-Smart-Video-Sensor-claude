@@ -1,0 +1,170 @@
+{
+  "eg_v2": {
+    "arch": "eg_v2",
+    "params": 16133,
+    "mmac": 19.18,
+    "compiler_ok": true,
+    "config_bytes": 72448,
+    "config_words": 1132,
+    "config_buffers": 2,
+    "data_words": 7200,
+    "data_buffers": 8,
+    "cycles": 1269976,
+    "uJ": 68.7,
+    "fits": true,
+    "config_bytes_uint8": 18112,
+    "latency_ms": 6.35,
+    "nnpa_mW": {
+      "5fps": 0.344,
+      "10fps": 0.687,
+      "15fps": 1.03
+    }
+  },
+  "eg_s": {
+    "arch": "eg_s",
+    "params": 31845,
+    "mmac": 37.59,
+    "compiler_ok": true,
+    "config_bytes": 139136,
+    "config_words": 2174,
+    "config_buffers": 3,
+    "data_words": 10800,
+    "data_buffers": 11,
+    "cycles": 2460524,
+    "uJ": 133.1,
+    "fits": true,
+    "config_bytes_uint8": 34784,
+    "latency_ms": 12.3,
+    "nnpa_mW": {
+      "5fps": 0.665,
+      "10fps": 1.331,
+      "15fps": 1.996
+    }
+  },
+  "eg_m": {
+    "arch": "eg_m",
+    "params": 53941,
+    "mmac": 63.69,
+    "compiler_ok": true,
+    "config_bytes": 230528,
+    "config_words": 3602,
+    "config_buffers": 4,
+    "data_words": 14400,
+    "data_buffers": 15,
+    "cycles": 4131012,
+    "uJ": 223.5,
+    "fits": true,
+    "config_bytes_uint8": 57632,
+    "latency_ms": 20.66,
+    "nnpa_mW": {
+      "5fps": 1.117,
+      "10fps": 2.235,
+      "15fps": 3.353
+    }
+  },
+  "eg_l": {
+    "arch": "eg_l",
+    "params": 109637,
+    "mmac": 129.94,
+    "compiler_ok": true,
+    "config_bytes": 459136,
+    "config_words": 7174,
+    "config_buffers": 8,
+    "data_words": 21600,
+    "data_buffers": 22,
+    "cycles": 8337204,
+    "uJ": 451.0,
+    "fits": true,
+    "config_bytes_uint8": 114784,
+    "latency_ms": 41.69,
+    "nnpa_mW": {
+      "5fps": 2.255,
+      "10fps": 4.51,
+      "15fps": 6.765
+    }
+  },
+  "ir_s": {
+    "arch": "ir_s",
+    "params": 61805,
+    "mmac": 72.62,
+    "compiler_ok": true,
+    "config_bytes": 265344,
+    "config_words": 4146,
+    "config_buffers": 5,
+    "data_words": 19200,
+    "data_buffers": 19,
+    "cycles": 4639932,
+    "uJ": 251.0,
+    "fits": true,
+    "config_bytes_uint8": 66336,
+    "latency_ms": 23.2,
+    "nnpa_mW": {
+      "5fps": 1.255,
+      "10fps": 2.51,
+      "15fps": 3.765
+    }
+  },
+  "ir_m": {
+    "arch": "ir_m",
+    "params": 117797,
+    "mmac": 138.91,
+    "compiler_ok": true,
+    "config_bytes": 495296,
+    "config_words": 7739,
+    "config_buffers": 8,
+    "data_words": 28800,
+    "data_buffers": 29,
+    "cycles": 8825720,
+    "uJ": 477.5,
+    "fits": true,
+    "config_bytes_uint8": 123824,
+    "latency_ms": 44.13,
+    "nnpa_mW": {
+      "5fps": 2.388,
+      "10fps": 4.775,
+      "15fps": 7.162
+    }
+  },
+  "bike": {
+    "arch": "bike",
+    "params": 127381,
+    "mmac": 152.85,
+    "compiler_ok": true,
+    "config_bytes": 528512,
+    "config_words": 8258,
+    "config_buffers": 9,
+    "data_words": 19185,
+    "data_buffers": 19,
+    "cycles": 9641484,
+    "uJ": 521.6,
+    "fits": true,
+    "config_bytes_uint8": 132128,
+    "latency_ms": 48.21,
+    "nnpa_mW": {
+      "5fps": 2.608,
+      "10fps": 5.216,
+      "15fps": 7.824
+    }
+  },
+  "eg_xs": {
+    "arch": "eg_xs",
+    "params": 7845,
+    "mmac": 9.27,
+    "compiler_ok": true,
+    "config_bytes": 36864,
+    "config_words": 576,
+    "config_buffers": 1,
+    "data_words": 5400,
+    "data_buffers": 6,
+    "cycles": 620666,
+    "uJ": 33.6,
+    "fits": true,
+    "config_bytes_uint8": 9216,
+    "latency_ms": 3.1,
+    "nnpa_mW": {
+      "5fps": 0.168,
+      "10fps": 0.336,
+      "15fps": 0.504
+    }
+  }
+}

@@ -6,6 +6,7 @@ Needs internet (about 250 MB of annotations + 4,400 images). Only adds files
 under ~/edgeguard_data (or --out); changes nothing else.
 
     uv run python training/build_coco_160x120.py
+    uv run python training/build_coco_160x120.py --full --out ~/edgeguard_data/full   # GPU training (~42,000 images)
 
 Output:
   ~/edgeguard_data/processed/images/{train,val}/*.png
@@ -17,6 +18,8 @@ Selection rules (keep the labels clean for a tiny detector):
   - images with 1..6 people, every person box at least MIN_H px tall after resize
   - skip images with crowd annotations or with small, ambiguous people
   - plus person-free images as negatives
+  - default: 3,000 + 1,000 train, 300 + 100 val; --full: every eligible image with
+    people (about 31,000 train / 1,300 val) + 10,000 / 400 person-free images
   - centre-crop to 4:3, resize to 160x120, grayscale
 """
 import io
@@ -139,7 +142,12 @@ def main():
     global OUT, PROC, ANN_ZIP
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=OUT, help="output folder (default ~/edgeguard_data)")
+    ap.add_argument("--full", action="store_true",
+                    help="all eligible images with people + 10,000/400 without (GPU training)")
+    ap.add_argument("--threads", type=int, default=THREADS, help="parallel downloads")
     args = ap.parse_args()
+    if args.full:
+        COUNTS.update(train=(10 ** 9, 10000), val=(10 ** 9, 400))
     OUT, PROC, ANN_ZIP = args.out, args.out / "processed", args.out / "annotations_trainval2017.zip"
     OUT.mkdir(parents=True, exist_ok=True)
     for split in COUNTS:
@@ -159,11 +167,11 @@ def main():
         jobs += [(split, im, boxes) for im, boxes in select(split)]
     log(f"downloading {len(jobs)} images with {THREADS} threads ...")
     done = ok = 0
-    with ThreadPoolExecutor(THREADS) as pool:
+    with ThreadPoolExecutor(args.threads) as pool:
         for res in pool.map(fetch, jobs):
             done += 1
             ok += res
-            if done % 200 == 0:
+            if done % 1000 == 0 or (len(jobs) < 10000 and done % 200 == 0):
                 log(f"  {done}/{len(jobs)} ({ok} ok)")
     log(f"downloads finished: {ok}/{len(jobs)} ok")
 
