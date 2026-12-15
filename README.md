@@ -24,9 +24,11 @@ Caméra PAG7920LT 160x120 niveaux de gris (QQVGA), 8 img/s
 | | |
 |---|---|
 | Modèle | `edgeguard_v2` : 16 k paramètres, 8 blocs résiduels (convolutions depthwise 5x5) |
+| Données | entraîné sur COCO (4 400 images remises en 160x120 gris, dont 1 000 sans personne), puis affiné avec 32 de nos images aux boîtes vérifiées ; testé sur 39 de nos images de scènes jamais vues à l'entraînement |
 | Format | TFLite **uint8** de bout en bout (entrée échelle 1/255, point zéro 0), quantification par tenseur |
 | Sur le NNPA | 18 112 octets, 1 269 976 cycles ≈ **32 ms** par inférence, ≈ 69 µJ (estimation du compilateur) |
 | Comptage par image, scènes jamais vues à l'entraînement (39 images) | **54 % exact, 87 % à ±1 personne**, erreur moyenne 0,62 personne (modèle uint8 + post-traitement C du firmware, seuil 0,5) ; sur les 111 images : 55 % / 93 % / 0,53 |
+| Quantification | uint8 contre float32 : même nombre de personnes sur 91 % des images, mêmes métriques à 1–2 images près ; 34 ko au lieu de 77 ko (`training/compare_formats.py`) |
 | Détection (boîtes vérifiées à la main, IoU ≥ 0,5) | précision 0,98, rappel 0,96 (39 images, dont 32 issues de scènes utilisées à l'entraînement) |
 | Sur la carte (2026-12-07) | pièce vide : 0 comptage sur 827 images ; allumage/extinction : 0 faux comptage ; BLE : entrées 3 / sorties 2, identiques au journal UART |
 | Consommation | estimée de 1,33 mW (`lp=0`) à 0,19 mW (`lp=5`, champ vide) ; **mesure PPK2 à faire** |
@@ -40,7 +42,7 @@ fichiers de [`results/`](results) (dont `eval_edgeguard_v2_uint8.json`, produit 
 |---|---|
 | [`firmware/`](firmware) | Code C de la carte : `main.c` (caméra, NNPA, LED, BLE, modes), `edgeguard_postproc.c/.h` (décodage, NMS, suivi, comptage), `eg_bg.c/.h` (modèle de fond), `app_config.h` (**tous les réglages**), `model_params.h` (quantification de la sortie, généré), `Makefile`, `build_lp.sh` (images basse consommation), `test/` (tests unitaires sur PC) |
 | [`model/`](model) | Modèle livré : `edgeguard_v2.keras` (flottant), `edgeguard_v2_uint8.tflite` (uint8), `edgeguard_v2_uint8.tflite.nnpa` (compilé pour le NNPA) |
-| [`training/`](training) | Ré-entraînement : `build_coco_160x120.py` (jeu COCO en 160x120 gris), `edgeguard_model.py` (architecture), `train_edgeguard.py`, `export_detector_int8.py` (Keras → TFLite uint8 + `nnpa-compiler`), `evaluate.py` (métriques du modèle avec le post-traitement du firmware), `gen_model_params.py` (TFLite → `firmware/model_params.h`) |
+| [`training/`](training) | Ré-entraînement : `build_coco_160x120.py` (jeu COCO en 160x120 gris), `edgeguard_model.py` (architecture), `train_edgeguard.py`, `export_detector_int8.py` (Keras → TFLite uint8 + `nnpa-compiler`), `evaluate.py` (métriques du modèle avec le post-traitement du firmware), `compare_formats.py` (float32 / float16 / int8 / uint8), `gen_model_params.py` (TFLite → `firmware/model_params.h`) |
 | [`dataset/`](dataset) | Nos 111 images 160x120 de scènes de passage, rangées par nombre de personnes (test de comptage, option `--own`), et les boîtes vérifiées à la main (`own_verified_labels.json`) |
 | [`tools/`](tools) | Outils PC pour la carte : **visualisation en direct** de l'image, des boîtes et des compteurs (`live_web.py` + `live_web.html`), vérification de l'inférence (`calibrate_ofmap_layout.py`), sauvegarde de la flash (`read_flash_backup.py`), journal UART et test de passage (`uart_log.py`, `walk_report.py`), commandes (`eg_cmd.py`), test « C == Python » du modèle de fond (`eg_bg.py`, `gen_bg_golden.py`) ; `nnpa_image.py`, `spis_fast.py`, `eg_uart.py` sont des modules partagés |
 | [`receiver/`](receiver) | Récepteur BLE sur l'ordinateur : page web (`edgeguard_ble_web.py` + `index.html`) ou terminal (`ble_receiver.py`) |
@@ -170,6 +172,43 @@ Exemple (modèle livré, seuil 0,5) :
 
 Les erreurs sont surtout des sous-comptages quand des personnes sont proches ou se masquent
 (matrice de confusion : 20 images à 2 personnes comptées 1, 13 images à 3 comptées 2).
+
+### Comparer float32 et les formats quantifiés
+
+```bash
+uv run python training/compare_formats.py
+```
+Le modèle entraîné (`model/edgeguard_v2.keras`, float32) est converti en plusieurs formats
+TFLite, puis chaque format passe sur les mêmes images avec le même post-traitement (copie
+Python du code C du firmware, vérifiée identique au C sur les 111 images). Rapport :
+`results/compare_formats.json`.
+
+Résultats (seuil 0,5 ; « jamais vues » = 39 images des scènes 007, 009, 013, 014) :
+
+| Format | Taille | Sur le NNPA | Compte exact (jamais vues) | ±1 (jamais vues) | Erreur moy. (toutes) | F1 détection | Même compte que float32 |
+|---|---|---|---|---|---|---|---|
+| float32 Keras (référence) | 170 ko* | non | 49 % | 90 % | 0,53 | 0,945 | 100 % |
+| float32 TFLite | 77 ko | non | 49 % | 90 % | 0,53 | 0,945 | 100 % |
+| float16 TFLite | 53 ko | non | 49 % | 90 % | 0,53 | 0,945 | 100 % |
+| int8 « dynamic range » (poids int8) | 56 ko | non | 46 % | 90 % | 0,53 | 0,945 | 98 % |
+| uint8 par canal (défaut TensorFlow) | 47 ko | **non** (non géré) | 49 % | 92 % | 0,52 | 0,946 | 92 % |
+| uint8 par tenseur | 34 ko | oui | 46 % | 87 % | 0,58 | 0,979 | 90 % |
+| **uint8 par tenseur, livré** | **34 ko** (18 ko compilé) | **oui** | 54 % | 87 % | 0,53 | 0,972 | 91 % |
+
+\* fichier Keras avec ses métadonnées ; 16 k paramètres = 64 ko de poids en float32.
+
+Lecture :
+- float16 et float32 TFLite donnent exactement les mêmes résultats que Keras.
+- La quantification entière uint8, seule acceptée par le NNPA, change le nombre de
+  personnes trouvées sur environ 9 % des images (probabilité de présence : écart moyen
+  0,003, au plus 0,19), mais les métriques restent les mêmes à 1–2 images près ; sur 39
+  images, une image vaut 2,6 points. Le modèle est ~2,3 fois plus petit qu'en float32.
+- Quantification par canal ou par tenseur : pas de différence mesurable ici ; le NNPA
+  n'accepte que la version par tenseur (`nnpa-compiler` avertit que la quantification par
+  canal n'est pas gérée par le matériel : les résultats sur la carte seraient faux).
+- Les variantes uint8 refaites par le script sont calibrées sur nos images des scènes
+  d'entraînement (aucune image de test) ; le modèle livré a été calibré sur d'autres
+  images, d'où les petits écarts entre les deux lignes « par tenseur ».
 
 ## 3. Mettre le modèle dans la flash de la carte
 
