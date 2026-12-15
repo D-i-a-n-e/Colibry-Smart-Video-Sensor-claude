@@ -5,6 +5,7 @@
  * of the board's post-processing (decode, NMS, nested-box filter).
  *
  *   eval_detect <frames.bin> [threshold] [contain_pct]
+ * (built with -DEG_EVAL_SCALE=..f -DEG_EVAL_ZP=.. for a model other than model_params.h)
  *
  * frames.bin: N grids of 30x40x5 bytes in TFLite order (HWC, no padding).
  * Prints one line per frame: <n> then x0 y0 x1 y1 score(0..255) per box.
@@ -26,8 +27,13 @@ int main(int argc, char **argv) {
     return 1;
   }
   eg_default_config(&cfg);
+#ifdef EG_EVAL_SCALE                     /* evaluate another model than model_params.h */
+  cfg.out_scale = EG_EVAL_SCALE;
+  cfg.out_zero_point = EG_EVAL_ZP;
+#else
   cfg.out_scale = EG_OUT_SCALE;
   cfg.out_zero_point = EG_OUT_ZERO_POINT;
+#endif
   cfg.layout = EG_LAYOUT_HWC;              /* TFLite output, not NNPA memory */
   cfg.score_threshold = argc > 2 ? (float)atof(argv[2]) : EG_SCORE_THRESHOLD;
   cfg.nms_iou_pct = EG_NMS_IOU_PCT;

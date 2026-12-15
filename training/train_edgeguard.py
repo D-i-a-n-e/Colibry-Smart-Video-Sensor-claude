@@ -15,7 +15,7 @@ the phase-5 audit pointed at:
   4. Enough training: cosine learning-rate schedule over many epochs (phase 5
      ran 5 epochs).
 
-    python train_edgeguard.py --dataset processed --out runs/edgeguard_v1 --epochs 60
+    uv run python training/train_edgeguard.py --dataset ~/edgeguard_data/processed --own dataset --out runs/coco --epochs 60
 """
 import argparse
 import json
@@ -252,9 +252,11 @@ def evaluate(dets_all, gts_all, thr, min_gt_h=MIN_POS_H):
 
 
 def count_accuracy(model, own_dir: Path, thresholds):
-    """Own images: folder N_person/ gives the true count; compare with #detections."""
-    files = sorted(own_dir.rglob("*.png"))
-    truth = np.array([int(p.parent.name.split("_")[0]) for p in files])
+    """Test set (dataset/: images/ + YOLO labels/): true count = number of boxes.
+    Report only: these images are never used for training or model selection."""
+    files = sorted((own_dir / "images").glob("*.png"))
+    truth = np.array([sum(1 for l in (own_dir / "labels" / f"{p.stem}.txt").read_text().splitlines() if l.strip())
+                      for p in files])
     x = np.stack([np.asarray(Image.open(p).convert("L"), np.float32)[..., None] / 255 for p in files])
     raw = model.predict(x, batch_size=32, verbose=0)
     dets = [decode(r) for r in raw]
@@ -272,7 +274,8 @@ def count_accuracy(model, own_dir: Path, thresholds):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", type=Path, required=True)
-    ap.add_argument("--own", type=Path, default=None, help="own images in N_person/ folders (count test)")
+    ap.add_argument("--own", type=Path, default=None,
+                    help="test set to report counts on, never trained on (e.g. dataset/)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--epochs", type=int, default=60)
     ap.add_argument("--batch", type=int, default=32)

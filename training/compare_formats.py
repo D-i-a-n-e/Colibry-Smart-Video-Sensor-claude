@@ -12,18 +12,16 @@ Formats
   float16 TFLite       weights in float16, computations in float32
   int8 dynamic range   weights in int8, activations in float32
   uint8 per-channel    full integer, TensorFlow default: NOT supported by the NNPA
-  uint8 per-tensor     full integer, per-tensor scales (what the NNPA supports),
-                       calibrated here on the same images as per-channel
-  uint8 delivered      model/edgeguard_v2_uint8.tflite, the one compiled for the NNPA
+  uint8 per-tensor     full integer, per-tensor scales, uint8 in/out: the model compiled
+                       for the NNPA (--uint8, made by export_detector_int8.py)
 
-For each: file size, counting per image on our scenes (held-out and all), detection on
-the hand-checked boxes, and agreement with float32 (same count, objectness difference).
+For each: size, counting per image and detection on the test set (dataset/), and
+agreement with float32 (same count, objectness difference).
 
     uv run python training/compare_formats.py
-    uv run python training/compare_formats.py --keras runs/v3/edgeguard_detector.keras --uint8 model/edgeguard_v3_uint8.tflite
 
-The full-integer variants made here are calibrated on our images of the scenes that
-are not held out (no test image is used); the delivered uint8 model is used as is.
+Both full-integer variants are calibrated on the same 300 COCO training images
+(export_detector_int8.py), never on test images.
 """
 import argparse
 import json
@@ -44,13 +42,6 @@ MAX_CAND, MAX_DETS = 48, 16
 
 
 # ---------------------------------------------------------------- firmware post-processing (Python copy)
-def fw_config():
-    cfg = (EV.FW / "app_config.h").read_text()
-    get = lambda k: cfg.split(f"#define {k}")[1].split()[0].rstrip("f")  # noqa: E731
-    return dict(thr=float(get("EG_SCORE_THRESHOLD")), nms=int(get("EG_NMS_IOU_PCT")),
-                contain=int(get("EG_CONTAIN_PCT")), min_h=int(get("EG_MIN_BOX_H_PX")))
-
-
 def s255(logits):
     """sigmoid * 255 rounded, as the firmware's lookup table."""
     x = np.clip(logits.astype(np.float32), -30, 30)
@@ -146,48 +137,44 @@ def run_tflite_logits(content, images):
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--keras", type=Path, default=ROOT / "model" / "edgeguard_v2.keras")
-    ap.add_argument("--uint8", type=Path, default=ROOT / "model" / "edgeguard_v2_uint8.tflite",
-                    help="the uint8 per-tensor model compiled for the NNPA")
-    ap.add_argument("--own", type=Path, default=EV.ROOT / "dataset" /
-                    "OWN_Dataset_71plus111_Deduplicated_Scene_Frames_160x120.zip")
-    ap.add_argument("--labels", type=Path, default=ROOT / "dataset" / "own_verified_labels.json")
-    ap.add_argument("--heldout", default=",".join(EV.HELDOUT_SCENES))
+    ap.add_argument("--keras", type=Path, default=ROOT / "model" / "edgeguard_coco.keras")
+    ap.add_argument("--uint8", type=Path, default=ROOT / "model" / "edgeguard_coco_uint8.tflite",
+                    help="the uint8 per-tensor model compiled for the NNPA (made by export_detector_int8.py)")
+    ap.add_argument("--dataset", type=Path, default=EV.DATASET, help="test set (images/, labels/)")
+    ap.add_argument("--calib", type=Path, default=Path.home() / "edgeguard_data" / "processed" / "images" / "train",
+                    help="calibration images for the per-channel variant: the same as export_detector_int8.py")
     ap.add_argument("--out", type=Path, default=ROOT / "results" / "compare_formats.json")
     args = ap.parse_args()
 
     import tf_keras as keras
-    c = fw_config()
-    heldout = set(args.heldout.split(","))
-    names, imgs, true, scenes = EV.load_own(args.own)
-    ho = np.array([s in heldout for s in scenes])
-    calib = imgs[~ho]
+    from export_detector_int8 import representative_images
+    c = EV.fw_settings()
+    names, imgs, gts = EV.load_yolo(args.dataset)
+    true = np.array([len(g) for g in gts])
+    calib = [x[0][0, :, :, 0] * 255 for x in representative_images([args.calib], 300)]
 
     # 0. the Python copy of the post-processing must equal the firmware C code
-    EV.check_model_params(args.uint8)
+    scale, zp = EV.output_quantization(args.uint8)
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         grids = EV.run_tflite(args.uint8, imgs)
-        c_dets = EV.firmware_detections(EV.build_helper(tmp), grids, tmp, c["thr"], c["contain"])
+        c_dets = EV.firmware_detections(EV.build_helper(tmp, scale, zp), grids, tmp, c["thr"], c["contain"])
     q_logits = run_tflite_logits(args.uint8.read_bytes(), imgs)
     same = sum(c_d == postprocess(l, c) for c_d, l in zip(c_dets, q_logits))
     print(f"Check: Python post-processing == firmware C code on {same}/{len(imgs)} images")
     if same != len(imgs):
         sys.exit("The Python copy differs from edgeguard_postproc.c: fix compare_formats.postprocess().")
 
-    lab = [e for e in json.loads(args.labels.read_text())["images"] if e["file"] in names]
-    idx = {n: i for i, n in enumerate(names)}
-
     model = keras.models.load_model(str(args.keras), compile=False)
     formats = [("float32 Keras", None), ("float32 TFLite", "float32"), ("float16 TFLite", "float16"),
                ("int8 dynamic range", "dynamic"), ("uint8 per-channel", "per_channel"),
-               ("uint8 per-tensor", "per_tensor"), ("uint8 per-tensor, delivered (NNPA)", "delivered")]
+               ("uint8 per-tensor (NNPA)", "delivered")]
     rows, ref = [], None
     for name, kind in formats:
         print(f"  {name} ...", flush=True)
         if kind is None:
             logits = model.predict(imgs[..., None].astype(np.float32) / 255, batch_size=32, verbose=0)
-            size = args.keras.stat().st_size
+            size = sum(w.size for w in model.get_weights()) * 4
         else:
             content = args.uint8.read_bytes() if kind == "delivered" else convert(model, kind, calib)
             logits = run_tflite_logits(content, imgs)
@@ -197,37 +184,28 @@ def main():
         prob = 1 / (1 + np.exp(-np.clip(logits[..., 0], -30, 30)))
         if ref is None:
             ref = (pred, prob)
-        hm = EV.count_metrics(pred[ho], true[ho])
-        am = EV.count_metrics(pred, true)
-        part = lambda keep: [e for e in lab if keep(e["scene"] in heldout)]  # noqa: E731
-        dm = {}
-        for key, keep in (("ho", lambda h: h), ("all", lambda h: True)):
-            p = part(keep)
-            gts = [[(b[0] * 160, b[1] * 120, b[2] * 160, b[3] * 120) for b in e["boxes_xyxy_normalized"]] for e in p]
-            dm[key] = EV.detection_metrics([dets[idx[e["file"]]] for e in p], gts)
+        cm = EV.count_metrics(pred, true)
+        dm = EV.detection_metrics(dets, gts)
         rows.append({
-            "format": name, "size_kB": round(size / 1024, 1),
-            "nnpa": "yes" if kind == "delivered" else "no",
-            "heldout_exact": hm["exact"], "heldout_within_1": hm["within_1"], "heldout_mae": hm["mae"],
-            "all_exact": am["exact"], "all_within_1": am["within_1"], "all_mae": am["mae"],
-            "det_f1_heldout": dm["ho"]["f1"], "det_f1_all": dm["all"]["f1"],
-            "det_precision_all": dm["all"]["precision"], "det_recall_all": dm["all"]["recall"],
+            "format": name, "size_kB": round(size / 1024, 1), "nnpa": "yes" if kind == "delivered" else "no",
+            "exact": cm["exact"], "within_1": cm["within_1"], "mae": cm["mae"], "counted": cm["counted"],
+            "precision": dm["precision"], "recall": dm["recall"], "f1": dm["f1"],
             "same_count_as_float32": round(float((pred == ref[0]).mean()), 3),
             "objectness_mean_abs_diff": round(float(np.abs(prob - ref[1]).mean()), 4),
             "objectness_max_abs_diff": round(float(np.abs(prob - ref[1]).max()), 3),
         })
 
-    print(f"\nPost-processing: firmware settings (threshold {c['thr']}, NMS {c['nms']} %, nested-box filter "
-          f"{c['contain']} %). Held-out scenes {', '.join(sorted(heldout))}: {int(ho.sum())} images; all: {len(imgs)}.")
-    print("\nCounting per image (exact / within +-1 / mean absolute error)")
-    EV.table(rows, ["format", "size_kB", "nnpa", "heldout_exact", "heldout_within_1", "heldout_mae",
-                    "all_exact", "all_within_1", "all_mae"])
-    print("\nDetection on the hand-checked boxes (IoU >= 0.5) and agreement with float32 Keras")
-    EV.table(rows, ["format", "det_f1_heldout", "det_f1_all", "det_precision_all", "det_recall_all",
-                    "same_count_as_float32", "objectness_mean_abs_diff", "objectness_max_abs_diff"])
+    print(f"\nTest set: {len(imgs)} images, {int(true.sum())} people. Post-processing: firmware settings "
+          f"(threshold {c['thr']}, NMS {c['nms']} %, nested-box filter {c['contain']} %). "
+          f"Size of float32 Keras = its weights.")
+    print("\nCounting per image and detection (IoU >= 0.5)")
+    EV.table(rows, ["format", "size_kB", "nnpa", "exact", "within_1", "mae", "counted", "precision", "recall", "f1"])
+    print("\nAgreement with float32 Keras")
+    EV.table(rows, ["format", "same_count_as_float32", "objectness_mean_abs_diff", "objectness_max_abs_diff"])
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps({"postprocessing": c, "heldout_scenes": sorted(heldout), "formats": rows}, indent=1))
-    print(f"\nReport: {args.out.relative_to(ROOT) if args.out.is_relative_to(ROOT) else args.out}")
+    args.out.write_text(json.dumps({"test_set": EV.rel(args.dataset), "true_people": int(true.sum()),
+                                    "postprocessing": c, "formats": rows}, indent=1))
+    print(f"\nReport: {EV.rel(args.out)}")
 
 
 if __name__ == "__main__":

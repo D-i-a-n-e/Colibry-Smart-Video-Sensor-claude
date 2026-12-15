@@ -2,8 +2,10 @@
 """Rebuild the EdgeGuard person-detection dataset from COCO 2017, at the
 camera format: 160x120 grayscale, YOLO labels (class 0 = person).
 
-Runs on the VM (has internet + the COCO annotation zip). Only adds files under
-~/edgeguard_data; changes nothing else.
+Needs internet (about 250 MB of annotations + 4,400 images). Only adds files
+under ~/edgeguard_data (or --out); changes nothing else.
+
+    uv run python training/build_coco_160x120.py
 
 Output:
   ~/edgeguard_data/processed/images/{train,val}/*.png
@@ -22,6 +24,8 @@ import json
 import random
 import sys
 import tarfile
+import argparse
+import shutil
 import time
 import urllib.request
 import zipfile
@@ -30,10 +34,11 @@ from pathlib import Path
 
 from PIL import Image
 
-HOME = Path.home()
-ANN_ZIP = HOME / "Colibry-Smart-Video-Sensor-git/data_expansion/public/metadata/coco2017/source/annotations_trainval2017.zip"
-OUT = HOME / "edgeguard_data"
+# Official COCO 2017 files, over HTTPS (the S3 bucket behind images.cocodataset.org)
+COCO = "https://s3.amazonaws.com/images.cocodataset.org"
+OUT = Path.home() / "edgeguard_data"
 PROC = OUT / "processed"
+ANN_ZIP = OUT / "annotations_trainval2017.zip"
 W, H = 160, 120
 MIN_H = 24          # px, smallest person kept (= training script MIN_PERSON_HEIGHT_PX)
 AMBIG_H = 8         # people between AMBIG_H and MIN_H make the image ambiguous -> skip
@@ -112,7 +117,7 @@ def fetch(job):
     lab_path = PROC / "labels" / split / f"{stem}.txt"
     if img_path.exists() and lab_path.exists():
         return True
-    url = im.get("coco_url") or f"http://images.cocodataset.org/{split}2017/{im['file_name']}"
+    url = f"{COCO}/{split}2017/{im['file_name']}"
     for attempt in range(3):
         try:
             with urllib.request.urlopen(url, timeout=30) as r:
@@ -131,14 +136,23 @@ def fetch(job):
 
 
 def main():
-    OUT.mkdir(exist_ok=True)
+    global OUT, PROC, ANN_ZIP
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", type=Path, default=OUT, help="output folder (default ~/edgeguard_data)")
+    args = ap.parse_args()
+    OUT, PROC, ANN_ZIP = args.out, args.out / "processed", args.out / "annotations_trainval2017.zip"
+    OUT.mkdir(parents=True, exist_ok=True)
     for split in COUNTS:
         (PROC / "images" / split).mkdir(parents=True, exist_ok=True)
         (PROC / "labels" / split).mkdir(parents=True, exist_ok=True)
     log(f"started, python {sys.version.split()[0]}, annotations: {ANN_ZIP}")
     if not ANN_ZIP.exists():
-        log(f"ERROR: annotation zip not found: {ANN_ZIP}")
-        return 1
+        log(f"downloading the COCO 2017 annotations (about 250 MB) to {ANN_ZIP} ...")
+        tmp = ANN_ZIP.with_suffix(".part")
+        with urllib.request.urlopen(f"{COCO}/annotations/annotations_trainval2017.zip", timeout=60) as r, \
+                open(tmp, "wb") as f:
+            shutil.copyfileobj(r, f, 1 << 20)
+        tmp.rename(ANN_ZIP)
 
     jobs = []
     for split in COUNTS:

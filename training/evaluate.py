@@ -7,30 +7,25 @@ raw outputs go through the firmware's own C post-processing
 of firmware/app_config.h). The numbers are therefore those of the board, except for
 the camera itself.
 
-Metrics
-  1. Counting, on our 111 scene images (dataset/*.zip, folder N_person = N people):
-     exact count, count within +-1, mean absolute error, people counted / true,
-     on the held-out scenes (never used for training) and on all images,
-     plus the confusion matrix true count x predicted count.
-  2. Detection, on the 39 images whose boxes were checked by hand
-     (dataset/own_verified_labels.json): precision, recall, F1 at IoU >= 0.5.
-  3. Detection on a COCO 160x120 validation set (--coco, built by
-     build_coco_160x120.py): precision, recall, F1, false boxes per image.
+Test set: dataset/ (111 images 160x120 with one box per person, never used for
+training). Metrics, for several detection thresholds:
+  1. counting per image: exact count, count within +-1, mean absolute error,
+     people counted / true, and the confusion matrix true x predicted count;
+  2. detection: precision, recall, F1 at IoU >= 0.5, false boxes per image;
+  3. optional, --coco: detection on the COCO 160x120 validation images.
 
     uv run python training/evaluate.py
-    uv run python training/evaluate.py --model model/edgeguard_v3_uint8.tflite --coco ~/edgeguard_data/processed
+    uv run python training/evaluate.py --model model/<other>.tflite --coco ~/edgeguard_data/processed
 
 Needs a C compiler (cc), like `make -C firmware test`.
 """
 import argparse
-import io
 import json
 import os
 import subprocess
 import sys
 import tempfile
 import warnings
-import zipfile
 from pathlib import Path
 
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
@@ -41,8 +36,31 @@ from PIL import Image  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 FW = ROOT / "firmware"
+DATASET = ROOT / "dataset"
 IMG_W, IMG_H = 160, 120
-HELDOUT_SCENES = ("007", "009", "013", "014")
+MIN_GT_H = 16   # px: smaller people are not required (the detector's smallest training size)
+
+
+# ---------------------------------------------------------------- data
+def load_yolo(root: Path, split: str = ""):
+    """images/<split>/*.png + labels/<split>/*.txt -> (names, uint8 [N,120,160], boxes in px)."""
+    names, imgs, boxes = [], [], []
+    for p in sorted((root / "images" / split).glob("*.png")):
+        img = Image.open(p).convert("L")
+        if img.size != (IMG_W, IMG_H):
+            sys.exit(f"{p}: {img.size}, expected 160x120")
+        lab = root / "labels" / split / f"{p.stem}.txt"
+        b = []
+        for line in lab.read_text().splitlines() if lab.exists() else []:
+            if line.strip():
+                cx, cy, w, h = map(float, line.split()[1:5])
+                b.append(((cx - w / 2) * IMG_W, (cy - h / 2) * IMG_H, (cx + w / 2) * IMG_W, (cy + h / 2) * IMG_H))
+        names.append(p.name)
+        imgs.append(np.asarray(img, np.uint8))
+        boxes.append(b)
+    if not names:
+        sys.exit(f"no images in {root / 'images' / split}")
+    return names, np.stack(imgs), boxes
 
 
 # ---------------------------------------------------------------- model + firmware
@@ -62,33 +80,27 @@ def run_tflite(model: Path, images: np.ndarray) -> np.ndarray:
     return np.stack(res)
 
 
-def check_model_params(model: Path):
-    """The C code dequantizes with firmware/model_params.h: it must match the model."""
+def output_quantization(model: Path):
     import tensorflow as tf
     it = tf.lite.Interpreter(model_path=str(model))
     scale, zp = it.get_output_details()[0]["quantization"]
-    text = (FW / "model_params.h").read_text()
-    fw_scale = float(text.split("EG_OUT_SCALE")[1].split()[0].rstrip("f"))
-    fw_zp = int(text.split("EG_OUT_ZERO_POINT")[1].split()[0])
-    if abs(fw_scale - scale) > 1e-6 * max(1.0, scale) or fw_zp != zp:
-        sys.exit(f"firmware/model_params.h (scale {fw_scale}, zero point {fw_zp}) does not match "
-                 f"{model.name} (scale {scale}, zero point {zp}).\n"
-                 f"Run: uv run python training/gen_model_params.py {model} --layout HWC_PAD8")
+    return float(scale), int(zp)
 
 
-def build_helper(tmp: Path) -> Path:
+def build_helper(tmp: Path, scale: float, zp: int) -> Path:
+    """Firmware post-processing for this model's output quantization."""
     exe = tmp / "eval_detect"
-    cmd = ["cc", "-O2", f"-I{FW}", str(FW / "test" / "eval_detect.c"), str(FW / "edgeguard_postproc.c"),
-           "-lm", "-o", str(exe)]
+    cmd = ["cc", "-O2", f"-I{FW}", f"-DEG_EVAL_SCALE={scale!r}f", f"-DEG_EVAL_ZP={zp}",
+           str(FW / "test" / "eval_detect.c"), str(FW / "edgeguard_postproc.c"), "-lm", "-o", str(exe)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode:
         sys.exit("Cannot build the firmware post-processing (needs cc):\n" + r.stderr)
     return exe
 
 
-def firmware_detections(exe: Path, grids: np.ndarray, tmp: Path, thr: float, contain):
+def firmware_detections(exe: Path, grids: np.ndarray, tmp: Path, thr: float, contain=None):
     """Boxes per frame: list of (x0, y0, x1, y1, score 0..1) in pixels."""
-    f = tmp / "grids.bin"
+    f = tmp / f"grids_{id(grids)}.bin"
     if not f.exists():
         f.write_bytes(np.ascontiguousarray(grids, np.uint8).tobytes())
     args = [str(exe), str(f), str(thr)] + ([str(contain)] if contain is not None else [])
@@ -100,37 +112,11 @@ def firmware_detections(exe: Path, grids: np.ndarray, tmp: Path, thr: float, con
     return dets
 
 
-# ---------------------------------------------------------------- data
-def load_own(zip_path: Path):
-    """Scene images from the dataset zip: (names, images, true counts, scenes)."""
-    names, imgs, counts, scenes = [], [], [], []
-    with zipfile.ZipFile(zip_path) as z:
-        for n in sorted(z.namelist()):
-            p = Path(n)
-            if p.suffix != ".png" or not p.parent.name.endswith("_person"):
-                continue
-            img = Image.open(io.BytesIO(z.read(n))).convert("L")
-            if img.size != (IMG_W, IMG_H):
-                img = img.resize((IMG_W, IMG_H))
-            names.append(f"{p.parent.name}/{p.name}")
-            imgs.append(np.asarray(img, np.uint8))
-            counts.append(int(p.parent.name.split("_")[0]))
-            scenes.append(p.stem.split("_")[1])
-    return names, np.stack(imgs), np.array(counts), scenes
-
-
-def load_coco_val(root: Path):
-    imgs, gts = [], []
-    for p in sorted((root / "images" / "val").glob("*.png")):
-        imgs.append(np.asarray(Image.open(p).convert("L"), np.uint8))
-        lab = root / "labels" / "val" / f"{p.stem}.txt"
-        boxes = []
-        for line in lab.read_text().splitlines() if lab.exists() else []:
-            if line.strip():
-                cx, cy, w, h = map(float, line.split()[1:5])
-                boxes.append(((cx - w / 2) * IMG_W, (cy - h / 2) * IMG_H, (cx + w / 2) * IMG_W, (cy + h / 2) * IMG_H))
-        gts.append(boxes)
-    return np.stack(imgs), gts
+def fw_settings():
+    cfg = (FW / "app_config.h").read_text()
+    get = lambda k: cfg.split(f"#define {k}")[1].split()[0].rstrip("f")  # noqa: E731
+    return dict(thr=float(get("EG_SCORE_THRESHOLD")), nms=int(get("EG_NMS_IOU_PCT")),
+                contain=int(get("EG_CONTAIN_PCT")), min_h=int(get("EG_MIN_BOX_H_PX")))
 
 
 # ---------------------------------------------------------------- metrics
@@ -149,9 +135,9 @@ def iou(a, b):
     return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter + 1e-9)
 
 
-def detection_metrics(dets_all, gts_all, min_gt_h=16):
-    """Greedy one-to-one matching at IoU >= 0.5 (as in train_edgeguard.py). People
-    smaller than min_gt_h px are not required, and a box on one is not a false box."""
+def detection_metrics(dets_all, gts_all, min_gt_h=MIN_GT_H):
+    """Greedy one-to-one matching at IoU >= 0.5, highest score first. People smaller
+    than min_gt_h px are not required, and a box on one is not a false box."""
     tp = fp = fn = 0
     for dets, gts in zip(dets_all, gts_all):
         req = [g for g in gts if g[3] - g[1] >= min_gt_h]
@@ -173,7 +159,6 @@ def detection_metrics(dets_all, gts_all, min_gt_h=16):
                 f1=round(2 * p * r / max(p + r, 1e-12), 3), fp_per_image=round(fp / max(len(gts_all), 1), 3))
 
 
-# ---------------------------------------------------------------- report
 def table(rows, cols):
     w = [max(len(str(c)), *(len(str(r[c])) for r in rows)) for c in cols]
     print("  " + "  ".join(str(c).rjust(n) for c, n in zip(cols, w)))
@@ -181,103 +166,78 @@ def table(rows, cols):
         print("  " + "  ".join(str(r[c]).rjust(n) for c, n in zip(cols, w)))
 
 
+def rel(p: Path) -> str:
+    p = Path(p).resolve()
+    return str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p)
+
+
+# ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", type=Path, default=ROOT / "model" / "edgeguard_v2_uint8.tflite")
-    ap.add_argument("--own", type=Path,
-                    default=ROOT / "dataset" / "OWN_Dataset_71plus111_Deduplicated_Scene_Frames_160x120.zip")
-    ap.add_argument("--labels", type=Path, default=ROOT / "dataset" / "own_verified_labels.json")
+    ap.add_argument("--model", type=Path, default=ROOT / "model" / "edgeguard_coco_uint8.tflite")
+    ap.add_argument("--dataset", type=Path, default=DATASET, help="test set (images/, labels/)")
     ap.add_argument("--coco", type=Path, default=None, help="COCO 160x120 folder (images/val, labels/val)")
-    ap.add_argument("--thresholds", default="0.4,0.45,0.5,0.55,0.6,0.65",
+    ap.add_argument("--thresholds", default="0.3,0.4,0.5,0.6,0.7",
                     help="detection thresholds to compare (the firmware uses EG_SCORE_THRESHOLD)")
     ap.add_argument("--contain", type=int, default=None,
                     help="nested-box filter in %% (default: EG_CONTAIN_PCT of app_config.h; 0 = off)")
-    ap.add_argument("--heldout", default=",".join(HELDOUT_SCENES), help="scenes never used for training")
     ap.add_argument("--out", type=Path, default=None, help="JSON report (default: results/eval_<model>.json)")
     args = ap.parse_args()
 
-    cfg = (FW / "app_config.h").read_text()
-    fw_thr = float(cfg.split("#define EG_SCORE_THRESHOLD")[1].split()[0].rstrip("f"))
-    fw_contain = int(cfg.split("#define EG_CONTAIN_PCT")[1].split()[0])
-    contain = fw_contain if args.contain is None else args.contain
-    thresholds = sorted({float(t) for t in args.thresholds.split(",")} | {fw_thr})
-    heldout = set(args.heldout.split(","))
-    check_model_params(args.model)
+    fw = fw_settings()
+    contain = fw["contain"] if args.contain is None else args.contain
+    thresholds = sorted({float(t) for t in args.thresholds.split(",")} | {fw["thr"]})
+    scale, zp = output_quantization(args.model)
 
-    report = {"model": str(args.model.relative_to(ROOT) if args.model.is_relative_to(ROOT) else args.model),
-              "postprocessing": f"firmware C code, nested-box filter {contain} %, NMS IoU from app_config.h",
-              "firmware_threshold": fw_thr}
-    print(f"Model {report['model']}  ({args.model.stat().st_size} bytes .tflite", end="")
+    report = {"model": rel(args.model), "test_set": rel(args.dataset),
+              "postprocessing": dict(fw, contain=contain, code="firmware/edgeguard_postproc.c")}
     nnpa = Path(str(args.model) + ".nnpa")
-    print(f", {nnpa.stat().st_size} bytes .nnpa)" if nnpa.exists() else ", not compiled)")
-    print(f"Post-processing: firmware C code (threshold {fw_thr} on the board, nested-box filter {contain} %)")
+    print(f"Model {rel(args.model)}  ({args.model.stat().st_size} bytes .tflite"
+          + (f", {nnpa.stat().st_size} bytes .nnpa)" if nnpa.exists() else ", not compiled)"))
+    print(f"Post-processing: firmware C code (threshold {fw['thr']} on the board, NMS {fw['nms']} %, "
+          f"nested-box filter {contain} %)")
 
+    names, imgs, gts = load_yolo(args.dataset)
+    true = np.array([len(g) for g in gts])
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        exe = build_helper(tmp)
-
-        # 1. counting on our scenes
-        names, imgs, true, scenes = load_own(args.own)
+        exe = build_helper(tmp, scale, zp)
         grids = run_tflite(args.model, imgs)
-        own_dir = tmp / "own"
-        own_dir.mkdir()
-        rows, per_thr = [], {}
-        for thr in thresholds:
-            dets = firmware_detections(exe, grids, own_dir, thr, contain)
-            pred = np.array([len(d) for d in dets])
-            per_thr[thr] = (dets, pred)
-            ho = np.array([s in heldout for s in scenes])
-            rows.append({"threshold": thr, "set": "held-out scenes", **count_metrics(pred[ho], true[ho])})
-            rows.append({"threshold": thr, "set": "all 111 images", **count_metrics(pred, true)})
-        report["counting"] = rows
-        print(f"\n1. Counting people per image ({len(true)} images; held-out scenes "
-              f"{', '.join(sorted(heldout))}: {int(np.isin(scenes, list(heldout)).sum())} images)")
-        table(rows, ["threshold", "set", "images", "exact", "within_1", "mae", "counted", "true"])
+        per_thr = {thr: firmware_detections(exe, grids, tmp, thr, contain) for thr in thresholds}
 
-        dets, pred = per_thr[fw_thr]
+        rows = [{"threshold": thr, **count_metrics([len(d) for d in per_thr[thr]], true)} for thr in thresholds]
+        report["counting"] = rows
+        print(f"\n1. Counting people per image ({len(true)} images, {int(true.sum())} people)")
+        table(rows, ["threshold", "images", "exact", "within_1", "mae", "counted", "true"])
+
+        pred = np.array([len(d) for d in per_thr[fw["thr"]]])
         k = int(max(true.max(), pred.max())) + 1
         conf = np.zeros((k, k), int)
         for t, p in zip(true, pred):
             conf[t, p] += 1
         report["confusion_matrix_firmware_threshold"] = {"rows_true_cols_predicted": conf.tolist()}
-        print(f"\n   Confusion matrix at the firmware threshold {fw_thr} (rows: true count, columns: predicted)")
+        print(f"\n   Confusion matrix at the firmware threshold {fw['thr']} (rows: true count, columns: predicted)")
         print("        " + " ".join(f"{j:>4}" for j in range(k)))
         for i in range(k):
             print(f"   {i:>4} " + " ".join(f"{conf[i, j]:>4}" for j in range(k)))
+
+        rows = [{"threshold": thr, **detection_metrics(per_thr[thr], gts)} for thr in thresholds]
+        report["detection"] = rows
+        small = sum(1 for g in gts for b in g if b[3] - b[1] < MIN_GT_H)
+        print(f"\n2. Detection (IoU >= 0.5; {small} people under {MIN_GT_H} px tall are optional)")
+        table(rows, ["threshold", "tp", "fp", "fn", "precision", "recall", "f1", "fp_per_image"])
         report["per_image_firmware_threshold"] = [
             {"file": n, "true": int(t), "predicted": int(p)} for n, t, p in zip(names, true, pred)]
 
-        # 2. detection on the hand-checked boxes
-        lab = json.loads(args.labels.read_text())["images"]
-        idx = {n: i for i, n in enumerate(names)}
-        lab = [e for e in lab if e["file"] in idx]
-        rows = []
-        for name, keep in (("held-out scenes", lambda e: e["scene"] in heldout),
-                           ("other (used in training)", lambda e: e["scene"] not in heldout)):
-            part = [e for e in lab if keep(e)]
-            gts = [[(b[0] * IMG_W, b[1] * IMG_H, b[2] * IMG_W, b[3] * IMG_H) for b in e["boxes_xyxy_normalized"]]
-                   for e in part]
-            for thr in thresholds:
-                dets = [per_thr[thr][0][idx[e["file"]]] for e in part]
-                rows.append({"threshold": thr, "set": name, "images": len(part), "people": sum(map(len, gts)),
-                             **detection_metrics(dets, gts)})
-        rows.sort(key=lambda r: r["threshold"])
-        report["detection_own_verified"] = rows
-        print(f"\n2. Detection on the {len(lab)} images with hand-checked boxes (IoU >= 0.5).")
-        print("   The boxes are drafts of an earlier model kept after a visual check, so they favour")
-        print("   boxes the model finds; the scenes not held out were used to fine-tune edgeguard_v2.")
-        table(rows, ["threshold", "set", "images", "people", "tp", "fp", "fn", "precision", "recall", "f1",
-                     "fp_per_image"])
-
-        # 3. detection on COCO validation
         if args.coco:
-            cimgs, cgts = load_coco_val(args.coco)
-            cdir = tmp / "coco"
-            cdir.mkdir()
+            _, cimgs, cgts = load_yolo(args.coco, "val")
             cgrids = run_tflite(args.model, cimgs)
-            rows = [{"threshold": thr, **detection_metrics(firmware_detections(exe, cgrids, cdir, thr, contain), cgts),
-                     "empty_images_with_boxes": f"{sum(1 for d, g in zip(firmware_detections(exe, cgrids, cdir, thr, contain), cgts) if d and not g)}/{sum(1 for g in cgts if not g)}"}
-                    for thr in thresholds]
+            rows = []
+            for thr in thresholds:
+                d = firmware_detections(exe, cgrids, tmp, thr, contain)
+                rows.append({"threshold": thr, **detection_metrics(d, cgts),
+                             "empty_images_with_boxes": f"{sum(1 for x, g in zip(d, cgts) if x and not g)}"
+                                                        f"/{sum(1 for g in cgts if not g)}"})
             report["detection_coco_val"] = rows
             print(f"\n3. Detection on COCO 160x120 validation ({len(cimgs)} images, IoU >= 0.5)")
             table(rows, ["threshold", "tp", "fp", "fn", "precision", "recall", "f1", "fp_per_image",
@@ -288,7 +248,7 @@ def main():
     out = args.out or ROOT / "results" / f"eval_{args.model.stem}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=1))
-    print(f"\nReport: {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
+    print(f"\nReport: {rel(out)}")
 
 
 if __name__ == "__main__":
