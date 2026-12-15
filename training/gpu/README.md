@@ -110,6 +110,46 @@ Sans lui, tout le reste fonctionne (entraînement, quantification Aidge, mesures
 seule l'écriture du `.nnpa` par Aidge est sautée. La route TFLite (étape 6) produit
 de toute façon un `.nnpa` pour la carte.
 
+### DGX Spark (NVIDIA, arm64) ou autre machine ARM
+
+Aidge n'est publié que pour x86_64 et Windows : sur une machine arm64, on y fait
+**l'entraînement seulement** (étapes 2 à 4, avec `SKIP_AIDGE=1`). Les étapes 5 et 6
+(Aidge, TFLite, `nnpa-compiler`) se font ensuite sur un PC x86_64, après y avoir
+recopié les dossiers `runs/<arch>/`. Le PyTorch de PyPI pour arm64 n'a pas CUDA :
+on prend celui de l'index PyTorch (CUDA 13, qui gère le GPU du Spark).
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+(rouvrir le terminal, ou `source ~/.local/bin/env`, pour avoir la commande `uv`)
+
+```bash
+uv venv --python 3.12 .venv-gpu
+```
+
+```bash
+uv pip install --python .venv-gpu torch --index-url https://download.pytorch.org/whl/cu130
+```
+
+```bash
+uv pip install --python .venv-gpu -r training/gpu/requirements-train.txt
+```
+
+```bash
+.venv-gpu/bin/python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name())"
+```
+
+La dernière commande doit afficher `True` et le nom du GPU. Sinon, solution de
+secours recommandée par NVIDIA pour le Spark : le conteneur PyTorch NGC (PyTorch +
+CUDA déjà prêts), dans lequel on installe seulement `requirements-train.txt`.
+
+Puis, aux étapes 2 à 4, `--workers 16` (le Spark a 20 cœurs) et pour la comparaison :
+
+```bash
+SKIP_AIDGE=1 WORKERS=16 PY=.venv-gpu/bin/python training/gpu/sweep.sh
+```
+
 ## 2. Données : COCO complet en 160 × 120
 
 Télécharge les annotations COCO 2017 (250 Mo) puis environ 42 000 images, une par une,
