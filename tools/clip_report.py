@@ -92,8 +92,11 @@ def score_clip(d: Path, tol, spec=None):
     tin = sum(e["dir"] == "in" for e in tev)
     tout = len(tev) - tin
     seq = [f["frame"] for f in frames]
+    skipped = sum(1 for e in read_jsonl(d / "uart.jsonl") if e["line"].startswith("EG_SKIP"))
     gaps = sum(max(0, b - a - 1) for a, b in zip(seq, seq[1:]) if 0 < b - a < 1000)
     return {"clip": d.name, "seconds": round(frames[-1]["t"] - t0, 1), "board_frames": len(frames),
+            "board_fps": round((len(frames) - 1) / max(frames[-1]["t"] - frames[0]["t"], 1e-3), 2),
+            "skipped_pct": round(100 * skipped / len(frames), 1),
             "lost_board_lines": gaps, "true_in": tin, "true_out": tout, "in": pin, "out": pout,
             "exact": (pin, pout) == (tin, tout), "count_error": abs(pin - tin) + abs(pout - tout),
             "tp": tp, "fp": fp, "fn": fn, "lag_s": lags,
@@ -117,11 +120,14 @@ def summary(rows):
 
 def print_table(title, rows, s):
     print(f"\n{title}")
-    print(f"{'clip':40s} {'s':>6s} {'true in/out':>12s} {'board in/out':>13s} {'err':>4s} {'TP':>3s} {'FP':>3s} {'FN':>3s}")
+    print(f"{'clip':40s} {'s':>6s} {'true in/out':>12s} {'board in/out':>13s} {'err':>4s} {'TP':>3s} {'FP':>3s} {'FN':>3s} {'fps':>5s} {'skip%':>6s}")
     for r in rows:
         print(f"{r['clip'][:40]:40s} {r['seconds']:6.1f} {r['true_in']:5d} / {r['true_out']:<4d} "
-              f"{r['in']:6d} / {r['out']:<4d} {r['count_error']:4d} {r['tp']:3d} {r['fp']:3d} {r['fn']:3d}"
+              f"{r['in']:6d} / {r['out']:<4d} {r['count_error']:4d} {r['tp']:3d} {r['fp']:3d} {r['fn']:3d} {r['board_fps']:5.1f} {r['skipped_pct']:6.1f}"
               + ("" if r["exact"] else "   <-"))
+    if any(r["skipped_pct"] > 10 for r in rows):
+        print("WARNING: the board skipped >10 % of frames in some clips (cut camera frames): "
+              "lower the camera rate (live_web.py --fps 4) for those recordings")
     print(f"TOTAL: {s['clips']} clips, {s['true_crossings']} true crossings, board {s['board_crossings']}; "
           f"clips exact {s['clips_exact']}/{s['clips']}; count accuracy {s['count_accuracy']}; "
           f"events precision {s['precision']} recall {s['recall']} F1 {s['f1']}")
