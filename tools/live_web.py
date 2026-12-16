@@ -33,6 +33,11 @@ saves each streamed frame to sessions/board_cam/{person,negative}/ with a .json
 sidecar holding the board's boxes for that frame (draft labels / hard
 negatives). Frames nearly identical to the last saved one are skipped.
 
+Clip recording ("Record clip", with a place name) saves EVERY streamed frame,
+the UART log and the board's detections/counters to dataset/clips/<place>_<time>/
+(it resets the counts first). Annotate the crossings with
+tools/annotate_clip.py, then score the board with tools/clip_report.py.
+
 Run from the project root, board running the 'run' firmware (README, step 5):
     uv run python tools/live_web.py
 then open http://127.0.0.1:8000 . Ctrl+C stops it and lets the board run freely.
@@ -63,6 +68,7 @@ SCALE = 4
 LINE_X = 80          # EG_LINE_POS_PX
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "sessions" / "board_cam"
+CLIPS = ROOT / "dataset" / "clips"
 CLASSES = ("person", "negative")
 SCU_CORE_MSG1_OFFSET = 4             # SCU_CORE_MSG_1 = SCU_CORE_MSG_0 + 4
 EG_CMD_RESET_COUNTS = 0xEC0DE001     # must match main.c
@@ -157,6 +163,7 @@ class State:
         self.bg = None               # latest EG_BG line (parse_bg)
         self.bg_event = None         # (time, event) of the latest learned / light event
         self.bg_by_frame = {}        # board frame -> EG_BG line (dropped boxes for the image)
+        self.clip = None             # dict while a clip is recorded (dataset/clips/...)
 
     def test_running(self):
         return self.test is not None and self.test.get("kind") != "done"
@@ -181,7 +188,10 @@ class State:
             p = self.session / name
             f = self.files[name] = open(p, "a", buffering=1)
             own(p)
-        f.write(json.dumps(obj) + "\n")
+        try:
+            f.write(json.dumps(obj) + "\n")
+        except ValueError:                   # closed by the other thread (clip stopped)
+            pass
 
     def start_session(self):
         p = ROOT / "sessions" / time.strftime("%Y%m%d_%H%M%S")
@@ -189,6 +199,29 @@ class State:
         self.close_session()
         self.session = p
         return p
+
+    def start_clip(self, place):
+        place = "".join(c if c.isalnum() or c in "-_" else "_" for c in place.strip())[:40] or "clip"
+        p = CLIPS / f"{place}_{time.strftime('%Y%m%d_%H%M%S')}"
+        ensure_dir(p)
+        self.close_session()
+        self.session = p
+        self.clip = {"place": place, "dir": p, "start": time.time(), "frames": 0}
+        self.cmd_reset = True                # every clip starts from in 0 / out 0
+        self.stream_on = True
+        self.log("clip.jsonl", {"t": time.time(), "event": "start", "place": place,
+                                "fw_cfg": self.fw_cfg, "line_x": LINE_X})
+        return p
+
+    def stop_clip(self):
+        if self.clip is None:
+            return None
+        c = self.clip
+        self.log("clip.jsonl", {"t": time.time(), "event": "stop", "frames": c["frames"]})
+        self.clip = None
+        self.close_session()
+        self.session = None                  # stop logging UART lines into the clip
+        return c
 
     def close_session(self):
         for f in self.files.values():
@@ -218,7 +251,7 @@ def show_frame(img, now, last, snapshot, fno=None):
         S.frame_seq += 1
         seq = S.frame_seq
         S.spis_status = "snapshot" if snapshot else "streaming"
-    if S.session is not None and (snapshot or S.test_running()):   # walk test: keep every frame
+    if S.session is not None and (snapshot or S.test_running() or S.clip):   # keep every frame
         d = S.session / "frames"
         ensure_dir(d)
         fp = d / f"{seq:06d}.png"
@@ -227,6 +260,8 @@ def show_frame(img, now, last, snapshot, fno=None):
         S.log("frames.jsonl", {"t": now, "seq": seq, "board_frame": fno, "file": fp.name,
                                "phase": S.test.get("index") if S.test else None,
                                "mean": round(float(img.mean()), 1)})
+        if S.clip:
+            S.clip["frames"] += 1
     if S.record:
         record_frame(S.record, img, fno if fno is not None else seq, now, args_min_change[0])
 
@@ -609,6 +644,8 @@ def state_json():
             "visible": S.det["visible"] if S.det else None,
             "dets": S.det["dets"] if S.det else None,
             "session": str(S.session.relative_to(ROOT)) if S.session else None,
+            "clip": S.clip and {"dir": str(S.clip["dir"].relative_to(ROOT)), "frames": S.clip["frames"],
+                                "seconds": round(time.time() - S.clip["start"], 1)},
         }
     t = S.test
     if t is not None:
@@ -645,7 +682,24 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, b"not found", "text/plain")
 
     def do_POST(self):
-        if self.path == "/start_test":
+        if self.path.startswith("/clip/start"):
+            from urllib.parse import parse_qs, urlparse
+            place = parse_qs(urlparse(self.path).query).get("place", ["clip"])[0]
+            if S.test_running():
+                self.send(409, b"walk test running", "text/plain")
+                return
+            S.stop_clip()
+            print(f"Clip recording to {S.start_clip(place)}")
+            self.send(200, b"ok", "text/plain")
+        elif self.path == "/clip/stop":
+            c = S.stop_clip()
+            if c:
+                print(f"Clip saved: {c['dir']} ({c['frames']} frames)")
+            self.send(200, b"ok", "text/plain")
+        elif self.path == "/start_test":
+            if S.clip is not None:
+                self.send(409, b"clip recording", "text/plain")
+                return
             if S.test is None or S.test.get("kind") == "done":
                 p = S.start_session()
                 print(f"Walk test started, logging to {p}")

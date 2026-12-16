@@ -120,6 +120,18 @@
         outside walks) so the board counts at full speed.</p>
     </div>
     <div class="panel">
+      <h2>Record clip (ground truth)</h2>
+      <div class="recbar" id="clipbar"><span class="dot"></span><span id="cliptxt">Recording clip</span></div>
+      <div class="row" style="margin:8px 0">
+        <input id="place" placeholder="place, e.g. hall_epita" style="flex:1;min-width:10em">
+        <button id="clipStart">Record clip</button>
+        <button class="ghost" id="clipStop">Stop clip</button>
+      </div>
+      <p class="note">Resets the counts, then saves every frame, the UART log and the board counts to
+        dataset/clips/&lt;place&gt;_&lt;time&gt;/. Keep clips short (30 s – 2 min). Then:
+        <code>uv run python tools/annotate_clip.py</code> and <code>uv run python tools/clip_report.py</code>.</p>
+    </div>
+    <div class="panel">
       <h2>Record dataset</h2>
       <div class="recbar" id="recbar"><span class="dot"></span><span id="rectxt">Recording</span></div>
       <div class="row" style="margin:8px 0">
@@ -192,6 +204,8 @@ async function tick() {
       : "Background: – (no EG_BG lines: firmware without the gate, or not in run mode)";
     $("live").classList.toggle("sel", st.stream_on); $("pause").classList.toggle("sel", !st.stream_on);
     $("recbar").classList.toggle("on", !!st.record);
+    $("clipbar").classList.toggle("on", !!st.clip);
+    if (st.clip) $("cliptxt").textContent = `Recording clip ${st.clip.dir} · ${st.clip.frames} frames · ${st.clip.seconds} s`;
     $("rectxt").textContent = st.record === "person" ? "Recording PERSON frames" :
                               "Recording NO-PERSON frames (keep people out of view)";
     $("tP").textContent = st.rec_total.person; $("tN").textContent = st.rec_total.negative;
@@ -240,6 +254,8 @@ $("reset").onclick = () => fetch("/reset_counts", {method: "POST"});
 $("calib").onclick = () => { if (confirm("Learn a new background now? Nobody may be in view for ~1 s.")) fetch("/calib_bg", {method: "POST"}); };
 $("live").onclick = () => fetch("/preview/on", {method: "POST"});
 $("pause").onclick = () => fetch("/preview/off", {method: "POST"});
+$("clipStart").onclick = () => fetch("/clip/start?place=" + encodeURIComponent($("place").value || "clip"), {method: "POST"});
+$("clipStop").onclick = () => fetch("/clip/stop", {method: "POST"});
 $("recP").onclick = () => fetch("/record/person", {method: "POST"});
 $("recN").onclick = () => fetch("/record/negative", {method: "POST"});
 $("recStop").onclick = () => fetch("/record/off", {method: "POST"});

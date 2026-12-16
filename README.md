@@ -329,6 +329,33 @@ uv run python tools/uart_log.py mark sessions/test1 "2 passages G->D" walk_lr 2 
 uv run python tools/walk_report.py sessions/test1
 ```
 
+### Mesurer le comptage sur des clips filmés par la carte (vérité terrain)
+
+C'est la mesure la plus proche de l'usage réel : la caméra de la carte, de vrais passages,
+et toute la chaîne (modèle sur le NNPA + post-traitement du firmware). Pour chaque lieu :
+
+1. Poser la carte (firmware `run`, étape 5), lancer `uv run python tools/live_web.py`, taper
+   le nom du lieu et cliquer **Record clip**. Les compteurs sont remis à zéro et chaque image,
+   le journal UART et les compteurs de la carte vont dans `dataset/clips/<lieu>_<heure>/`.
+   Faire passer des personnes (30 s à 2 min, entrées et sorties, seul ou à plusieurs), puis
+   **Stop clip**.
+2. Annoter les passages à la main, sans regarder les boîtes de la carte :
+   ```bash
+   uv run python tools/annotate_clip.py
+   ```
+   puis ouvrir http://127.0.0.1:8001. Pour chaque personne, aller à l'image où le centre de
+   son corps passe la ligne rouge et taper **E** (entrée : elle va vers la gauche de l'image)
+   ou **S** (sortie : vers la droite). Cocher « done » puis **Save** (`truth.json`).
+3. Calculer les métriques sur tous les clips annotés :
+   ```bash
+   uv run python tools/clip_report.py
+   ```
+   Par clip et au total : entrées / sorties réelles contre celles de la carte, clips exacts,
+   précision du comptage, et précision / rappel / F1 des passages (un passage de la carte
+   doit tomber à moins de 2 s d'un passage annoté de même sens). Rapport :
+   `results/clips_report.json`. `--replay k=v` rejoue le suivi avec d'autres réglages sur les
+   boîtes enregistrées, sans reflasher (mêmes clés que `tools/walk_report.py`).
+
 ## 6. Recevoir les compteurs en Bluetooth
 
 Sur l'ordinateur, s'il a le Bluetooth (`bleak` est dans `requirements.txt`) :
