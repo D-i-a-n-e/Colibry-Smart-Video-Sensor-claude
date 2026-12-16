@@ -356,6 +356,20 @@ et toute la chaîne (modèle sur le NNPA + post-traitement du firmware). Pour ch
    `results/clips_report.json`. `--replay k=v` rejoue le suivi avec d'autres réglages sur les
    boîtes enregistrées, sans reflasher (mêmes clés que `tools/walk_report.py`).
 
+**Comparer d'autres modèles sur les mêmes clips** (sans la carte) :
+```bash
+uv run python tools/prune_clips.py --delete     # supprime les clips non marqués « done »
+uv run python tools/clip_replay.py
+```
+Chaque modèle uint8 passe sur les images enregistrées, puis dans le code C du firmware
+lui-même (`firmware/test/replay_clip.c` : détection, modèle de fond, suivi, ligne, réglages
+de `app_config.h`, cadence du clip). Le script vérifie d'abord que le rejeu du modèle
+déployé retrouve les comptages faits en direct par la carte, puis compare les modèles
+**tous en rejeu** (modèle déployé, `edgeguard_v2`, `edgeguard_coco`, `eg_s`), chacun avec
+son seuil choisi sur COCO val, avec un intervalle à 95 % (bootstrap sur les clips) de l'écart
+au modèle déployé. Rapport : `results/clips_replay.json`. Enregistrer les clips avec
+`tools/live_web.py --fps 2` pour avoir toutes les images.
+
 ## 6. Recevoir les compteurs en Bluetooth
 
 Sur l'ordinateur, s'il a le Bluetooth (`bleak` est dans `requirements.txt`) :
