@@ -174,7 +174,7 @@ def rel(p: Path) -> str:
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", type=Path, default=ROOT / "model" / "edgeguard_coco_uint8.tflite")
+    ap.add_argument("--model", type=Path, default=ROOT / "model" / "edgeguard_v3_uint8.tflite")
     ap.add_argument("--dataset", type=Path, default=DATASET, help="test set (images/, labels/)")
     ap.add_argument("--coco", type=Path, default=None, help="COCO 160x120 folder (images/val, labels/val)")
     ap.add_argument("--thresholds", default="0.3,0.4,0.5,0.6,0.7",

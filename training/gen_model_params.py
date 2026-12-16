@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate model_params.h (output quantization) from the uint8 TFLite detector.
 
-    python training/gen_model_params.py model/edgeguard_v2_uint8.tflite [--layout HWC]
+    python training/gen_model_params.py model/edgeguard_v3_uint8.tflite [--layout HWC]
 
 The firmware needs the output scale and zero point to turn raw NNPA bytes into
 probabilities and box sizes. Run again every time you re-export the model.

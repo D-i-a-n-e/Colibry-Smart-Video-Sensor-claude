@@ -5,7 +5,7 @@
    capturing UART to a log (see README). The firmware grabs one camera frame,
    runs the NNPA, and dumps the raw NNPA input and output memory.
 2. Run:
-     python tools/calibrate_ofmap_layout.py uart_calib.log model/edgeguard_v2_uint8.tflite
+     python tools/calibrate_ofmap_layout.py uart_calib.log model/edgeguard_v3_uint8.tflite
 
 The script rebuilds the exact camera frame the NNPA saw, runs the same frame
 through the TFLite model on the PC, and compares the board output with the PC

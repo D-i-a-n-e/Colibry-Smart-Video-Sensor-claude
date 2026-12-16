@@ -23,25 +23,26 @@ Caméra PAG7920LT 160x120 niveaux de gris (QQVGA), 8 img/s
 
 | | |
 |---|---|
-| Modèle | `edgeguard_v2` : 16 k paramètres, 8 blocs résiduels (convolutions depthwise 5x5) |
-| Données | entraîné sur COCO (4 400 images remises en 160x120 gris, dont 1 000 sans personne), puis affiné avec 32 de nos images aux boîtes vérifiées ; testé sur 39 de nos images de scènes jamais vues à l'entraînement |
-| Format | TFLite **uint8** de bout en bout (entrée échelle 1/255, point zéro 0), quantification par tenseur |
+| Modèle | `edgeguard_v3` (architecture `eg_v2` de [`training/gpu/`](training/gpu/README.md)) : 16 k paramètres, 8 blocs résiduels (convolutions depthwise 5x5) |
+| Données | entraîné **sur COCO uniquement** (41 254 images remises en 160x120 gris, 150 époques sur GPU) ; aucune de nos images à l'entraînement : nos 111 images servent seulement de test |
+| Format | TFLite **uint8** de bout en bout (octets bruts de la caméra en entrée), quantification par tenseur, égalisation des couches avant quantification |
 | Sur le NNPA | 18 112 octets, 1 269 976 cycles ≈ **32 ms** par inférence, ≈ 69 µJ (estimation du compilateur) |
-| Comptage par image, scènes jamais vues à l'entraînement (39 images) | **54 % exact, 87 % à ±1 personne**, erreur moyenne 0,62 personne (modèle uint8 + post-traitement C du firmware, seuil 0,5) ; sur les 111 images : 55 % / 93 % / 0,53 |
+| Comptage par image (nos 111 images, jamais vues à l'entraînement) | **62 % exact, 99 % à ±1 personne**, erreur moyenne 0,39 personne (modèle uint8 + post-traitement C du firmware, seuil 0,5) ; ancien modèle `edgeguard_v2` : 55 % / 93 % / 0,53 |
 | Quantification | uint8 contre float32 : même nombre de personnes sur 91 % des images, mêmes métriques à 1–2 images près ; 34 ko au lieu de 77 ko (`training/compare_formats.py`) |
-| Détection (boîtes vérifiées à la main, IoU ≥ 0,5) | précision 0,98, rappel 0,96 (39 images, dont 32 issues de scènes utilisées à l'entraînement) |
-| Sur la carte (2026-12-07) | pièce vide : 0 comptage sur 827 images ; allumage/extinction : 0 faux comptage ; BLE : entrées 3 / sorties 2, identiques au journal UART |
+| Détection (111 images, 211 personnes, IoU ≥ 0,5) | précision 0,92, rappel 0,76, F1 0,83 (float32 PyTorch 0,82 ; Aidge 8 bits 0,83) |
+| Comparaison d'architectures | 8 réseaux comparés (précision contre énergie NNPA) : [`results/compare_archs.md`](results/compare_archs.md) |
+| Sur la carte (2026-12-07, ancien modèle `edgeguard_v2`) | pièce vide : 0 comptage sur 827 images ; allumage/extinction : 0 faux comptage ; BLE : entrées 3 / sorties 2, identiques au journal UART |
 | Consommation | estimée de 1,33 mW (`lp=0`) à 0,19 mW (`lp=5`, champ vide) ; **mesure PPK2 à faire** |
 
 Détails : rapport [`docs/EdgeGuard_Phase2_Report.pdf`](docs/EdgeGuard_Phase2_Report.pdf),
-fichiers de [`results/`](results) (dont `eval_edgeguard_v2_uint8.json`, produit par l'étape 2), état du projet [`docs/STATUS_2026-12-07.md`](docs/STATUS_2026-12-07.md).
+fichiers de [`results/`](results) (dont `eval_edgeguard_v3_uint8.json`, produit par l'étape 2), état du projet [`docs/STATUS_2026-12-07.md`](docs/STATUS_2026-12-07.md).
 
 ## Contenu du dossier
 
 | Dossier | Contenu |
 |---|---|
 | [`firmware/`](firmware) | Code C de la carte : `main.c` (caméra, NNPA, LED, BLE, modes), `edgeguard_postproc.c/.h` (décodage, NMS, suivi, comptage), `eg_bg.c/.h` (modèle de fond), `app_config.h` (**tous les réglages**), `model_params.h` (quantification de la sortie, généré), `Makefile`, `build_lp.sh` (images basse consommation), `test/` (tests unitaires sur PC) |
-| [`model/`](model) | Modèle livré : `edgeguard_v2.keras` (flottant), `edgeguard_v2_uint8.tflite` (uint8), `edgeguard_v2_uint8.tflite.nnpa` (compilé pour le NNPA) |
+| [`model/`](model) | Modèle livré : `edgeguard_v3_uint8.tflite` (uint8), `edgeguard_v3_uint8.tflite.nnpa` (compilé pour le NNPA) ; sa version float32 et ses résultats sont dans `results/archs/eg_v2/`. Ancien modèle `edgeguard_v2*` conservé pour comparaison |
 | [`training/`](training) | Ré-entraînement : `build_coco_160x120.py` (jeu COCO en 160x120 gris), `edgeguard_model.py` (architecture), `train_edgeguard.py`, `export_detector_int8.py` (Keras → TFLite uint8 + `nnpa-compiler`), `evaluate.py` (métriques du modèle avec le post-traitement du firmware), `compare_formats.py` (float32 / float16 / int8 / uint8), `gen_model_params.py` (TFLite → `firmware/model_params.h`) ; [`training/gpu/`](training/gpu/README.md) : entraînement GPU (PyTorch), comparaison d'architectures, flux Aidge |
 | [`dataset/`](dataset) | Nos 111 images 160x120 de scènes de passage, rangées par nombre de personnes (test de comptage, option `--own`), et les boîtes vérifiées à la main (`own_verified_labels.json`) |
 | [`tools/`](tools) | Outils PC pour la carte : **visualisation en direct** de l'image, des boîtes et des compteurs (`live_web.py` + `live_web.html`), vérification de l'inférence (`calibrate_ofmap_layout.py`), sauvegarde de la flash (`read_flash_backup.py`), journal UART et test de passage (`uart_log.py`, `walk_report.py`), commandes (`eg_cmd.py`), test « C == Python » du modèle de fond (`eg_bg.py`, `gen_bg_golden.py`) ; `nnpa_image.py`, `spis_fast.py`, `eg_uart.py` sont des modules partagés |
@@ -141,7 +142,7 @@ sa copie Python `tools/eg_bg.py`). Résultat attendu : `All tests passed` et
 ```bash
 uv run python training/evaluate.py
 ```
-Le script fait tourner sur le PC le modèle **uint8** (`model/edgeguard_v2_uint8.tflite`,
+Le script fait tourner sur le PC le modèle **uint8** (`model/edgeguard_v3_uint8.tflite`,
 celui compilé pour le NNPA) et passe ses sorties dans **le code C du firmware**
 (`edgeguard_postproc.c`, réglages de `firmware/app_config.h`) : les métriques sont celles
 de la carte, caméra mise à part. Il affiche (≈ 30 s) :
@@ -220,7 +221,7 @@ Le firmware lit le modèle compilé dans la flash à l'adresse `0x20000`.
    ```
 2. Écrire le modèle :
    ```bash
-   uv run make -C firmware nnpa bitstream=../model/edgeguard_v2_uint8.tflite.nnpa
+   uv run make -C firmware nnpa bitstream=../model/edgeguard_v3_uint8.tflite.nnpa
    ```
    (`../model` : le chemin est lu depuis le dossier `firmware/`.)
 
@@ -250,7 +251,7 @@ dans la flash (étape 3).
    terminal 2.
 4. Comparer la carte et le PC :
    ```bash
-   uv run python tools/calibrate_ofmap_layout.py uart_calib.log model/edgeguard_v2_uint8.tflite
+   uv run python tools/calibrate_ofmap_layout.py uart_calib.log model/edgeguard_v3_uint8.tflite
    ```
 
 Le script reconstruit l'image vue par le NNPA (`calib_frame.png`), la passe dans le modèle
@@ -260,7 +261,7 @@ TFLite sur le PC et compare les deux sorties. Résultat attendu :
 **Seulement si** le script indique une autre disposition que `HWC_PAD8` (celle du
 `firmware/model_params.h` livré), régénérer ce fichier avec le nom affiché, par exemple :
 ```bash
-uv run python training/gen_model_params.py model/edgeguard_v2_uint8.tflite --layout HWC
+uv run python training/gen_model_params.py model/edgeguard_v3_uint8.tflite --layout HWC
 ```
 
 Attention : `make clean` du SDK efface tout `firmware/build/` ; relancer ensuite `make all`.
