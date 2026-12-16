@@ -369,6 +369,10 @@ déployé retrouve les comptages faits en direct par la carte, puis compare les 
 son seuil choisi sur COCO val, avec un intervalle à 95 % (bootstrap sur les clips) de l'écart
 au modèle déployé. Rapport : `results/clips_replay.json`. Enregistrer les clips avec
 `tools/live_web.py --fps 2` pour avoir toutes les images.
+Conditions réelles (firmware basse consommation `lp>=4` : 1 img/s quand personne n'est là,
+4 img/s dès qu'une personne est détectée) : enregistrer à 4 img/s (`live_web.py --fps 4`)
+puis `uv run python tools/clip_replay.py --adaptive`, qui simule ce changement de cadence
+pour chaque modèle. Clips enregistrés plus vite que le PC ne suit : `--images-only`.
 
 ## 6. Recevoir les compteurs en Bluetooth
 
