@@ -1,0 +1,28 @@
+{
+ "clip": "un_apres_autre_20261216_211728",
+ "events": [
+  {
+   "seq": 8298,
+   "t": 1797452254.3250046,
+   "board_frame": 32057,
+   "dir": "in"
+  },
+  {
+   "seq": 8303,
+   "t": 1797452256.2388706,
+   "board_frame": 32072,
+   "dir": "in"
+  },
+  {
+   "seq": 8317,
+   "t": 1797452261.5869281,
+   "board_frame": 32114,
+   "dir": "out"
+  }
+ ],
+ "notes": "",
+ "done": true,
+ "in": 2,
+ "out": 1,
+ "convention": "in = moves to the image LEFT (EG_COUNT_INVERT 1); event at the line crossing"
+}

@@ -1,0 +1,22 @@
+{
+ "clip": "marche_rapide_20261216_215234",
+ "events": [
+  {
+   "seq": 575,
+   "t": 1797454357.6438916,
+   "board_frame": 1742,
+   "dir": "out"
+  },
+  {
+   "seq": 583,
+   "t": 1797454360.8098402,
+   "board_frame": 1767,
+   "dir": "in"
+  }
+ ],
+ "notes": "",
+ "done": true,
+ "in": 1,
+ "out": 1,
+ "convention": "in = moves to the image LEFT (EG_COUNT_INVERT 1); event at the line crossing"
+}

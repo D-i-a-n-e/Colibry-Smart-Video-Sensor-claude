@@ -1,0 +1,34 @@
+{
+ "clip": "salon_20261216_203810",
+ "events": [
+  {
+   "seq": 1600,
+   "t": 1797449897.383797,
+   "board_frame": 13540,
+   "dir": "out"
+  },
+  {
+   "seq": 1606,
+   "t": 1797449899.902056,
+   "board_frame": 13561,
+   "dir": "out"
+  },
+  {
+   "seq": 1634,
+   "t": 1797449910.671298,
+   "board_frame": 13646,
+   "dir": "in"
+  },
+  {
+   "seq": 1640,
+   "t": 1797449912.9581106,
+   "board_frame": 13664,
+   "dir": "in"
+  }
+ ],
+ "notes": "",
+ "done": true,
+ "in": 2,
+ "out": 2,
+ "convention": "in = moves to the image LEFT (EG_COUNT_INVERT 1); event at the line crossing"
+}

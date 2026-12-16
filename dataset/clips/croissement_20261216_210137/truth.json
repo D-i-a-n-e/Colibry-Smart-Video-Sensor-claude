@@ -1,0 +1,28 @@
+{
+ "clip": "croissement_20261216_210137",
+ "events": [
+  {
+   "seq": 5607,
+   "t": 1797451305.0808215,
+   "board_frame": 24599,
+   "dir": "in"
+  },
+  {
+   "seq": 5611,
+   "t": 1797451306.4386108,
+   "board_frame": 24610,
+   "dir": "out"
+  },
+  {
+   "seq": 5631,
+   "t": 1797451314.0816083,
+   "board_frame": 24670,
+   "dir": "out"
+  }
+ ],
+ "notes": "",
+ "done": true,
+ "in": 1,
+ "out": 2,
+ "convention": "in = moves to the image LEFT (EG_COUNT_INVERT 1); event at the line crossing"
+}

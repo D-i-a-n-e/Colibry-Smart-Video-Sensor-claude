@@ -1,0 +1,22 @@
+{
+ "clip": "quelquun_20261216_220713",
+ "events": [
+  {
+   "seq": 3029,
+   "t": 1797455241.3568313,
+   "board_frame": 8682,
+   "dir": "out"
+  },
+  {
+   "seq": 3064,
+   "t": 1797455254.6275988,
+   "board_frame": 8786,
+   "dir": "in"
+  }
+ ],
+ "notes": "",
+ "done": true,
+ "in": 1,
+ "out": 1,
+ "convention": "in = moves to the image LEFT (EG_COUNT_INVERT 1); event at the line crossing"
+}

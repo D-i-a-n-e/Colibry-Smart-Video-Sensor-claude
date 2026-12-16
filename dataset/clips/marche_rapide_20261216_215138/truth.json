@@ -1,0 +1,46 @@
+{
+ "clip": "marche_rapide_20261216_215138",
+ "events": [
+  {
+   "seq": 427,
+   "t": 1797454302.4636467,
+   "board_frame": 1309,
+   "dir": "out"
+  },
+  {
+   "seq": 438,
+   "t": 1797454306.6158164,
+   "board_frame": 1342,
+   "dir": "in"
+  },
+  {
+   "seq": 446,
+   "t": 1797454309.7966104,
+   "board_frame": 1365,
+   "dir": "out"
+  },
+  {
+   "seq": 456,
+   "t": 1797454313.5190232,
+   "board_frame": 1396,
+   "dir": "in"
+  },
+  {
+   "seq": 464,
+   "t": 1797454316.5633342,
+   "board_frame": 1420,
+   "dir": "out"
+  },
+  {
+   "seq": 474,
+   "t": 1797454320.3972976,
+   "board_frame": 1450,
+   "dir": "in"
+  }
+ ],
+ "notes": "",
+ "done": true,
+ "in": 3,
+ "out": 3,
+ "convention": "in = moves to the image LEFT (EG_COUNT_INVERT 1); event at the line crossing"
+}
