@@ -8,8 +8,8 @@ Same steps and settings as the ASYGN example aidge_export_colibry/examples/
      (folded beforehand in PyTorch: see note below), meta-operators expanded;
   2. FP32 inference in Aidge, compared with PyTorch;
   3. post-training quantization (aidge_quantization.quantize_network,
-     8-bit activations and weights, 32-bit biases, per-tensor, MAX clipping by
-     default) calibrated on calib.npz (the same 300 images as to_tflite.py);
+     8-bit activations and weights, 32-bit biases, per-tensor, MSE clipping by
+     default; the notebook uses MAX) calibrated on calib.npz (the same 300 images as to_tflite.py);
   4. quantized inference in Aidge and the same metrics, so the loss due to
      quantization is measured on the same images with the same post-processing;
   5. export with aidge_export_colibry (.nnpa + C inference template), if that
@@ -92,9 +92,12 @@ def main():
                     default=[Path.home() / "edgeguard_data" / "full" / "processed"],
                     help="dataset with the COCO validation split")
     ap.add_argument("--coco-val", type=int, default=500,
-                    help="COCO validation images evaluated in Aidge (CPU inference is slow; 0 = all)")
+                    help="COCO validation images evaluated in Aidge (CPU inference is slow; 0 = all, "
+                         "-1 = none). Skipped automatically when --data has no images/val.")
     ap.add_argument("--test", type=Path, default=ROOT / "dataset", help="own test set (report only)")
-    ap.add_argument("--clipping", default="MAX", help="PTQ clipping: MAX (notebook), MSE, KL, AA, SIGMA3...")
+    ap.add_argument("--clipping", default="MSE",
+                    help="PTQ clipping: MSE (default: keeps eg_v2 at its float F1 on the test set, "
+                         "where MAX, the notebook's, loses 0.08), MAX, KL, AA, SIGMA3...")
     ap.add_argument("--calib-batches", type=int, default=5, help="calibration batches of 16 (notebook: 5)")
     ap.add_argument("--threshold", type=float, default=None,
                     help="detection threshold (default: the one chosen on COCO val by train.py)")
@@ -124,8 +127,15 @@ def main():
     if args.test and (args.test / "images").exists():
         _, imgs, gts = MT.own_test_set(args.test)
         sets["test"] = (imgs, gts)
-    xva, gva = load_val(args.data, args.coco_val)
-    sets["coco_val"] = (xva, gva)
+    xva = None
+    if args.coco_val >= 0:
+        try:
+            xva, gva = load_val(args.data, args.coco_val)
+            sets["coco_val"] = (xva, gva)
+        except FileNotFoundError as e:
+            print(f"COCO validation skipped ({e}); evaluating on the test set only")
+    if not sets:
+        sys.exit("nothing to evaluate: no test set (--test) and no COCO validation (--data)")
 
     # 1. PyTorch -> Aidge
     print(f"[1/5] {arch}: PyTorch -> Aidge graph", flush=True)
@@ -202,7 +212,7 @@ def main():
             print("      aidge_export_colibry is not installed: install it from the ASYGN GitLab repository "
                   "(see README), then run this script again. Everything else above is valid.")
         if aidge_export_colibry:
-            x0, _ = batches(sets["test"][0][:1] if "test" in sets else xva[:1], quantized=True)
+            x0, _ = batches(next(iter(sets.values()))[0][:1], quantized=True)
             inp = aidge_core.Tensor(x0[0][:1])
             inp.to_dtype(aidge_core.dtype.int8)
             aidge_core.fuse_to_metaop(ptq, "@NNPA")

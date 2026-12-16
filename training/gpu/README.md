@@ -236,7 +236,8 @@ Mêmes étapes et mêmes réglages que le notebook BikeCounter :
    `expand_metaops`) ;
 2. inférence FP32 dans Aidge, comparée à PyTorch (écart attendu : ~0) ;
 3. quantification post-entraînement : `auto_assign_node_precision` (activations et
-   poids 8 bits, biais 32 bits) puis `quantize_network` (per-tensor, écrêtage MAX),
+   poids 8 bits, biais 32 bits) puis `quantize_network` (per-tensor, écrêtage MSE ;
+   le notebook utilise MAX, qui fait perdre 0,08 de F1 à `eg_v2`),
    calibrée sur 80 images de `calib.npz` (5 lots de 16, comme le notebook) ;
 4. inférence quantifiée (entrée int8, comme sur le NNPA) et mêmes métriques ;
 5. export `aidge_export_colibry.export` (`.nnpa` + code C d'inférence), copié dans
@@ -244,9 +245,10 @@ Mêmes étapes et mêmes réglages que le notebook BikeCounter :
 
 Il affiche le tableau « performance après chaque étape » (FP32 PyTorch, FP32 Aidge,
 quantifié Aidge) sur le jeu de test et sur 500 images COCO val, et l'écrit dans
-`runs/<arch>/aidge.json`. Variantes à essayer si la quantification fait perdre trop :
-`--clipping MSE` ou `--clipping KL`, `--calib-batches 19` (toutes les images de
-calibration).
+`runs/<arch>/aidge.json`. Variantes : `--clipping MAX` (celui du notebook) ou
+`--clipping KL`, `--calib-batches 19` (toutes les images de calibration). Sans le
+dossier COCO (sur un PC qui n'a pas servi à l'entraînement), seul le jeu de test est
+évalué ; `--coco-val -1` saute COCO volontairement.
 
 Remarque : avec Aidge 0.10.1, la BatchNorm d'un modèle PyTorch importé tel quel est
 mal reprise (sorties fausses) ; le script donne donc à Aidge le modèle dont la

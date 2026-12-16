@@ -163,7 +163,7 @@ def main():
     ap.add_argument("--data", type=Path, nargs="+",
                     default=[Path.home() / "edgeguard_data" / "full" / "processed"],
                     help="dataset with the COCO validation split (skipped if missing)")
-    ap.add_argument("--coco-val", type=int, default=500, help="COCO val images (same subset as aidge_flow.py)")
+    ap.add_argument("--coco-val", type=int, default=500, help="COCO val images (same subset as aidge_flow.py; 0 = all, -1 = none)")
     ap.add_argument("--test", type=Path, default=ROOT / "dataset")
     ap.add_argument("--no-cle", action="store_true",
                     help="skip cross-layer equalization (only to measure its effect)")
@@ -224,12 +224,13 @@ def main():
     if args.test and (args.test / "images").exists():
         _, imgs, gts = MT.own_test_set(args.test)
         report["results"]["test"] = MT.evaluate_logits(tflite_logits(out, imgs)[0], gts, (thr,))[0]
-    try:
-        from data import load_val
-        xva, gva = load_val(args.data, args.coco_val)
-        report["results"]["coco_val"] = MT.evaluate_logits(tflite_logits(out, xva)[0], gva, (thr,))[0]
-    except FileNotFoundError as e:
-        print(f"      COCO validation skipped: {e}")
+    if args.coco_val >= 0:
+        try:
+            from data import load_val
+            xva, gva = load_val(args.data, args.coco_val)
+            report["results"]["coco_val"] = MT.evaluate_logits(tflite_logits(out, xva)[0], gva, (thr,))[0]
+        except FileNotFoundError as e:
+            print(f"      COCO validation skipped: {e}")
     for s, r in report["results"].items():
         print(f"[5/5] {s}: F1 {r['f1']} (precision {r['precision']}, recall {r['recall']}), "
               f"exact count {r['exact']}, within 1 {r['within_1']}, MAE {r['mae']} at threshold {thr}")
