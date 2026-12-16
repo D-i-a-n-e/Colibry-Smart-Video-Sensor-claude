@@ -167,8 +167,15 @@ class Preview:
         self.intf, self.chunk, self.freq = intf, chunk_words, freq
         self.requested = False
 
-    def request(self):
-        self.intf.mmap_write(SCU_CORE_MSG0, MSG_WAIT_IMAGE_COPY)
+    def request(self, tries=20):
+        """Ask for the next frame. A write that lands while the chip sleeps
+        between frames can be lost, which used to cost a 2 s wait: read the
+        register back and write again until the board has the request."""
+        for _ in range(tries):
+            self.intf.mmap_write(SCU_CORE_MSG0, MSG_WAIT_IMAGE_COPY)
+            if self.intf.mmap_read(SCU_CORE_MSG0) in (MSG_WAIT_IMAGE_COPY, MSG_IMAGE_COPIED):
+                break
+            time.sleep(0.005)
         self.requested = True
 
     def ready(self):

@@ -292,11 +292,20 @@ def spis_fast_loop(intf, args):
     """Non-blocking preview. Returns False if the firmware doesn't support it."""
     pv = FAST.Preview(intf)
     S.spis_status = "checking for the fast-preview firmware"
-    if not pv.wait_frame(timeout=3.0):
+    # Every EdgeGuard firmware answers the fast preview. Falling back to the
+    # vendor handshake on a slow answer is dangerous: it writes
+    # MSG_READ_REGISTER, which stops the board (it waits for the PC) and can
+    # leave it stopped if that write is the last one to land. So keep asking,
+    # unless --legacy-spis was given (vendor example firmware).
+    t0 = time.time()
+    while not pv.wait_frame(timeout=3.0):
+        if STOP.is_set():
+            return True
+        FAST.resync(intf)
         pv.release()
-        S.spis_status = "old firmware: vendor handshake (board waits ~1.5 s per frame)"
+        S.spis_status = (f"no answer from the board for {time.time() - t0:.0f} s: is it running? "
+                         "(UART F lines below; if none: PWR_OFF twice, room empty)")
         print(S.spis_status)
-        return False
     S.spis_status = "checking SPI transfer sizes"
     best, rows = FAST.autotune(intf, intf.mmap_read(FAST.SCU_CORE_MSG2), chunks=FAST.CHUNKS,
                                repeats=2, log=print)
@@ -413,7 +422,12 @@ def spis_stream(args):
                 last = now
     finally:
         # Release the firmware: it waits in the handshake while MSG is WAIT/READY.
-        intf.mmap_write(msg, MSG_NO_STREAMING)
+        # A write can be lost while the chip sleeps between frames: check it landed.
+        for _ in range(50):
+            intf.mmap_write(msg, MSG_NO_STREAMING)
+            if intf.mmap_read(msg) == MSG_NO_STREAMING:
+                break
+            time.sleep(0.02)
         S.spis_status = "stopped"
         FAST.close(intf)
 

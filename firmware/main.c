@@ -830,8 +830,17 @@ int main() {
 
 #if !EG_LP(2)
       // PC streaming handshake
-      while (colibrySCU->regmap->scu_core_msg_0.word == MSG_READ_REGISTER) {
-        colibrySCU->delay_ms(10);
+      /* Never wait for the PC for ever: a PC tool stopped in the middle of a
+       * handshake would freeze the counting until PWR_OFF. */
+      {
+        uint32_t waited = 0;
+        while (colibrySCU->regmap->scu_core_msg_0.word == MSG_READ_REGISTER) {
+          colibrySCU->delay_ms(10);
+          if ((waited += 10) >= 2000) {
+            colibrySCU->regmap->scu_core_msg_0.word = MSG_NO_STREAMING;
+            break;
+          }
+        }
       }
       if (colibrySCU->regmap->scu_core_msg_0.word == MSG_WAIT_IMAGE_COPY) {
         /* EdgeGuard preview: copy, publish, don't wait (see app_messages) */
@@ -845,8 +854,13 @@ int main() {
       else if (colibrySCU->regmap->scu_core_msg_0.word == MSG_WAIT_IMAGE_READY) {
         /* Vendor protocol: the board waits for the whole download */
         colibrySCU->regmap->scu_core_msg_0.word = MSG_IMAGE_READY_FOR_DL;
+        uint32_t waited = 0;
         while (colibrySCU->regmap->scu_core_msg_0.word == MSG_IMAGE_READY_FOR_DL) {
           colibrySCU->delay_ms(5);
+          if ((waited += 5) >= 5000) {       /* the vendor download takes ~1.5 s */
+            colibrySCU->regmap->scu_core_msg_0.word = MSG_NO_STREAMING;
+            break;
+          }
         }
       }
 #endif
