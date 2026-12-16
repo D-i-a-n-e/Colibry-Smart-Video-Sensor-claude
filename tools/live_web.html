@@ -126,7 +126,9 @@
         <input id="place" placeholder="place, e.g. hall_epita" style="flex:1;min-width:10em">
         <button id="clipStart">Record clip</button>
         <button class="ghost" id="clipStop">Stop clip</button>
+        <button class="ghost" id="clipDiscard">Stop &amp; delete</button>
       </div>
+      <div id="recent" class="note"></div>
       <p class="note">Resets the counts, then saves every frame, the UART log and the board counts to
         dataset/clips/&lt;place&gt;_&lt;time&gt;/. Keep clips short (30 s – 2 min). Then:
         <code>uv run python tools/annotate_clip.py</code> and <code>uv run python tools/clip_report.py</code>.</p>
@@ -205,6 +207,9 @@ async function tick() {
     $("live").classList.toggle("sel", st.stream_on); $("pause").classList.toggle("sel", !st.stream_on);
     $("recbar").classList.toggle("on", !!st.record);
     $("clipbar").classList.toggle("on", !!st.clip);
+    curClip = st.clip ? st.clip.name : null;
+    $("clipDiscard").disabled = !st.clip;
+    showRecent(st.recent_clips || []);
     if (st.clip) $("cliptxt").textContent = `Recording clip ${st.clip.dir} · ${st.clip.frames} frames · ${st.clip.seconds} s`;
     $("rectxt").textContent = st.record === "person" ? "Recording PERSON frames" :
                               "Recording NO-PERSON frames (keep people out of view)";
@@ -256,6 +261,29 @@ $("live").onclick = () => fetch("/preview/on", {method: "POST"});
 $("pause").onclick = () => fetch("/preview/off", {method: "POST"});
 $("clipStart").onclick = () => fetch("/clip/start?place=" + encodeURIComponent($("place").value || "clip"), {method: "POST"});
 $("clipStop").onclick = () => fetch("/clip/stop", {method: "POST"});
+let curClip = null, recentKey = "";
+function delClip(name) {
+  if (confirm("Delete clip " + name + " (images, logs and annotation)? This cannot be undone."))
+    fetch("/clip/delete?name=" + encodeURIComponent(name), {method: "POST"});
+}
+$("clipDiscard").onclick = () => { if (curClip) delClip(curClip); };
+function showRecent(list) {
+  const key = JSON.stringify(list);
+  if (key === recentKey) return;                 // keep the buttons clickable between polls
+  recentKey = key;
+  const box = $("recent");
+  box.innerHTML = list.length ? "<b>Clips recorded here:</b>" : "";
+  for (const c of list) {
+    const row = document.createElement("div");
+    row.style.margin = "4px 0";
+    row.textContent = `${c.time} · ${c.name} · ${c.frames} frames · ${c.seconds} s `;
+    const b = document.createElement("button");
+    b.className = "ghost"; b.textContent = "Delete";
+    b.onclick = () => delClip(c.name);
+    row.appendChild(b);
+    box.appendChild(row);
+  }
+}
 $("recP").onclick = () => fetch("/record/person", {method: "POST"});
 $("recN").onclick = () => fetch("/record/negative", {method: "POST"});
 $("recStop").onclick = () => fetch("/record/off", {method: "POST"});

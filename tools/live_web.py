@@ -47,6 +47,7 @@ import argparse
 import io
 import json
 import os
+import shutil
 import sys
 import threading
 import time
@@ -164,6 +165,7 @@ class State:
         self.bg_event = None         # (time, event) of the latest learned / light event
         self.bg_by_frame = {}        # board frame -> EG_BG line (dropped boxes for the image)
         self.clip = None             # dict while a clip is recorded (dataset/clips/...)
+        self.recent_clips = []       # clips recorded since the page started (newest first)
 
     def test_running(self):
         return self.test is not None and self.test.get("kind") != "done"
@@ -221,7 +223,22 @@ class State:
         self.clip = None
         self.close_session()
         self.session = None                  # stop logging UART lines into the clip
+        self.recent_clips.insert(0, {"name": c["dir"].name, "frames": c["frames"],
+                                     "seconds": round(time.time() - c["start"], 1),
+                                     "time": time.strftime("%H:%M:%S")})
         return c
+
+    def delete_clip(self, name):
+        """Delete a clip folder of dataset/clips (frames, logs, annotation)."""
+        d = (CLIPS / name).resolve()
+        if d.parent != CLIPS.resolve() or not d.is_dir():
+            return False
+        if self.clip is not None and self.clip["dir"].resolve() == d:
+            self.stop_clip()
+        shutil.rmtree(d)
+        self.recent_clips = [c for c in self.recent_clips if c["name"] != name]
+        print(f"Clip deleted: {d}")
+        return True
 
     def close_session(self):
         for f in self.files.values():
@@ -664,7 +681,9 @@ def state_json():
             "visible": S.det["visible"] if S.det else None,
             "dets": S.det["dets"] if S.det else None,
             "session": str(S.session.relative_to(ROOT)) if S.session else None,
-            "clip": S.clip and {"dir": str(S.clip["dir"].relative_to(ROOT)), "frames": S.clip["frames"],
+            "recent_clips": S.recent_clips[:10],
+            "clip": S.clip and {"dir": str(S.clip["dir"].relative_to(ROOT)), "name": S.clip["dir"].name,
+                                "frames": S.clip["frames"],
                                 "seconds": round(time.time() - S.clip["start"], 1)},
         }
     t = S.test
@@ -711,6 +730,11 @@ class Handler(BaseHTTPRequestHandler):
             S.stop_clip()
             print(f"Clip recording to {S.start_clip(place)}")
             self.send(200, b"ok", "text/plain")
+        elif self.path.startswith("/clip/delete"):
+            from urllib.parse import parse_qs, urlparse
+            name = parse_qs(urlparse(self.path).query).get("name", [""])[0]
+            ok = bool(name) and S.delete_clip(name)
+            self.send(200 if ok else 404, b"ok" if ok else b"no such clip", "text/plain")
         elif self.path == "/clip/stop":
             c = S.stop_clip()
             if c:
