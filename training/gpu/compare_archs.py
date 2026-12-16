@@ -40,6 +40,12 @@ def main():
                     help="max NNPA energy per inference for the recommendation "
                          "(200 uJ = 2 mW at 10 FPS, 3 mW at 15 FPS)")
     ap.add_argument("--fps", type=float, default=10.0, help="frame rate used for the power column")
+    ap.add_argument("--mhz", type=float, default=40.0,
+                    help="ColibryNPU clock of the firmware (EG_HFCLK_FREQUENCY_MHZ, 40 in app_config.h)")
+    ap.add_argument("--readout-ms", type=float, default=69.1,
+                    help="camera readout per frame, measured on the board (docs/POWER.md)")
+    ap.add_argument("--post-ms", type=float, default=5.7,
+                    help="post-processing + tracking per frame, measured on the board (docs/POWER.md)")
     ap.add_argument("--out", type=Path, default=ROOT / "results" / "compare_archs")
     args = ap.parse_args()
 
@@ -64,8 +70,9 @@ def main():
         rows.append({
             "run": run.name, "arch": arch, "params": m["params"], "mmac": m["mmac"],
             "uJ": uj, "mW": round(uj * args.fps / 1000, 2) if uj else None,
-            "ms": cost.get("latency_ms"),
-            "max_fps": round(1000 / cost["latency_ms"], 1) if cost.get("latency_ms") else None,
+            "ms": round(cost["cycles"] / (args.mhz * 1e3), 1) if cost.get("cycles") else None,
+            "max_fps": round(1000 / (args.readout_ms + cost["cycles"] / (args.mhz * 1e3) + args.post_ms), 1)
+            if cost.get("cycles") else None,
             "thr": thr, "epoch": m["best_epoch"],
             "val_f1": v["f1"], "val_p": v["precision"], "val_r": v["recall"],
             "test_f1": t.get("f1"), "test_exact": t.get("exact"), "test_within1": t.get("within_1"),
@@ -87,7 +94,8 @@ def main():
     pick = max(ok, key=lambda r: r["val_f1"]) if ok else None
 
     cols = [("run", "run"), ("params", "params"), ("mmac", "M MAC"), ("uJ", "uJ/inf"),
-            ("mW", f"mW@{args.fps:g}fps"), ("ms", "NNPA ms"), ("val_f1", "COCO val F1"), ("thr", "thr"),
+            ("mW", f"mW@{args.fps:g}fps"), ("ms", f"NNPA ms@{args.mhz:g}MHz"),
+            ("max_fps", "max FPS"), ("val_f1", "COCO val F1"), ("thr", "thr"),
             ("test_f1", "test F1"), ("test_exact", "test exact"), ("test_within1", "test ±1"),
             ("test_mae", "test MAE"), ("aidge_ptq_f1", "Aidge PTQ test F1"),
             ("uint8_tflite_f1", "uint8 TFLite test F1"), ("pareto", "Pareto")]
@@ -107,7 +115,9 @@ def main():
         "# Comparaison des architectures\n\n"
         "F1 : détection à IoU ≥ 0,5 avec le post-traitement du firmware ; seuil choisi sur COCO val. "
         "« test » = dataset/ du dépôt (jamais utilisé pour entraîner ni choisir). "
-        "Énergie et durée NNPA : estimations du compilateur ColibryNPU.\n\n" + text + "\n" + note + "\n")
+        f"Énergie et cycles NNPA : estimations du compilateur ColibryNPU ; durée à {args.mhz:g} MHz ; "
+        f"max FPS = 1000 / (lecture caméra {args.readout_ms:g} ms + inférence + post-traitement {args.post_ms:g} ms), "
+        "valeurs mesurées sur la carte (docs/POWER.md), sans recouvrement lecture/inférence.\n\n" + text + "\n" + note + "\n")
     args.out.with_suffix(".json").write_text(json.dumps({"budget_uJ": args.budget_uj, "fps": args.fps,
                                                          "choice": pick and pick["run"], "rows": rows}, indent=1))
     print(f"\nwrote {args.out.with_suffix('.md')} and .json")
