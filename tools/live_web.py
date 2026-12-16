@@ -326,9 +326,15 @@ def spis_fast_loop(intf, args):
             last_req = time.time()
         if not pv.ready():
             if time.time() - last_req > 2:     # board rebooted: it cleared MSG_0
+                stuck = time.time() - last
+                if stuck > 5:
+                    FAST.resync(intf)            # SPI reads out of step after a bad transfer
+                    pv.release()
                 pv.request()
                 last_req = time.time()
-                S.spis_status = "no frame for 2 s: asking again"
+                S.spis_status = ("no frame for 2 s: asking again" if stuck < 20 else
+                                 f"no frame for {stuck:.0f} s: stop this page (Ctrl+C) and start it "
+                                 "again; if that does not help, PWR_OFF twice (room empty)")
             time.sleep(0.002)
             continue
         raw, fno = pv.fetch()

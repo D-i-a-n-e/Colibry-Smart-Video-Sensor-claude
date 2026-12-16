@@ -60,13 +60,21 @@ def connect(sdk, freq=SAFE_FREQ, p=None):
     sys.path.append(str(Path(sdk).expanduser() / "riscv_runtime" / "tools"))
     from colibry_interfaces.colibry_spis_api import Colibry_spis_api
     intf = Colibry_spis_api(freq=freq, channel=2, p=p, api_test=False)
-    # After a session that did not close the FTDI cleanly, the first reads come
-    # back out of step (they echo the NOP opcode). Read until a register that
-    # is never 0xF8000000 (the CAMIF image size) looks sane.
-    for _ in range(4):
-        if intf.mmap_read(0x2001E004) != SPIS_NOP_OPCODE:
-            break
+    resync(intf)
     return intf
+
+
+def resync(intf, tries=8):
+    """After a session that did not close the FTDI cleanly, or a burst read cut
+    short, reads come back out of step (they echo the NOP opcode). Read until a
+    register that is never 0xF8000000 (the CAMIF image size) looks sane."""
+    for _ in range(tries):
+        try:
+            if intf.mmap_read(0x2001E004) != SPIS_NOP_OPCODE:
+                return True
+        except Exception:  # noqa: BLE001
+            time.sleep(0.05)
+    return False
 
 
 UART_URL = "ftdi://ftdi:4232hp/3"      # board UART = 3rd FTDI channel (= /dev/ttyUSB2)
