@@ -49,8 +49,8 @@
    "aidge_fp32_f1": null,
    "aidge_ptq_f1": null,
    "aidge_ptq_val_f1": null,
-   "uint8_tflite_f1": 0.804,
-   "uint8_tflite_val_f1": 0.346,
+   "uint8_tflite_f1": 0.831,
+   "uint8_tflite_val_f1": null,
    "pareto": true
   },
   {
@@ -74,8 +74,8 @@
    "aidge_fp32_f1": null,
    "aidge_ptq_f1": null,
    "aidge_ptq_val_f1": null,
-   "uint8_tflite_f1": 0.84,
-   "uint8_tflite_val_f1": 0.566,
+   "uint8_tflite_f1": 0.868,
+   "uint8_tflite_val_f1": null,
    "pareto": true
   },
   {

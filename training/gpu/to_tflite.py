@@ -6,7 +6,10 @@ Runs in the repository's main environment (TensorFlow, no PyTorch, no GPU):
     uv run python training/gpu/to_tflite.py runs/eg_m --compile
 
   1. rebuilds the network in Keras from <arch>_deploy.npz (BatchNorm already
-     folded) and checks it against the PyTorch reference outputs stored in it;
+     folded), balances the channels between consecutive layers (cross-layer
+     equalization, exact: the output does not change) so that the NNPA's single
+     8-bit scale per layer suits every channel, and checks it against the
+     PyTorch reference outputs stored in the .npz;
   2. converts it to TFLite with asymmetric uint8 per-tensor quantization (what
      the challenge asks for), uint8 input and output, calibrated on calib.npz
      (the same 300 images as Aidge);
@@ -68,6 +71,61 @@ def keras_model(spec, weights):
     return keras.Model(inp, seq(spec, inp))
 
 
+def _flat(spec, out):
+    for l in spec:
+        if l["op"] == "res":
+            _flat(l["body"], out)
+        else:
+            out.append(l)
+    return out
+
+
+def _pairs(spec, idx, out):
+    """(i, j) weight indices of consecutive layers A -> ReLU -> B in the same sequence."""
+    prev = None
+    for l in spec:
+        if l["op"] == "res":
+            _pairs(l["body"], idx, out)
+            prev = None                       # the Add output is not a single layer's output
+            continue
+        i = idx[0]
+        idx[0] += 1
+        if prev is not None and prev[1]["relu"]:
+            out.append((prev[0], i))
+        prev = (i, l)
+    return out
+
+
+def equalize(spec, weights, iterations=4):
+    """Cross-layer equalization (Nagel et al., 2019), the step Aidge's PTQ also applies.
+
+    For A -> ReLU -> B, output channel c of A is divided by s_c and input channel c of B
+    multiplied by s_c: ReLU(x / s) = ReLU(x) / s for s > 0, so the network computes exactly
+    the same thing, but every channel now has a similar weight range. This matters with
+    per-tensor quantization (the NNPA's) after BatchNorm folding, which leaves some
+    channels with tiny weights that a single 8-bit scale per layer cannot represent."""
+    layers = _flat(spec, [])
+    w = [(a.astype(np.float64).copy(), b.astype(np.float64).copy()) for a, b in weights]
+    pairs = _pairs(spec, [0], [])
+    for _ in range(iterations):
+        for i, j in pairs:
+            (wa, ba), (wb, bb) = w[i], w[j]
+            ra = np.abs(wa).reshape(wa.shape[0], -1).max(1)              # per output channel of A
+            if layers[j]["op"] == "dw":
+                rb = np.abs(wb).reshape(wb.shape[0], -1).max(1)          # depthwise: channel c
+            else:
+                rb = np.abs(wb).transpose(1, 0, 2, 3).reshape(wb.shape[1], -1).max(1)
+            s = np.sqrt(np.maximum(ra, 1e-12) / np.maximum(rb, 1e-12))
+            s = np.where((ra < 1e-12) | (rb < 1e-12), 1.0, s)
+            wa /= s.reshape(-1, 1, 1, 1)
+            ba /= s
+            if layers[j]["op"] == "dw":
+                wb *= s.reshape(-1, 1, 1, 1)
+            else:
+                wb *= s.reshape(1, -1, 1, 1)
+    return [(a.astype(np.float32), b.astype(np.float32)) for a, b in w], len(pairs)
+
+
 def to_tflite(model, calib_u8):
     import tensorflow as tf
     for l in model.layers:                                    # the NNPA has per-tensor weights only
@@ -107,6 +165,8 @@ def main():
                     help="dataset with the COCO validation split (skipped if missing)")
     ap.add_argument("--coco-val", type=int, default=500, help="COCO val images (same subset as aidge_flow.py)")
     ap.add_argument("--test", type=Path, default=ROOT / "dataset")
+    ap.add_argument("--no-cle", action="store_true",
+                    help="skip cross-layer equalization (only to measure its effect)")
     args = ap.parse_args()
 
     import metrics as MT
@@ -118,7 +178,10 @@ def main():
     n = len([k for k in z.files if k.startswith("w")])
     weights = [(z[f"w{i}"], z[f"b{i}"]) for i in range(n)]
 
-    # 1. Keras twin == PyTorch
+    # 1. Keras twin == PyTorch (after cross-layer equalization, same function)
+    if not args.no_cle:
+        weights, npairs = equalize(spec, weights)
+        print(f"[0/5] cross-layer equalization on {npairs} layer pairs")
     model = keras_model(spec, weights)
     ref_in, ref_out = z["ref_in"], z["ref_out"]                       # uint8 [8,120,160], [8,5,30,40]
     k_out = model.predict(ref_in[..., None].astype(np.float32) / 127.5 - 1.0, verbose=0)
