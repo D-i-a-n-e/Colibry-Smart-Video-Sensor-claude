@@ -17,7 +17,7 @@ Project developed for the **AIDGE Challenge 2026, phase 2**.
 PAG7920LT camera, 160×120 grayscale
    │  CAMIF → ISP → NNPA memory (DMA)
    ▼
-NNPA  person detector (16 k parameters, uint8)      31.7 ms, 68.7 µJ / inference
+NNPA  person detector (16 k parameters, 8-bit)    31.7 ms, 68.7 µJ / inference
    │  30×40×5 grid: objectness, x, y, w, h
    ▼
 RISC-V  threshold → NMS → background gate → tracking → line crossing     5.7 ms
@@ -30,12 +30,12 @@ RISC-V  threshold → NMS → background gate → tracking → line crossing    
 
 | Criterion | Result | Challenge tier |
 |---|---|---|
-| Detection, own test images (111 images, 211 people, IoU ≥ 0.5) | F1 **0.831** (precision 0.920, recall 0.758) with the deployed uint8 model and the firmware post-processing | > 0.80 |
-| Entry/exit counting on the board (96 annotated clips, 189 crossings) | crossing F1 **0.877**, count accuracy **0.873**, 76 / 96 clips exact | > 0.80 |
+| Detection, own test images (111 images, 211 people, IoU ≥ 0.5) | F1 **0.816** (precision 0.902, recall 0.744) with the deployed Aidge 8-bit model and the firmware post-processing (TFLite route of the same network: 0.831) | > 0.80 |
+| Entry/exit counting on the board (96 annotated clips, 189 crossings) | live on the board with the TFLite bitstream of the same network: crossing F1 **0.877**, count accuracy **0.873**, 76 / 96 clips exact; replay of the recorded frames: Aidge 0.867, TFLite 0.877 (difference not significant) | > 0.80 |
 | Frame rate | 8 fps on the board (bench firmware, 7.88 fps measured); 9.4 fps maximum with the measured readout time | > 5 fps |
 | Power (estimated, PPK2 measurement pending) | 1.33 mW at 8 fps (bench); 0.19 mW idle and ≈ 0.21 mW typical with the low-power firmware (1 fps idle, 4 fps with people in view) | < 2 mW |
 | NNPA resources | 18 kB configuration, 10 of 40 memory buffers (160 kB of 640 kB), 1.27 M cycles | fits |
-| Quantization | FP32 F1 0.822 → 8-bit: Aidge PTQ 0.816, uint8 TFLite 0.831; on the clips the two 8-bit routes are equivalent (F1 0.867 vs 0.877, difference not significant); board inference bit-exact with TFLite | no loss |
+| Quantization | FP32 F1 0.822 → 8-bit: Aidge PTQ 0.816, uint8 TFLite 0.831; on the clips the two 8-bit routes are equivalent (F1 0.867 vs 0.877, difference not significant); board inference within 2 LSB of Aidge on the PC (bit-exact for TFLite) | no loss |
 
 ![Accuracy against energy of the 8 compared architectures](docs/figures/accuracy_vs_energy.png)
 
@@ -47,7 +47,7 @@ Details: [model](docs/model.md) · [evaluation](docs/evaluation.md) ·
 | Requirement | Implementation | Reference |
 |---|---|---|
 | FP32 training | PyTorch training on full COCO 2017 converted to 160×120 grayscale (41,254 images, 150 epochs), 8 architectures compared; models imported into Aidge as in the ASYGN BikeCounter example (FP32 Aidge = PyTorch within 1e-5) | [`training/gpu/`](training/gpu/README.md) |
-| 8-bit quantization with Aidge and export | Aidge PTQ (8-bit per-tensor, SIGMA5 clipping, first layer adapted to the NNPA input `x − 128`) run on all 8 architectures, with logs, metrics and graphs versioned; `.nnpa` exported with ASYGN's `aidge_export_colibry`; the Aidge model is evaluated with the same tools as the TFLite one (images, clip replay); the bitstream currently flashed comes from the TFLite uint8 route, verified bit-exact on the board | [`docs/model.md` §5](docs/model.md#5-quantization-and-export) |
+| 8-bit quantization with Aidge and export | Aidge PTQ (8-bit per-tensor, SIGMA5 clipping, first layer adapted to the NNPA input `x − 128`) run on all 8 architectures, with logs, metrics and graphs versioned; **deployed bitstream exported with ASYGN's `aidge_export_colibry`** (model ID `0x4934`) and verified on the board; the TFLite uint8 route of the same network is kept as a cross-check | [`docs/model.md` §5](docs/model.md#5-quantization-and-export) |
 | Accuracy close to FP32 | test F1: FP32 0.822 / Aidge PTQ 0.816 / uint8 TFLite 0.831; clips: Aidge 0.867 / TFLite 0.877 | [`docs/model.md` §6](docs/model.md#6-fp32--quantized--nnpa-comparison) |
 | Memory (weights + activations ≤ 640 kB), cycles, energy per inference | 160 kB, 1,269,976 cycles, 68.7 µJ (compiler) | [`docs/model.md` §7](docs/model.md#7-nnpa-resources-compiler-estimates) |
 | Model outputs: class, score, bounding box | person objectness score + box per grid cell, decoded on the RISC-V | [`docs/model.md` §1](docs/model.md#1-model-contract) |
@@ -61,7 +61,7 @@ Details: [model](docs/model.md) · [evaluation](docs/evaluation.md) ·
 |---|---|
 | 1. SDK example running | done |
 | 2. Image stream to the PC, dataset enrichment | done: live view and clip recorder (`tools/live_web.py`), 96 annotated board clips |
-| 3. Model deployed in flash | done: `model/edgeguard_v3_uint8.tflite.nnpa` at `0x20000`, on-board inference verified bit-exact; Aidge bitstream: to export again with the final settings and verify on the board ([procedure](docs/getting_started.md#aidge-bitstream)) |
+| 3. Model deployed in flash | done: Aidge bitstream `model/edgeguard_v3_aidge.nnpa` at `0x20000`, on-board inference verified against Aidge on the PC (earlier: TFLite bitstream, bit-exact) |
 | 4. Post-processing validated through UART / USER LED | done: unit tests, walk tests, clip evaluation |
 | 5. BLE counter received on the PC | done: web receiver with message history (`receiver/`) |
 | 6. Power measurement with the PPK2 | procedure and estimates ready ([`docs/power.md`](docs/power.md)); measurement pending |
@@ -94,17 +94,20 @@ uv venv --python 3.12
 uv pip install -r requirements.txt
 ```
 
-Host tests and model evaluation (no board needed):
+Host tests and model evaluation (no board needed). The deployed model is the
+Aidge one and runs in the GPU environment ([`training/gpu/`](training/gpu/README.md));
+the TFLite model of the same network runs in the main environment:
 
 ```bash
 make -C firmware test
-uv run python training/evaluate.py
+.venv-gpu/bin/python training/evaluate.py
+uv run python training/evaluate.py --model model/edgeguard_v3_uint8.tflite
 ```
 
 Write the model to flash, then build and run the counter:
 
 ```bash
-uv run make -C firmware nnpa bitstream=../model/edgeguard_v3_uint8.tflite.nnpa
+uv run make -C firmware nnpa bitstream=../model/edgeguard_v3_aidge.nnpa
 make -C firmware all board=EVBTINY
 uv run make -C firmware tosram
 ```
@@ -149,7 +152,8 @@ uv run make -C firmware toflash
   `tools/eg_cmd.py calib`).
 - Power figures are estimates from the product specification, compiler
   energy and measured timings; the PPK2 measurement remains to be done.
-- The Aidge route has been evaluated on the PC only; its bitstream has not yet
-  been verified on the board.
+- The live counting results on the board were recorded with the TFLite
+  bitstream of the same network; with the deployed Aidge bitstream they are
+  so far estimated by replay of the recorded frames.
 - The training data is COCO only; images captured with the board camera at the
   installation site would likely improve recall further.

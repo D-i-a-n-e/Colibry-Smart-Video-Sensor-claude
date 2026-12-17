@@ -78,6 +78,10 @@ def resolve(spec: str) -> str:
 def load_detector(spec: str):
     spec = resolve(str(spec))
     if spec.startswith(AIDGE_PREFIX):
+        if not aidge_available():
+            raise SystemExit(f"{spec} is an Aidge model: run this tool with the GPU environment "
+                             "(.venv-gpu/bin/python, see training/gpu/README.md), or pass the TFLite "
+                             "model of the same network (--model model/edgeguard_v3_uint8.tflite).")
         return AidgeRunDetector(Path(spec[len(AIDGE_PREFIX):]))
     return TFLiteDetector(Path(spec))
 

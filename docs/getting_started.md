@@ -86,7 +86,8 @@ cat /dev/ttyUSB2 | tee uart.log
 
 ```bash
 make -C firmware test                 # post-processing and background unit tests
-uv run python training/evaluate.py    # model + firmware post-processing on the test images
+.venv-gpu/bin/python training/evaluate.py    # deployed (Aidge) model + firmware post-processing on the test images
+uv run python training/evaluate.py --model model/edgeguard_v3_uint8.tflite   # same network, TFLite route
 ```
 
 Expected: `All tests passed` and `test_bg: all passed`; the evaluation prints
@@ -102,42 +103,59 @@ Back up the area first (read-only):
 uv run python tools/read_flash_backup.py --address 0x20000 --size 0x10000 --output flash_0x20000_backup.bin
 ```
 
-Write the model (the path is relative to `firmware/`):
+Write the model (the path is relative to `firmware/`). The deployed model is
+the Aidge bitstream; `firmware/model_params.h` is generated for it:
 
 ```bash
-uv run make -C firmware nnpa bitstream=../model/edgeguard_v3_uint8.tflite.nnpa
+uv run make -C firmware nnpa bitstream=../model/edgeguard_v3_aidge.nnpa
 ```
+
+To go back to the TFLite route (`model/edgeguard_v3_uint8.tflite.nnpa`),
+regenerate `firmware/model_params.h` for it as well (section 10).
 
 ## 5. Verifying on-board inference
 
 The `calibrate` mode captures one frame, runs one inference, dumps the raw NNPA
-input and output on the UART and stops.
+input and output on the UART and stops. Record a new log every time the
+bitstream in flash changes.
 
 ```bash
 make -C firmware clean
 make -C firmware all board=EVBTINY mode=calibrate
 ```
 
-In a second terminal, record the UART (section 2) into `uart_calib.log`, then
-load and run the firmware:
+In a second terminal, start recording the UART (section 2) into a new
+`uart_calib.log` **before** loading the firmware:
+
+```bash
+rm -f uart_calib.log
+cat /dev/ttyUSB2 | tee uart_calib.log
+```
+
+Then load and run the firmware:
 
 ```bash
 uv run make -C firmware tosram
 ```
 
-Wait for `EG_CALIBRATION_DONE`, stop the recording, and compare with the
-model run on the PC (the TFLite model; `aidge:results/archs/eg_v2` for the
-Aidge bitstream, see section 10):
+Wait for `EG_CALIBRATION_DONE`, stop the recording, and compare with the same
+model run on the PC (GPU environment, which has Aidge):
 
 ```bash
-uv run python tools/calibrate_ofmap_layout.py uart_calib.log model/edgeguard_v3_uint8.tflite
+.venv-gpu/bin/python tools/calibrate_ofmap_layout.py uart_calib.log aidge:results/archs/eg_v2 --nnpa model/edgeguard_v3_aidge.nnpa
 ```
 
-Expected: `MATCH: board inference agrees with TFLite using layout HWC_PAD8`.
+Expected: `Model ID: 0x4934 in flash = model/edgeguard_v3_aidge.nnpa`, then
+`MATCH: board inference agrees with the PC model using layout HWC_PAD8`.
+Measured: mean difference 2.08 LSB, 72 % of the output bytes within ±2 and
+92 % within ±5 (the NNPA and the Aidge CPU kernels round differently; the
+TFLite route is bit-exact). For the TFLite bitstream:
+`uv run python tools/calibrate_ofmap_layout.py uart_calib.log model/edgeguard_v3_uint8.tflite`.
+
 If another layout is reported, regenerate `firmware/model_params.h`:
 
 ```bash
-uv run python training/gen_model_params.py model/edgeguard_v3_uint8.tflite --layout HWC
+.venv-gpu/bin/python training/gen_model_params.py aidge:results/archs/eg_v2 --nnpa model/edgeguard_v3_aidge.nnpa --name edgeguard_v3_aidge --layout HWC
 ```
 
 ## 6. Running the counter
@@ -192,7 +210,7 @@ moving right); tick *done* and **Save**. Results:
 
 ```bash
 uv run python tools/clip_report.py
-uv run python tools/clip_replay.py --images-only
+.venv-gpu/bin/python tools/clip_replay.py --images-only
 ```
 
 See [`evaluation.md`](evaluation.md#2-board-video-clips-ground-truth) for the
@@ -277,10 +295,10 @@ model is described in [`training/gpu/README.md`](../training/gpu/README.md).
 
 ### Aidge bitstream
 
-The challenge flow produces the bitstream with Aidge instead of TFLite
-([`model.md` §5](model.md#5-quantization-and-export)). Exporting needs
-ASYGN's `aidge_export_colibry` installed in the GPU environment
-([`training/gpu/README.md`](../training/gpu/README.md)).
+How the deployed bitstream was produced, to redo it after retraining or for
+another architecture ([`model.md` §5](model.md#5-quantization-and-export)).
+Exporting needs ASYGN's `aidge_export_colibry` installed in the GPU
+environment ([`training/gpu/README.md`](../training/gpu/README.md)).
 
 1. Quantize and export `eg_v2` (writes `results/archs/eg_v2/aidge.json` and
    `aidge_export/`):
@@ -315,8 +333,7 @@ ASYGN's `aidge_export_colibry` installed in the GPU environment
    ```
 
    Then record a **new** calibration log with this bitstream in flash
-   (section 5: `mode=calibrate` build, UART recorded into `uart_calib.log`,
-   `tosram`) and compare it with the Aidge model; a log recorded before
+   (section 5) and compare it with the Aidge model; a log recorded before
    flashing compares the old model's output and does not match:
 
    ```bash
@@ -328,8 +345,8 @@ ASYGN's `aidge_export_colibry` installed in the GPU environment
    stops if it is not the one of `--nnpa`.
 
 5. Rebuild and load the counter firmware (section 6). The evaluation tools
-   then use the Aidge model by default (`EG_MODEL_SOURCE` in
-   `firmware/model_params.h`).
+   use the model of `EG_MODEL_SOURCE` in `firmware/model_params.h` by
+   default.
 
 ## 11. Troubleshooting
 
