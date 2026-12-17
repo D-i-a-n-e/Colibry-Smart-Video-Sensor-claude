@@ -85,7 +85,23 @@ def arch_threshold(arch):
     return float(json.loads(p.read_text())["chosen_threshold"]) if p.exists() else app_threshold()
 
 
-RECORDED_WITH = "model/edgeguard_v3_uint8.tflite"   # model on the board when the clips were recorded
+RECORDED_WITH = "model/edgeguard_v3_uint8.tflite"   # board model of the clips recorded before EG_MODEL lines
+# EG_MODEL name printed by the firmware (EG_MODEL_NAME) -> model run on the PC
+BOARD_MODELS = {"edgeguard_v3_uint8": "model/edgeguard_v3_uint8.tflite",
+                "edgeguard_v3_aidge": "aidge:results/archs/eg_v2"}
+
+
+def clip_board_model(d: Path, default: str) -> str:
+    """Model the board ran during a clip: from its EG_MODEL line (printed at each counter
+    reset since the firmware of December 2026), else `default`."""
+    for e in read_jsonl(d / "uart.jsonl"):
+        m = re.match(r"EG_MODEL name=(\S+)", e["line"])
+        if m:
+            if m.group(1) in BOARD_MODELS:
+                return resolve(BOARD_MODELS[m.group(1)])
+            print(f"WARNING {d.name}: unknown board model {m.group(1)}; replay check with {rel_spec(default)}")
+            return default
+    return default
 
 
 def default_models():
@@ -253,7 +269,7 @@ def main():
                     help="name=model[:threshold], model = path.tflite or aidge:<run> (repeatable; "
                          "default: deployed model and the other candidates)")
     ap.add_argument("--recorded-with", default=RECORDED_WITH,
-                    help="model the board ran while the clips were recorded (replay check)")
+                    help="model the board ran during clips whose log has no EG_MODEL line (replay check)")
     ap.add_argument("--tol", type=float, default=2.0, help="time tolerance to match a crossing (s)")
     ap.add_argument("--fps", type=int, default=0, help="board frame rate (default: from each clip's UART log)")
     ap.add_argument("--adaptive", action="store_true", help="simulate the lp>=4 adaptive frame rate")
@@ -304,27 +320,28 @@ def main():
             print(f"\n{d.name}: {len(frames)} board frames at {fps} fps, {n_img} images, "
                   f"{missing} without image ({100 * missing / len(frames):.0f} %), "
                   f"{sum(f['skip'] for f in frames)} skipped by the board")
+            board_model = clip_board_model(d, recorded)
             for name, path, thr in models:
                 ev, rows = replay(exe, tmp, frames, bg, path, thr, fps, cache, adaptive)
                 r = score(d.name, truth, ev, args.tol)
                 r["missing_pct"] = round(100 * missing / len(frames), 1)
                 report["per_model"][name].append(r)
-                if path == recorded and not args.images_only and not args.adaptive:
+                if path == board_model and not args.images_only and not args.adaptive:
                     bev = board_events(frames)
                     tp, fp, fn, _ = match(bev, ev, 1.0)
                     both = [(f["det"], row) for f, row in zip(frames, rows) if f["det"] is not None]
                     vis = sum(det["visible"] == row[2] for det, row in both) / max(len(both), 1)
                     ndet = sum(det["dets"] == row[3] for det, row in both) / max(len(both), 1)
                     b_in = sum(e["dir"] == "in" for e in bev)
-                    chk = {"clip": d.name, "board_in": b_in, "board_out": len(bev) - b_in,
+                    chk = {"clip": d.name, "board_model": rel_spec(board_model), "board_in": b_in, "board_out": len(bev) - b_in,
                            "replay_in": r["in"], "replay_out": r["out"],
                            "same_events": tp, "board_only": fn, "replay_only": fp,
                            "visible_agree": round(vis, 3), "n_dets_agree": round(ndet, 3),
                            "missing_pct": r["missing_pct"]}
                     report["check"].append(chk)
 
-    print(f"\n1. REPLAY CHECK: {rel_spec(recorded)} (model on the board during the recording), "
-          "replay vs what the board counted live")
+    print("\n1. REPLAY CHECK: model that was on the board during each clip (EG_MODEL line, else "
+          f"{rel_spec(recorded)}), replay vs what the board counted live")
     print(f"{'clip':40s} {'board in/out':>13s} {'replay in/out':>14s} {'same':>5s} {'board only':>11s} "
           f"{'replay only':>12s} {'boxes=':>7s} {'missing':>8s}")
     for c in report["check"]:

@@ -303,6 +303,8 @@ static uint8_t frame_landed(void) {
 
 static void ble_send_counts(char why);
 
+static unsigned eg_model_id;   /* model ID of the bitstream loaded at boot (print_nnpa_info) */
+
 /* Commands from the PC (SCU_CORE_MSG_1), handled between frames */
 static void __attribute__((unused)) handle_pc_commands(void) {
   uint32_t c = colibrySCU->regmap->scu_core_msg_1.word;
@@ -310,6 +312,8 @@ static void __attribute__((unused)) handle_pc_commands(void) {
   if (c == EG_CMD_RESET_COUNTS) {
     eg_reset_counts(&eg);
     printf("EG_COUNTS_RESET\n");
+    /* Each clip starts with a reset: its log then says which model counted it */
+    printf("EG_MODEL name=%s id=0x%04x\n", EG_MODEL_NAME, eg_model_id);
     ble_send_counts('R');
   }
 #if EG_BG_ENABLE
@@ -337,6 +341,7 @@ static void print_nnpa_info(void) {
   /* Model ID: first 16 bits of the bitstream header (the compiler prints it as "Model ID is 0x...").
    * Lets the tools check which .nnpa was in flash when a log was recorded. */
   unsigned model_id = (unsigned)(*(volatile const uint32_t *)NNPAMEM_BASE_ADDR & 0xFFFFu);
+  eg_model_id = model_id;
   printf("EG_NNPA model_id=0x%04x model_size=%u input_size=%u data_size=%u ifmap=0x%08x ofmap=0x%08x "
          "input_addr=%u output_addr=%u\n",
          model_id, NNPA_reg->rd_model_size.word, NNPA_reg->rd_input_size.word,

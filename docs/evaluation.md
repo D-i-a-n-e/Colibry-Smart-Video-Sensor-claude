@@ -143,7 +143,7 @@ Conclusions:
 ### Replay validity check
 
 On the 4 fps clips, the replay of the model that was on the board during the
-recording (TFLite, `--recorded-with`) agrees with the live
+recording agrees with the live
 board counts on 70 % of the clips; the differences come from frames that the
 board processed but that were not received by the PC. With all frames
 received, the replay is expected to match the board exactly (checked on a
@@ -182,6 +182,8 @@ uv run python tools/clip_report.py --out results/clips/board.json    # board cli
 `name=aidge:<run folder>:threshold`) adds any other 8-bit model to the
 comparison. Aidge models need the GPU environment
 (`.venv-gpu/bin/python tools/clip_replay.py ...`); with `uv run` they are
-skipped. The replay validity check always uses the model that was on the board
-when the clips were recorded (`--recorded-with`, the TFLite model). `tools/prune_clips.py` lists (and with `--delete`
+skipped. The replay validity check uses the model that was on the board during each
+clip: the firmware prints it (`EG_MODEL name=... id=0x...`) at each counter
+reset, i.e. at the start of every clip; clips recorded before this line existed
+were all recorded with the TFLite model (`--recorded-with`). `tools/prune_clips.py` lists (and with `--delete`
 removes) clips that are not annotated as done.
