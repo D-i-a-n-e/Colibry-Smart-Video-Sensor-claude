@@ -26,3 +26,11 @@ calib_frame.png
 
 # BLE receiver log (default --log output)
 receiver/edgeguard_ble_log.csv
+
+# Aidge export (aidge_flow.py): only the compiled .nnpa is versioned; the
+# generated C code comes from ASYGN templates and the working folder is temporary
+export_graph_int8_colibry/
+results/archs/*/aidge_export/*
+!results/archs/*/aidge_export/dnn/
+results/archs/*/aidge_export/dnn/*
+!results/archs/*/aidge_export/dnn/*.nnpa
