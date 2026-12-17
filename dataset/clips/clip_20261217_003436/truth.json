@@ -1,0 +1,22 @@
+{
+ "clip": "salon_20261217_003436",
+ "events": [
+  {
+   "seq": 154,
+   "t": 1797464082.741619,
+   "board_frame": 75269,
+   "dir": "out"
+  },
+  {
+   "seq": 172,
+   "t": 1797464090.9303365,
+   "board_frame": 75301,
+   "dir": "in"
+  }
+ ],
+ "notes": "",
+ "done": true,
+ "in": 1,
+ "out": 1,
+ "convention": "in = moves to the image LEFT (EG_COUNT_INVERT 1); event at the line crossing"
+}
