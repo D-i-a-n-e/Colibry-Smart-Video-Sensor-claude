@@ -55,9 +55,10 @@
    }
   }
  },
- "graphs": [
-  "aidge_graphs/fp32.mmd",
-  "aidge_graphs/ptq_int8.mmd"
- ],
- "export": "aidge_export_colibry not installed"
+ "export": {
+  "folder": "results/archs/eg_v2/aidge_export",
+  "nnpa": [
+   "results/archs/eg_v2/aidge_export/dnn/aidge_model_bitstream.nnpa"
+  ]
+ }
 }
