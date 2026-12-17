@@ -221,6 +221,9 @@ it to `runs/<arch>/aidge.json`. Variants: `--clipping MAX` or `--clipping KL`,
 `--calib-batches 19` (all calibration images). Without the COCO folder only the
 test set is evaluated; `--coco-val -1` skips COCO explicitly.
 
+The script also saves the Aidge graph before and after quantization as Mermaid
+files (`runs/<arch>/aidge_graphs/fp32.mmd`, `ptq_int8.mmd`).
+
 Note: with Aidge 0.10.1, the batch normalization of an imported PyTorch model
 is not reproduced correctly (wrong outputs). The script therefore gives Aidge
 the model with batch normalization already folded into the convolutions, which
@@ -250,11 +253,14 @@ Deployment on the board is described in
 ## 7. Results to keep
 
 `runs/` is not versioned. The repository keeps, for each trained architecture,
-`results/archs/<arch>/` (`metrics.json`, `log.csv`, `<arch>.onnx`; for `eg_v2`
-and `eg_s` also the weights, calibration images and uint8 models), plus:
+`results/archs/<arch>/` (training log and curves, metrics, ONNX graph, weights,
+calibration images, Aidge log, metrics and graphs; for `eg_v2` and `eg_s` also
+the uint8 models), plus:
 
 - `results/compare_archs.md` / `.json`: architecture comparison and Pareto front;
-- `results/arch_costs.json`: cycles, energy and memory of each architecture.
+- `results/arch_costs.json`: cycles, energy and memory of each architecture;
+- `docs/figures/`: figures generated from these files by `plot_results.py`
+  (`uv run --with matplotlib python training/gpu/plot_results.py`).
 
 ## Files
 
@@ -270,4 +276,5 @@ and `eg_s` also the weights, calibration images and uint8 models), plus:
 | `aidge_flow.py` | Aidge flow: FP32 → PTQ → ColibryNPU export, performance at each step |
 | `to_tflite.py` | Keras twin → TFLite uint8 per-tensor → `.nnpa` (firmware route) |
 | `compare_archs.py` | comparison table, Pareto front, selection under an energy budget |
+| `plot_results.py` | documentation figures (quantization, accuracy vs energy, training curves) |
 | `sweep.sh` | trains and compares several architectures, one queue per GPU |

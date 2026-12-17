@@ -37,6 +37,8 @@ RISC-V  threshold → NMS → background gate → tracking → line crossing    
 | NNPA resources | 18 kB configuration, 10 of 40 memory buffers (160 kB of 640 kB), 1.27 M cycles | fits |
 | Quantization | FP32 F1 0.822 → Aidge 8-bit PTQ 0.826 → uint8 TFLite / NNPA 0.831; board inference bit-exact with TFLite | no loss |
 
+![Accuracy against energy of the 8 compared architectures](docs/figures/accuracy_vs_energy.png)
+
 Details: [model](docs/model.md) · [evaluation](docs/evaluation.md) ·
 [power](docs/power.md).
 
@@ -44,8 +46,8 @@ Details: [model](docs/model.md) · [evaluation](docs/evaluation.md) ·
 
 | Requirement | Implementation | Reference |
 |---|---|---|
-| FP32 training | PyTorch training on full COCO 2017 converted to 160×120 grayscale (41,254 images, 150 epochs), 8 architectures compared | [`training/gpu/`](training/gpu/README.md) |
-| 8-bit quantization with Aidge and export | Aidge PTQ (8-bit per-tensor, MSE clipping) and `aidge_export_colibry` export; TFLite uint8 per-tensor + `nnpa-compiler` route for the deployed bitstream | [`docs/model.md` §5](docs/model.md#5-quantization-and-export) |
+| FP32 training | PyTorch training on full COCO 2017 converted to 160×120 grayscale (41,254 images, 150 epochs), 8 architectures compared; models imported into Aidge as in the ASYGN BikeCounter example (FP32 Aidge = PyTorch within 1e-5) | [`training/gpu/`](training/gpu/README.md) |
+| 8-bit quantization with Aidge and export | Aidge PTQ (8-bit per-tensor, MSE clipping) run on all 8 architectures, with logs, metrics and graphs versioned; Aidge export step scripted (requires ASYGN's `aidge_export_colibry`, not yet run); deployed bitstream produced by TFLite uint8 per-tensor + `nnpa-compiler` | [`docs/model.md` §5](docs/model.md#5-quantization-and-export) |
 | Accuracy close to FP32 | FP32 0.822 / Aidge PTQ 0.826 / uint8 0.831 test F1 | [`docs/model.md` §6](docs/model.md#6-fp32--quantized--nnpa-comparison) |
 | Memory (weights + activations ≤ 640 kB), cycles, energy per inference | 160 kB, 1,269,976 cycles, 68.7 µJ (compiler) | [`docs/model.md` §7](docs/model.md#7-nnpa-resources-compiler-estimates) |
 | Model outputs: class, score, bounding box | person objectness score + box per grid cell, decoded on the RISC-V | [`docs/model.md` §1](docs/model.md#1-model-contract) |

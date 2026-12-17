@@ -38,6 +38,8 @@ RISC-V  seuil → NMS → filtre de fond → suivi → franchissement de ligne  
 | Ressources du NNPA | 18 ko de configuration, 10 tampons mémoire sur 40 (160 ko sur 640 ko), 1,27 M cycles | tient en mémoire |
 | Quantification | F1 FP32 0,822 → PTQ 8 bits Aidge 0,826 → uint8 TFLite / NNPA 0,831 ; inférence sur la carte identique au bit près à TFLite | sans perte |
 
+![Précision en fonction de l'énergie des 8 architectures comparées](docs/figures/accuracy_vs_energy.png)
+
 Détails : [modèle](docs/model.md) · [évaluation](docs/evaluation.md) ·
 [consommation](docs/power.md) (documentation technique en anglais).
 
@@ -45,8 +47,8 @@ Détails : [modèle](docs/model.md) · [évaluation](docs/evaluation.md) ·
 
 | Exigence | Réalisation | Référence |
 |---|---|---|
-| Entraînement FP32 | entraînement PyTorch sur COCO 2017 complet converti en 160×120 niveaux de gris (41 254 images, 150 époques), 8 architectures comparées | [`training/gpu/`](training/gpu/README.md) |
-| Quantification 8 bits avec Aidge et export | PTQ Aidge (8 bits par tenseur, écrêtage MSE) et export `aidge_export_colibry` ; route TFLite uint8 par tenseur + `nnpa-compiler` pour le fichier déployé | [`docs/model.md` §5](docs/model.md#5-quantization-and-export) |
+| Entraînement FP32 | entraînement PyTorch sur COCO 2017 complet converti en 160×120 niveaux de gris (41 254 images, 150 époques), 8 architectures comparées ; modèles importés dans Aidge comme dans l'exemple BikeCounter d'ASYGN (FP32 Aidge = PyTorch à 1e-5 près) | [`training/gpu/`](training/gpu/README.md) |
+| Quantification 8 bits avec Aidge et export | PTQ Aidge (8 bits par tenseur, écrêtage MSE) appliquée aux 8 architectures, journaux, métriques et graphes versionnés ; étape d'export Aidge prête dans le script (nécessite `aidge_export_colibry` d'ASYGN, pas encore exécutée) ; fichier déployé produit par TFLite uint8 par tenseur + `nnpa-compiler` | [`docs/model.md` §5](docs/model.md#5-quantization-and-export) |
 | Précision proche du FP32 | F1 de test : FP32 0,822 / PTQ Aidge 0,826 / uint8 0,831 | [`docs/model.md` §6](docs/model.md#6-fp32--quantized--nnpa-comparison) |
 | Mémoire (poids + activations ≤ 640 ko), cycles, énergie par inférence | 160 ko, 1 269 976 cycles, 68,7 µJ (compilateur) | [`docs/model.md` §7](docs/model.md#7-nnpa-resources-compiler-estimates) |
 | Sorties du modèle : classe, score, boîte englobante | score de présence d'une personne + boîte par cellule de la grille, décodés sur le RISC-V | [`docs/model.md` §1](docs/model.md#1-model-contract) |

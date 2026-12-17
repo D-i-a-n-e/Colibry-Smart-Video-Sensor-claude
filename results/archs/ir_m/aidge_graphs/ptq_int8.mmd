@@ -1,0 +1,1608 @@
+%%{init: {'flowchart': { 'curve': 'monotoneY'}, 'fontFamily': 'Verdana' } }%%
+flowchart TB
+
+ReLU_0("net_net_0_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_0_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#0)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_1("net_net_1_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_1_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#1)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_1("net_net_2_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_2_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#1)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_2("net_net_2_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_2_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#2)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_2("net_net_3_body_body_0_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_3_body_body_0_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#2)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_3("net_net_3_body_body_0_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_3_body_body_0_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#3)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_4("net_net_3_body_body_1_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_3_body_body_1_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#4)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_3("net_net_3_body_body_2_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_3_body_body_2_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#3)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Add_0("net_net_3_Add&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_3_Add
+quantization:
+  ptq:
+    accumulationprecision = int32
+    isMerging = 0
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Add#0)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_5("net_net_3_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_3_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#5)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_4("net_net_4_body_body_0_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_4_body_body_0_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#4)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_6("net_net_4_body_body_0_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_4_body_body_0_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#6)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_7("net_net_4_body_body_1_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_4_body_body_1_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#7)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_5("net_net_4_body_body_2_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_4_body_body_2_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#5)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Add_1("net_net_4_Add&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_4_Add
+quantization:
+  ptq:
+    accumulationprecision = int32
+    isMerging = 0
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Add#1)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_8("net_net_4_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_4_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#8)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_6("net_net_5_body_body_0_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_5_body_body_0_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#6)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_9("net_net_5_body_body_0_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_5_body_body_0_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#9)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_10("net_net_5_body_body_1_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_5_body_body_1_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#10)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_7("net_net_5_body_body_2_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_5_body_body_2_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#7)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Add_2("net_net_5_Add&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_5_Add
+quantization:
+  ptq:
+    accumulationprecision = int32
+    isMerging = 0
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Add#2)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_11("net_net_5_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_5_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#11)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_8("net_net_6_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_6_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#8)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_12("net_net_6_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_6_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#12)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_9("net_net_7_body_body_0_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_7_body_body_0_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#9)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_13("net_net_7_body_body_0_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_7_body_body_0_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#13)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_14("net_net_7_body_body_1_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_7_body_body_1_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#14)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_10("net_net_7_body_body_2_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_7_body_body_2_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#10)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Add_3("net_net_7_Add&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_7_Add
+quantization:
+  ptq:
+    accumulationprecision = int32
+    isMerging = 0
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Add#3)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_15("net_net_7_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_7_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#15)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_11("net_net_8_body_body_0_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_8_body_body_0_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#11)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_16("net_net_8_body_body_0_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_8_body_body_0_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#16)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_17("net_net_8_body_body_1_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_8_body_body_1_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#17)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_12("net_net_8_body_body_2_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_8_body_body_2_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#12)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Add_4("net_net_8_Add&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_8_Add
+quantization:
+  ptq:
+    accumulationprecision = int32
+    isMerging = 0
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Add#4)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_18("net_net_8_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_8_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#18)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_13("net_net_9_body_body_0_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_9_body_body_0_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#13)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_19("net_net_9_body_body_0_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_9_body_body_0_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#19)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_20("net_net_9_body_body_1_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_9_body_body_1_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#20)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_14("net_net_9_body_body_2_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_9_body_body_2_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#14)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Add_5("net_net_9_Add&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_9_Add
+quantization:
+  ptq:
+    accumulationprecision = int32
+    isMerging = 0
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Add#5)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_21("net_net_9_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_9_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#21)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_15("net_net_10_body_body_0_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_10_body_body_0_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#15)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_22("net_net_10_body_body_0_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_10_body_body_0_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#22)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_23("net_net_10_body_body_1_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_10_body_body_1_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#23)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_16("net_net_10_body_body_2_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_10_body_body_2_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#16)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Add_6("net_net_10_Add&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_10_Add
+quantization:
+  ptq:
+    accumulationprecision = int32
+    isMerging = 0
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Add#6)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_24("net_net_10_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_10_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#24)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_17("net_net_11_body_body_0_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_11_body_body_0_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#17)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_25("net_net_11_body_body_0_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_11_body_body_0_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#25)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_26("net_net_11_body_body_1_act_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_11_body_body_1_act_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#26)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_18("net_net_11_body_body_2_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_11_body_body_2_conv_Conv
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Conv2D#18)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Add_7("net_net_11_Add&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_11_Add
+quantization:
+  ptq:
+    accumulationprecision = int32
+    isMerging = 0
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(Add#7)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ReLU_27("net_net_11_Relu&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_11_Relu
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup><br/><sub><em>(ReLU#27)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_19("net_net_12_conv_Conv&nbsp;<sup><span title="AttachedProducer = false
+name = net_net_12_conv_Conv
+output_names = [&quot;data_170&quot;]
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[4]</span></sup><br/><sub><em>(Conv2D#19)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Pad_6("<em>Pad#6</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ConvDepthWise2D_5("<em>ConvDepthWise2D#5</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Pad_4("<em>Pad#4</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ConvDepthWise2D_3("<em>ConvDepthWise2D#3</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Pad_8("<em>Pad#8</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ConvDepthWise2D_7("<em>ConvDepthWise2D#7</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Pad_3("<em>Pad#3</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ConvDepthWise2D_2("<em>ConvDepthWise2D#2</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Pad_5("<em>Pad#5</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ConvDepthWise2D_4("<em>ConvDepthWise2D#4</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Pad_7("<em>Pad#7</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ConvDepthWise2D_6("<em>ConvDepthWise2D#6</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Pad_9("<em>Pad#9</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ConvDepthWise2D_8("<em>ConvDepthWise2D#8</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Pad_0("<em>Pad#0</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Conv2D_0("<em>Conv2D#0</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Pad_1("<em>Pad#1</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ConvDepthWise2D_0("<em>ConvDepthWise2D#0</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Pad_2("<em>Pad#2</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+ConvDepthWise2D_1("<em>ConvDepthWise2D#1</em>&nbsp;<sup><span title="AttachedProducer = false
+name = 
+quantization:
+  ptq:
+    accumulationprecision = int32
+    precision = int8
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[3]</span></sup>" backend: <span style='color:white; background-color: purple'>cpu</span>)
+Quantizer_6("net_2_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_2_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#6)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_7("net_2_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_2_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#7)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_9("net_3_body_0_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_3_body_0_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#9)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_10("net_3_body_0_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_3_body_0_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#10)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_16("net_3_body_2_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_3_body_2_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#16)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_17("net_3_body_2_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_3_body_2_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#17)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_20("net_4_body_0_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_4_body_0_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#20)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_21("net_4_body_0_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_4_body_0_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#21)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_27("net_4_body_2_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_4_body_2_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#27)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_28("net_4_body_2_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_4_body_2_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#28)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_31("net_5_body_0_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_5_body_0_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#31)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_32("net_5_body_0_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_5_body_0_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#32)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_38("net_5_body_2_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_5_body_2_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#38)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_39("net_5_body_2_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_5_body_2_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#39)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_42("net_6_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_6_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#42)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_43("net_6_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_6_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#43)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_45("net_7_body_0_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_7_body_0_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#45)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_46("net_7_body_0_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_7_body_0_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#46)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_52("net_7_body_2_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_7_body_2_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#52)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_53("net_7_body_2_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_7_body_2_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#53)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_56("net_8_body_0_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_8_body_0_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#56)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_57("net_8_body_0_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_8_body_0_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#57)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_63("net_8_body_2_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_8_body_2_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#63)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_64("net_8_body_2_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_8_body_2_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#64)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_67("net_9_body_0_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_9_body_0_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#67)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_68("net_9_body_0_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_9_body_0_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#68)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_74("net_9_body_2_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_9_body_2_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#74)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_75("net_9_body_2_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_9_body_2_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#75)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_78("net_10_body_0_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_10_body_0_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#78)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_79("net_10_body_0_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_10_body_0_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#79)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_85("net_10_body_2_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_10_body_2_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#85)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_86("net_10_body_2_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_10_body_2_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#86)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_89("net_11_body_0_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_11_body_0_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#89)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_90("net_11_body_0_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_11_body_0_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#90)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_96("net_11_body_2_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_11_body_2_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#96)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_97("net_11_body_2_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_11_body_2_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#97)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_100("net_12_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_12_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#100)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_101("net_12_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_12_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#101)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_60("net_8_body_1_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_8_body_1_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#60)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_61("net_8_body_1_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_8_body_1_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#61)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_35("net_5_body_1_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_5_body_1_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#35)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_36("net_5_body_1_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_5_body_1_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#36)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_82("net_10_body_1_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_10_body_1_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#82)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_83("net_10_body_1_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_10_body_1_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#83)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_24("net_4_body_1_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_4_body_1_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#24)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_25("net_4_body_1_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_4_body_1_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#25)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_49("net_7_body_1_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_7_body_1_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#49)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_50("net_7_body_1_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_7_body_1_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#50)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_71("net_9_body_1_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_9_body_1_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#71)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_72("net_9_body_1_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_9_body_1_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#72)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_93("net_11_body_1_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_11_body_1_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#93)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_94("net_11_body_1_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_11_body_1_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#94)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_0("net_0_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_0_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#0)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_1("net_0_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_0_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#1)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_3("net_1_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_1_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#3)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_4("net_1_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_1_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#4)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_13("net_3_body_1_conv_weight_ProducerScaling&nbsp;<sup><span title="name = net_3_body_1_conv_weight_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#13)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_14("net_3_body_1_conv_bias_ProducerScaling&nbsp;<sup><span title="name = net_3_body_1_conv_bias_ProducerScaling
+quantization:
+  ptq:
+    isProducerQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#14)</em></sub>" backend: <span style='color:white; background-color: purple'>cpu</span>):::metaCls
+Quantizer_12("net_net_2_act_Relu_Res&nbsp;<sup><span title="name = net_net_2_act_Relu_Res
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    isResidual = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#12)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_23("net_net_3_Relu_Res&nbsp;<sup><span title="name = net_net_3_Relu_Res
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    isResidual = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#23)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_34("net_net_4_Relu_Res&nbsp;<sup><span title="name = net_net_4_Relu_Res
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    isResidual = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#34)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_48("net_net_6_act_Relu_Res&nbsp;<sup><span title="name = net_net_6_act_Relu_Res
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    isResidual = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#48)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_59("net_net_7_Relu_Res&nbsp;<sup><span title="name = net_net_7_Relu_Res
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    isResidual = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#59)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_70("net_net_8_Relu_Res&nbsp;<sup><span title="name = net_net_8_Relu_Res
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    isResidual = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#70)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_81("net_net_9_Relu_Res&nbsp;<sup><span title="name = net_net_9_Relu_Res
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    isResidual = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#81)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_92("net_net_10_Relu_Res&nbsp;<sup><span title="name = net_net_10_Relu_Res
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    isResidual = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#92)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_8("net_net_2_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_2_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#8)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_11("net_net_3_body_body_0_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_3_body_body_0_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#11)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_18("net_net_3_body_body_2_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_3_body_body_2_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#18)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_19("net_net_3_Add_Scaling&nbsp;<sup><span title="name = net_net_3_Add_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#19)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_22("net_net_4_body_body_0_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_4_body_body_0_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#22)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_29("net_net_4_body_body_2_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_4_body_body_2_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#29)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_30("net_net_4_Add_Scaling&nbsp;<sup><span title="name = net_net_4_Add_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#30)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_33("net_net_5_body_body_0_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_5_body_body_0_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#33)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_40("net_net_5_body_body_2_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_5_body_body_2_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#40)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_41("net_net_5_Add_Scaling&nbsp;<sup><span title="name = net_net_5_Add_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#41)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_44("net_net_6_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_6_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#44)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_47("net_net_7_body_body_0_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_7_body_body_0_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#47)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_54("net_net_7_body_body_2_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_7_body_body_2_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#54)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_55("net_net_7_Add_Scaling&nbsp;<sup><span title="name = net_net_7_Add_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#55)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_58("net_net_8_body_body_0_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_8_body_body_0_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#58)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_65("net_net_8_body_body_2_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_8_body_body_2_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#65)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_66("net_net_8_Add_Scaling&nbsp;<sup><span title="name = net_net_8_Add_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#66)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_69("net_net_9_body_body_0_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_9_body_body_0_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#69)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_76("net_net_9_body_body_2_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_9_body_body_2_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#76)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_77("net_net_9_Add_Scaling&nbsp;<sup><span title="name = net_net_9_Add_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#77)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_80("net_net_10_body_body_0_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_10_body_body_0_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#80)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_87("net_net_10_body_body_2_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_10_body_body_2_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#87)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_88("net_net_10_Add_Scaling&nbsp;<sup><span title="name = net_net_10_Add_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#88)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_91("net_net_11_body_body_0_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_11_body_body_0_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#91)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_98("net_net_11_body_body_2_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_11_body_body_2_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#98)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_99("net_net_11_Add_Scaling&nbsp;<sup><span title="name = net_net_11_Add_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#99)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Dequantizer_0("net_net_12_conv_Conv_Scaling_DeQuant<br/><sub><em>(Dequantizer#0)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_102("net_net_12_conv_Conv_Scaling&nbsp;<sup><span title="name = net_net_12_conv_Conv_Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#102)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_62("_Scaling&nbsp;<sup><span title="name = _Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#62)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_37("_Scaling_1&nbsp;<sup><span title="name = _Scaling_1
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#37)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_84("_Scaling&nbsp;<sup><span title="name = _Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#84)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_26("_Scaling_1_1&nbsp;<sup><span title="name = _Scaling_1_1
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#26)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_51("_Scaling&nbsp;<sup><span title="name = _Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#51)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_73("_Scaling_1_2&nbsp;<sup><span title="name = _Scaling_1_2
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#73)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_95("_Scaling&nbsp;<sup><span title="name = _Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#95)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_2("_Scaling_1_3&nbsp;<sup><span title="name = _Scaling_1_3
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#2)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_5("_Scaling&nbsp;<sup><span title="name = _Scaling
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#5)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+Quantizer_15("_Scaling_1_4&nbsp;<sup><span title="name = _Scaling_1_4
+quantization:
+  ptq:
+    isActivationQuantizer = 0
+    
+  
+" style="cursor: pointer; font-weight: bold; color: blue">[2]</span></sup><br/><sub><em>(Quantizer#15)</em></sub>" backend: <span style='color:white; background-color: purple'></span>):::metaCls
+ReLU_0-->|"0 [16, 16, 60, 80] int8 NCHW cpu<br/>&darr;<br/>0"|Pad_1
+ReLU_1-->|"0 [16, 16, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_1
+Conv2D_1-->|"0 [16, 32, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_8
+ReLU_2-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_2
+ReLU_2-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Quantizer_12
+Conv2D_2-->|"0 [16, 96, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_11
+ReLU_3-->|"0 [16, 96, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Pad_2
+ReLU_4-->|"0 [16, 96, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_3
+Conv2D_3-->|"0 [16, 32, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_18
+Add_0-->|"0 [16, 32, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_19
+ReLU_5-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_4
+ReLU_5-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Quantizer_23
+Conv2D_4-->|"0 [16, 96, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_22
+ReLU_6-->|"0 [16, 96, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Pad_3
+ReLU_7-->|"0 [16, 96, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_5
+Conv2D_5-->|"0 [16, 32, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_29
+Add_1-->|"0 [16, 32, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_30
+ReLU_8-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_6
+ReLU_8-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Quantizer_34
+Conv2D_6-->|"0 [16, 96, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_33
+ReLU_9-->|"0 [16, 96, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Pad_4
+ReLU_10-->|"0 [16, 96, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_7
+Conv2D_7-->|"0 [16, 32, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_40
+Add_2-->|"0 [16, 32, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_41
+ReLU_11-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_8
+Conv2D_8-->|"0 [16, 48, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_44
+ReLU_12-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_9
+ReLU_12-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Quantizer_48
+Conv2D_9-->|"0 [16, 144, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_47
+ReLU_13-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Pad_5
+ReLU_14-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_10
+Conv2D_10-->|"0 [16, 48, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_54
+Add_3-->|"0 [16, 48, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_55
+ReLU_15-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_11
+ReLU_15-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Quantizer_59
+Conv2D_11-->|"0 [16, 144, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_58
+ReLU_16-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Pad_6
+ReLU_17-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_12
+Conv2D_12-->|"0 [16, 48, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_65
+Add_4-->|"0 [16, 48, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_66
+ReLU_18-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_13
+ReLU_18-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Quantizer_70
+Conv2D_13-->|"0 [16, 144, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_69
+ReLU_19-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Pad_7
+ReLU_20-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_14
+Conv2D_14-->|"0 [16, 48, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_76
+Add_5-->|"0 [16, 48, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_77
+ReLU_21-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_15
+ReLU_21-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Quantizer_81
+Conv2D_15-->|"0 [16, 144, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_80
+ReLU_22-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Pad_8
+ReLU_23-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_16
+Conv2D_16-->|"0 [16, 48, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_87
+Add_6-->|"0 [16, 48, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_88
+ReLU_24-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_17
+ReLU_24-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Quantizer_92
+Conv2D_17-->|"0 [16, 144, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_91
+ReLU_25-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Pad_9
+ReLU_26-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_18
+Conv2D_18-->|"0 [16, 48, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_98
+Add_7-->|"0 [16, 48, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_99
+ReLU_27-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_19
+Conv2D_19-->|"0 [16, 5, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_102
+Pad_6-->|"0 [16, 144, 34, 44] int8 NCHW cpu<br/>&darr;<br/>0"|ConvDepthWise2D_5
+ConvDepthWise2D_5-->|"0 [16, 144, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_62
+Pad_4-->|"0 [16, 96, 34, 44] int8 NCHW cpu<br/>&darr;<br/>0"|ConvDepthWise2D_3
+ConvDepthWise2D_3-->|"0 [16, 96, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_37
+Pad_8-->|"0 [16, 144, 34, 44] int8 NCHW cpu<br/>&darr;<br/>0"|ConvDepthWise2D_7
+ConvDepthWise2D_7-->|"0 [16, 144, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_84
+Pad_3-->|"0 [16, 96, 34, 44] int8 NCHW cpu<br/>&darr;<br/>0"|ConvDepthWise2D_2
+ConvDepthWise2D_2-->|"0 [16, 96, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_26
+Pad_5-->|"0 [16, 144, 34, 44] int8 NCHW cpu<br/>&darr;<br/>0"|ConvDepthWise2D_4
+ConvDepthWise2D_4-->|"0 [16, 144, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_51
+Pad_7-->|"0 [16, 144, 34, 44] int8 NCHW cpu<br/>&darr;<br/>0"|ConvDepthWise2D_6
+ConvDepthWise2D_6-->|"0 [16, 144, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_73
+Pad_9-->|"0 [16, 144, 34, 44] int8 NCHW cpu<br/>&darr;<br/>0"|ConvDepthWise2D_8
+ConvDepthWise2D_8-->|"0 [16, 144, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_95
+Pad_0-->|"0 [16, 1, 121, 161] int8 NCHW cpu<br/>&darr;<br/>0"|Conv2D_0
+Conv2D_0-->|"0 [16, 16, 60, 80] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_2
+Pad_1-->|"0 [16, 16, 61, 81] int8 NCHW cpu<br/>&darr;<br/>0"|ConvDepthWise2D_0
+ConvDepthWise2D_0-->|"0 [16, 16, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_5
+Pad_2-->|"0 [16, 96, 34, 44] int8 NCHW cpu<br/>&darr;<br/>0"|ConvDepthWise2D_1
+ConvDepthWise2D_1-->|"0 [16, 96, 30, 40] int32 NCHW cpu<br/>&darr;<br/>0"|Quantizer_15
+Quantizer_6-->|"0 [32, 16, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_1
+Quantizer_7-->|"0 [32] int32 cpu<br/>&darr;<br/>2"|Conv2D_1
+Quantizer_9-->|"0 [96, 32, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_2
+Quantizer_10-->|"0 [96] int32 cpu<br/>&darr;<br/>2"|Conv2D_2
+Quantizer_16-->|"0 [32, 96, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_3
+Quantizer_17-->|"0 [32] int32 cpu<br/>&darr;<br/>2"|Conv2D_3
+Quantizer_20-->|"0 [96, 32, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_4
+Quantizer_21-->|"0 [96] int32 cpu<br/>&darr;<br/>2"|Conv2D_4
+Quantizer_27-->|"0 [32, 96, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_5
+Quantizer_28-->|"0 [32] int32 cpu<br/>&darr;<br/>2"|Conv2D_5
+Quantizer_31-->|"0 [96, 32, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_6
+Quantizer_32-->|"0 [96] int32 cpu<br/>&darr;<br/>2"|Conv2D_6
+Quantizer_38-->|"0 [32, 96, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_7
+Quantizer_39-->|"0 [32] int32 cpu<br/>&darr;<br/>2"|Conv2D_7
+Quantizer_42-->|"0 [48, 32, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_8
+Quantizer_43-->|"0 [48] int32 cpu<br/>&darr;<br/>2"|Conv2D_8
+Quantizer_45-->|"0 [144, 48, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_9
+Quantizer_46-->|"0 [144] int32 cpu<br/>&darr;<br/>2"|Conv2D_9
+Quantizer_52-->|"0 [48, 144, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_10
+Quantizer_53-->|"0 [48] int32 cpu<br/>&darr;<br/>2"|Conv2D_10
+Quantizer_56-->|"0 [144, 48, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_11
+Quantizer_57-->|"0 [144] int32 cpu<br/>&darr;<br/>2"|Conv2D_11
+Quantizer_63-->|"0 [48, 144, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_12
+Quantizer_64-->|"0 [48] int32 cpu<br/>&darr;<br/>2"|Conv2D_12
+Quantizer_67-->|"0 [144, 48, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_13
+Quantizer_68-->|"0 [144] int32 cpu<br/>&darr;<br/>2"|Conv2D_13
+Quantizer_74-->|"0 [48, 144, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_14
+Quantizer_75-->|"0 [48] int32 cpu<br/>&darr;<br/>2"|Conv2D_14
+Quantizer_78-->|"0 [144, 48, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_15
+Quantizer_79-->|"0 [144] int32 cpu<br/>&darr;<br/>2"|Conv2D_15
+Quantizer_85-->|"0 [48, 144, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_16
+Quantizer_86-->|"0 [48] int32 cpu<br/>&darr;<br/>2"|Conv2D_16
+Quantizer_89-->|"0 [144, 48, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_17
+Quantizer_90-->|"0 [144] int32 cpu<br/>&darr;<br/>2"|Conv2D_17
+Quantizer_96-->|"0 [48, 144, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_18
+Quantizer_97-->|"0 [48] int32 cpu<br/>&darr;<br/>2"|Conv2D_18
+Quantizer_100-->|"0 [5, 48, 1, 1] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_19
+Quantizer_101-->|"0 [5] int32 cpu<br/>&darr;<br/>2"|Conv2D_19
+Quantizer_60-->|"0 [144, 1, 5, 5] int8 NCHW cpu<br/>&darr;<br/>1"|ConvDepthWise2D_5
+Quantizer_61-->|"0 [144] int32 cpu<br/>&darr;<br/>2"|ConvDepthWise2D_5
+Quantizer_35-->|"0 [96, 1, 5, 5] int8 NCHW cpu<br/>&darr;<br/>1"|ConvDepthWise2D_3
+Quantizer_36-->|"0 [96] int32 cpu<br/>&darr;<br/>2"|ConvDepthWise2D_3
+Quantizer_82-->|"0 [144, 1, 5, 5] int8 NCHW cpu<br/>&darr;<br/>1"|ConvDepthWise2D_7
+Quantizer_83-->|"0 [144] int32 cpu<br/>&darr;<br/>2"|ConvDepthWise2D_7
+Quantizer_24-->|"0 [96, 1, 5, 5] int8 NCHW cpu<br/>&darr;<br/>1"|ConvDepthWise2D_2
+Quantizer_25-->|"0 [96] int32 cpu<br/>&darr;<br/>2"|ConvDepthWise2D_2
+Quantizer_49-->|"0 [144, 1, 5, 5] int8 NCHW cpu<br/>&darr;<br/>1"|ConvDepthWise2D_4
+Quantizer_50-->|"0 [144] int32 cpu<br/>&darr;<br/>2"|ConvDepthWise2D_4
+Quantizer_71-->|"0 [144, 1, 5, 5] int8 NCHW cpu<br/>&darr;<br/>1"|ConvDepthWise2D_6
+Quantizer_72-->|"0 [144] int32 cpu<br/>&darr;<br/>2"|ConvDepthWise2D_6
+Quantizer_93-->|"0 [144, 1, 5, 5] int8 NCHW cpu<br/>&darr;<br/>1"|ConvDepthWise2D_8
+Quantizer_94-->|"0 [144] int32 cpu<br/>&darr;<br/>2"|ConvDepthWise2D_8
+Quantizer_0-->|"0 [16, 1, 3, 3] int8 NCHW cpu<br/>&darr;<br/>1"|Conv2D_0
+Quantizer_1-->|"0 [16] int32 cpu<br/>&darr;<br/>2"|Conv2D_0
+Quantizer_3-->|"0 [16, 1, 3, 3] int8 NCHW cpu<br/>&darr;<br/>1"|ConvDepthWise2D_0
+Quantizer_4-->|"0 [16] int32 cpu<br/>&darr;<br/>2"|ConvDepthWise2D_0
+Quantizer_13-->|"0 [96, 1, 5, 5] int8 NCHW cpu<br/>&darr;<br/>1"|ConvDepthWise2D_1
+Quantizer_14-->|"0 [96] int32 cpu<br/>&darr;<br/>2"|ConvDepthWise2D_1
+Quantizer_12-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Add_0
+Quantizer_23-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Add_1
+Quantizer_34-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Add_2
+Quantizer_48-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Add_3
+Quantizer_59-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Add_4
+Quantizer_70-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Add_5
+Quantizer_81-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Add_6
+Quantizer_92-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Add_7
+Quantizer_8-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_2
+Quantizer_11-->|"0 [16, 96, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_3
+Quantizer_18-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>1"|Add_0
+Quantizer_19-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_5
+Quantizer_22-->|"0 [16, 96, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_6
+Quantizer_29-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>1"|Add_1
+Quantizer_30-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_8
+Quantizer_33-->|"0 [16, 96, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_9
+Quantizer_40-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>1"|Add_2
+Quantizer_41-->|"0 [16, 32, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_11
+Quantizer_44-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_12
+Quantizer_47-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_13
+Quantizer_54-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>1"|Add_3
+Quantizer_55-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_15
+Quantizer_58-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_16
+Quantizer_65-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>1"|Add_4
+Quantizer_66-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_18
+Quantizer_69-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_19
+Quantizer_76-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>1"|Add_5
+Quantizer_77-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_21
+Quantizer_80-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_22
+Quantizer_87-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>1"|Add_6
+Quantizer_88-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_24
+Quantizer_91-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_25
+Quantizer_98-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>1"|Add_7
+Quantizer_99-->|"0 [16, 48, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_27
+Quantizer_102-->|"0 [16, 5, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|Dequantizer_0
+Quantizer_62-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_17
+Quantizer_37-->|"0 [16, 96, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_10
+Quantizer_84-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_23
+Quantizer_26-->|"0 [16, 96, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_7
+Quantizer_51-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_14
+Quantizer_73-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_20
+Quantizer_95-->|"0 [16, 144, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_26
+Quantizer_2-->|"0 [16, 16, 60, 80] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_0
+Quantizer_5-->|"0 [16, 16, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_1
+Quantizer_15-->|"0 [16, 96, 30, 40] int8 NCHW cpu<br/>&darr;<br/>0"|ReLU_4
+input0((in#0)):::inputCls--->|" [16, 1, 120, 160] float32<br/>&darr;<br/>0"|Pad_0
+input1((in#1)):::inputCls-.->|"&darr;<br/>1"|Pad_0
+input2((in#2)):::inputCls-.->|"&darr;<br/>2"|Pad_0
+input3((in#3)):::inputCls-.->|"&darr;<br/>3"|Pad_0
+input4((in#4)):::inputCls-.->|"&darr;<br/>1"|Pad_1
+input5((in#5)):::inputCls-.->|"&darr;<br/>2"|Pad_1
+input6((in#6)):::inputCls-.->|"&darr;<br/>3"|Pad_1
+input7((in#7)):::inputCls-.->|"&darr;<br/>1"|Pad_2
+input8((in#8)):::inputCls-.->|"&darr;<br/>2"|Pad_2
+input9((in#9)):::inputCls-.->|"&darr;<br/>3"|Pad_2
+input10((in#10)):::inputCls-.->|"&darr;<br/>1"|Pad_3
+input11((in#11)):::inputCls-.->|"&darr;<br/>2"|Pad_3
+input12((in#12)):::inputCls-.->|"&darr;<br/>3"|Pad_3
+input13((in#13)):::inputCls-.->|"&darr;<br/>1"|Pad_4
+input14((in#14)):::inputCls-.->|"&darr;<br/>2"|Pad_4
+input15((in#15)):::inputCls-.->|"&darr;<br/>3"|Pad_4
+input16((in#16)):::inputCls-.->|"&darr;<br/>1"|Pad_5
+input17((in#17)):::inputCls-.->|"&darr;<br/>2"|Pad_5
+input18((in#18)):::inputCls-.->|"&darr;<br/>3"|Pad_5
+input19((in#19)):::inputCls-.->|"&darr;<br/>1"|Pad_6
+input20((in#20)):::inputCls-.->|"&darr;<br/>2"|Pad_6
+input21((in#21)):::inputCls-.->|"&darr;<br/>3"|Pad_6
+input22((in#22)):::inputCls-.->|"&darr;<br/>1"|Pad_7
+input23((in#23)):::inputCls-.->|"&darr;<br/>2"|Pad_7
+input24((in#24)):::inputCls-.->|"&darr;<br/>3"|Pad_7
+input25((in#25)):::inputCls-.->|"&darr;<br/>1"|Pad_8
+input26((in#26)):::inputCls-.->|"&darr;<br/>2"|Pad_8
+input27((in#27)):::inputCls-.->|"&darr;<br/>3"|Pad_8
+input28((in#28)):::inputCls-.->|"&darr;<br/>1"|Pad_9
+input29((in#29)):::inputCls-.->|"&darr;<br/>2"|Pad_9
+input30((in#30)):::inputCls-.->|"&darr;<br/>3"|Pad_9
+Dequantizer_0--->|"0 float32 NCHW<br/>&darr;"|output0((out#0)):::outputCls
+classDef inputCls fill:#afa
+classDef outputCls fill:#ffa
+classDef externalCls fill:#ccc
+classDef producerCls fill:#ccf
+classDef genericCls fill:#f9f9ff,stroke-width:1px,stroke-dasharray: 5 5
+classDef metaCls stroke-width:5px
+classDef rootCls stroke:#f00
+classDef producerCls_rootCls stroke:#f00,fill:#ccf
+classDef genericCls_rootCls stroke:#f00,fill:#f9f9ff,stroke-width:1px,stroke-dasharray: 5 5
+classDef metaCls_rootCls stroke:#f00,stroke-width:5px
+

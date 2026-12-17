@@ -1,0 +1,63 @@
+{
+ "arch": "eg_m",
+ "run": "results/archs/eg_m",
+ "threshold": 0.6,
+ "clipping": "MSE",
+ "calibration_images": 80,
+ "results": {
+  "test": {
+   "fp32_pytorch": {
+    "threshold": 0.6,
+    "tp": 166,
+    "fp": 12,
+    "fn": 45,
+    "precision": 0.933,
+    "recall": 0.787,
+    "f1": 0.853,
+    "fp_per_image": 0.108,
+    "exact": 0.685,
+    "within_1": 0.946,
+    "mae": 0.369,
+    "counted": 178,
+    "true": 211
+   },
+   "fp32_aidge": {
+    "threshold": 0.6,
+    "tp": 166,
+    "fp": 12,
+    "fn": 45,
+    "precision": 0.933,
+    "recall": 0.787,
+    "f1": 0.853,
+    "fp_per_image": 0.108,
+    "exact": 0.685,
+    "within_1": 0.946,
+    "mae": 0.369,
+    "counted": 178,
+    "true": 211,
+    "max_abs_diff_vs_pytorch": 1e-05
+   },
+   "ptq_aidge": {
+    "threshold": 0.6,
+    "tp": 163,
+    "fp": 6,
+    "fn": 48,
+    "precision": 0.964,
+    "recall": 0.773,
+    "f1": 0.858,
+    "fp_per_image": 0.054,
+    "exact": 0.667,
+    "within_1": 0.937,
+    "mae": 0.396,
+    "counted": 169,
+    "true": 211,
+    "objectness_mean_abs_diff_vs_fp32": 0.0047
+   }
+  }
+ },
+ "graphs": [
+  "aidge_graphs/fp32.mmd",
+  "aidge_graphs/ptq_int8.mmd"
+ ],
+ "export": "aidge_export_colibry not installed"
+}

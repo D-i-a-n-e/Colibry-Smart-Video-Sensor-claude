@@ -1,0 +1,171 @@
+device cuda (NVIDIA GB10)
+  loading train: 0/41254
+  loading train: 5000/41254
+  loading train: 10000/41254
+  loading train: 15000/41254
+  loading train: 20000/41254
+  loading train: 25000/41254
+  loading train: 30000/41254
+  loading train: 35000/41254
+  loading train: 40000/41254
+  loading val: 0/1705
+train 41254 images / 49957 people; val 1705 / 2093
+arch eg_xs: 7845 parameters, 9.3 M MAC per image
+epoch 1/150 loss 4.8173 (obj 4.161 giou 0.638) lr 1.01e-03 | 10.3 s
+epoch 2/150 loss 3.5319 (obj 2.947 giou 0.569) lr 2.01e-03 | 5.3 s
+epoch 3/150 loss 3.3236 (obj 2.807 giou 0.502) lr 3.00e-03 | 4.7 s
+epoch 4/150 loss 3.1397 (obj 2.668 giou 0.458) lr 3.00e-03 | 5.2 s
+epoch 5/150 loss 3.0487 (obj 2.600 giou 0.435) lr 3.00e-03 | val F1 0.264 @ 0.3 (best 0.264 at epoch 5) | 9.1 s
+epoch 6/150 loss 2.9875 (obj 2.547 giou 0.427) lr 3.00e-03 | 5.3 s
+epoch 7/150 loss 2.9480 (obj 2.518 giou 0.417) lr 2.99e-03 | 5.3 s
+epoch 8/150 loss 2.9164 (obj 2.493 giou 0.411) lr 2.99e-03 | 5.3 s
+epoch 9/150 loss 2.8875 (obj 2.471 giou 0.404) lr 2.99e-03 | 6.0 s
+epoch 10/150 loss 2.8548 (obj 2.443 giou 0.399) lr 2.98e-03 | val F1 0.18 @ 0.4 (best 0.264 at epoch 5) | 5.5 s
+epoch 11/150 loss 2.8466 (obj 2.439 giou 0.395) lr 2.98e-03 | 5.8 s
+epoch 12/150 loss 2.8229 (obj 2.420 giou 0.390) lr 2.97e-03 | 5.1 s
+epoch 13/150 loss 2.8104 (obj 2.410 giou 0.388) lr 2.97e-03 | 6.0 s
+epoch 14/150 loss 2.7937 (obj 2.398 giou 0.384) lr 2.96e-03 | 5.9 s
+epoch 15/150 loss 2.7825 (obj 2.388 giou 0.382) lr 2.95e-03 | val F1 0.363 @ 0.4 (best 0.363 at epoch 15) | 6.4 s
+epoch 16/150 loss 2.7690 (obj 2.378 giou 0.379) lr 2.94e-03 | 5.9 s
+epoch 17/150 loss 2.7537 (obj 2.365 giou 0.376) lr 2.93e-03 | 6.0 s
+epoch 18/150 loss 2.7419 (obj 2.356 giou 0.374) lr 2.93e-03 | 4.8 s
+epoch 19/150 loss 2.7381 (obj 2.353 giou 0.373) lr 2.91e-03 | 5.4 s
+epoch 20/150 loss 2.7218 (obj 2.338 giou 0.372) lr 2.90e-03 | val F1 0.305 @ 0.4 (best 0.363 at epoch 15) | 5.7 s
+epoch 21/150 loss 2.7229 (obj 2.341 giou 0.370) lr 2.89e-03 | 5.1 s
+epoch 22/150 loss 2.7082 (obj 2.328 giou 0.368) lr 2.88e-03 | 5.2 s
+epoch 23/150 loss 2.7049 (obj 2.326 giou 0.367) lr 2.87e-03 | 5.1 s
+epoch 24/150 loss 2.6958 (obj 2.317 giou 0.367) lr 2.85e-03 | 5.8 s
+epoch 25/150 loss 2.6934 (obj 2.316 giou 0.365) lr 2.84e-03 | val F1 0.366 @ 0.4 (best 0.366 at epoch 25) | 7.3 s
+epoch 26/150 loss 2.6922 (obj 2.315 giou 0.365) lr 2.83e-03 | 5.4 s
+epoch 27/150 loss 2.6827 (obj 2.309 giou 0.361) lr 2.81e-03 | 5.1 s
+epoch 28/150 loss 2.6747 (obj 2.302 giou 0.361) lr 2.80e-03 | 6.1 s
+epoch 29/150 loss 2.6718 (obj 2.298 giou 0.361) lr 2.78e-03 | 4.9 s
+epoch 30/150 loss 2.6793 (obj 2.306 giou 0.362) lr 2.76e-03 | val F1 0.285 @ 0.4 (best 0.366 at epoch 25) | 6.0 s
+epoch 31/150 loss 2.6681 (obj 2.296 giou 0.360) lr 2.74e-03 | 5.0 s
+epoch 32/150 loss 2.6630 (obj 2.292 giou 0.359) lr 2.73e-03 | 5.7 s
+epoch 33/150 loss 2.6644 (obj 2.295 giou 0.358) lr 2.71e-03 | 5.7 s
+epoch 34/150 loss 2.6541 (obj 2.284 giou 0.358) lr 2.69e-03 | 5.4 s
+epoch 35/150 loss 2.6508 (obj 2.282 giou 0.357) lr 2.67e-03 | val F1 0.341 @ 0.4 (best 0.366 at epoch 25) | 6.0 s
+epoch 36/150 loss 2.6517 (obj 2.283 giou 0.356) lr 2.65e-03 | 5.8 s
+epoch 37/150 loss 2.6521 (obj 2.283 giou 0.357) lr 2.63e-03 | 4.9 s
+epoch 38/150 loss 2.6430 (obj 2.276 giou 0.355) lr 2.61e-03 | 5.6 s
+epoch 39/150 loss 2.6372 (obj 2.270 giou 0.356) lr 2.59e-03 | 5.7 s
+epoch 40/150 loss 2.6370 (obj 2.271 giou 0.354) lr 2.56e-03 | val F1 0.361 @ 0.4 (best 0.366 at epoch 25) | 5.5 s
+epoch 41/150 loss 2.6383 (obj 2.272 giou 0.355) lr 2.54e-03 | 5.2 s
+epoch 42/150 loss 2.6303 (obj 2.265 giou 0.354) lr 2.52e-03 | 5.3 s
+epoch 43/150 loss 2.6272 (obj 2.263 giou 0.352) lr 2.49e-03 | 5.1 s
+epoch 44/150 loss 2.6280 (obj 2.263 giou 0.353) lr 2.47e-03 | 5.1 s
+epoch 45/150 loss 2.6276 (obj 2.265 giou 0.351) lr 2.45e-03 | val F1 0.354 @ 0.4 (best 0.366 at epoch 25) | 6.8 s
+epoch 46/150 loss 2.6233 (obj 2.259 giou 0.352) lr 2.42e-03 | 5.1 s
+epoch 47/150 loss 2.6255 (obj 2.261 giou 0.352) lr 2.40e-03 | 4.9 s
+epoch 48/150 loss 2.6205 (obj 2.258 giou 0.350) lr 2.37e-03 | 5.5 s
+epoch 49/150 loss 2.6170 (obj 2.255 giou 0.350) lr 2.35e-03 | 4.9 s
+epoch 50/150 loss 2.6051 (obj 2.244 giou 0.350) lr 2.32e-03 | val F1 0.389 @ 0.4 (best 0.389 at epoch 50) | 5.7 s
+epoch 51/150 loss 2.6110 (obj 2.248 giou 0.351) lr 2.29e-03 | 6.2 s
+epoch 52/150 loss 2.6044 (obj 2.243 giou 0.350) lr 2.27e-03 | 6.0 s
+epoch 53/150 loss 2.6055 (obj 2.245 giou 0.349) lr 2.24e-03 | 5.3 s
+epoch 54/150 loss 2.6049 (obj 2.244 giou 0.349) lr 2.21e-03 | 5.2 s
+epoch 55/150 loss 2.5989 (obj 2.240 giou 0.347) lr 2.18e-03 | val F1 0.391 @ 0.4 (best 0.391 at epoch 55) | 6.8 s
+epoch 56/150 loss 2.6003 (obj 2.240 giou 0.349) lr 2.15e-03 | 5.1 s
+epoch 57/150 loss 2.6060 (obj 2.246 giou 0.348) lr 2.13e-03 | 6.1 s
+epoch 58/150 loss 2.6014 (obj 2.242 giou 0.347) lr 2.10e-03 | 5.9 s
+epoch 59/150 loss 2.5983 (obj 2.240 giou 0.347) lr 2.07e-03 | 5.6 s
+epoch 60/150 loss 2.5939 (obj 2.234 giou 0.348) lr 2.04e-03 | val F1 0.379 @ 0.4 (best 0.391 at epoch 55) | 6.2 s
+epoch 61/150 loss 2.6040 (obj 2.245 giou 0.347) lr 2.01e-03 | 6.1 s
+epoch 62/150 loss 2.5991 (obj 2.239 giou 0.348) lr 1.98e-03 | 5.1 s
+epoch 63/150 loss 2.5972 (obj 2.238 giou 0.347) lr 1.95e-03 | 5.0 s
+epoch 64/150 loss 2.5877 (obj 2.230 giou 0.346) lr 1.92e-03 | 5.3 s
+epoch 65/150 loss 2.5889 (obj 2.231 giou 0.346) lr 1.89e-03 | val F1 0.401 @ 0.4 (best 0.401 at epoch 65) | 5.7 s
+epoch 66/150 loss 2.5855 (obj 2.228 giou 0.346) lr 1.86e-03 | 4.8 s
+epoch 67/150 loss 2.5832 (obj 2.225 giou 0.346) lr 1.83e-03 | 5.0 s
+epoch 68/150 loss 2.5917 (obj 2.234 giou 0.346) lr 1.80e-03 | 5.1 s
+epoch 69/150 loss 2.5769 (obj 2.220 giou 0.345) lr 1.76e-03 | 5.7 s
+epoch 70/150 loss 2.5842 (obj 2.228 giou 0.344) lr 1.73e-03 | val F1 0.395 @ 0.4 (best 0.401 at epoch 65) | 5.8 s
+epoch 71/150 loss 2.5766 (obj 2.221 giou 0.344) lr 1.70e-03 | 5.8 s
+epoch 72/150 loss 2.5771 (obj 2.221 giou 0.344) lr 1.67e-03 | 5.1 s
+epoch 73/150 loss 2.5787 (obj 2.223 giou 0.344) lr 1.64e-03 | 5.5 s
+epoch 74/150 loss 2.5800 (obj 2.225 giou 0.343) lr 1.61e-03 | 5.0 s
+epoch 75/150 loss 2.5759 (obj 2.219 giou 0.345) lr 1.58e-03 | val F1 0.398 @ 0.4 (best 0.401 at epoch 65) | 6.1 s
+epoch 76/150 loss 2.5761 (obj 2.220 giou 0.344) lr 1.55e-03 | 4.9 s
+epoch 77/150 loss 2.5645 (obj 2.210 giou 0.343) lr 1.51e-03 | 5.5 s
+epoch 78/150 loss 2.5777 (obj 2.222 giou 0.344) lr 1.48e-03 | 5.7 s
+epoch 79/150 loss 2.5742 (obj 2.220 giou 0.342) lr 1.45e-03 | 5.5 s
+epoch 80/150 loss 2.5772 (obj 2.222 giou 0.343) lr 1.42e-03 | val F1 0.403 @ 0.4 (best 0.403 at epoch 80) | 6.6 s
+epoch 81/150 loss 2.5753 (obj 2.220 giou 0.343) lr 1.39e-03 | 4.9 s
+epoch 82/150 loss 2.5681 (obj 2.213 giou 0.344) lr 1.36e-03 | 5.6 s
+epoch 83/150 loss 2.5634 (obj 2.210 giou 0.342) lr 1.33e-03 | 5.1 s
+epoch 84/150 loss 2.5635 (obj 2.210 giou 0.341) lr 1.30e-03 | 4.8 s
+epoch 85/150 loss 2.5656 (obj 2.212 giou 0.342) lr 1.26e-03 | val F1 0.399 @ 0.4 (best 0.403 at epoch 80) | 6.4 s
+epoch 86/150 loss 2.5632 (obj 2.210 giou 0.341) lr 1.23e-03 | 5.7 s
+epoch 87/150 loss 2.5581 (obj 2.205 giou 0.342) lr 1.20e-03 | 5.8 s
+epoch 88/150 loss 2.5596 (obj 2.206 giou 0.341) lr 1.17e-03 | 5.5 s
+epoch 89/150 loss 2.5511 (obj 2.198 giou 0.341) lr 1.14e-03 | 5.8 s
+epoch 90/150 loss 2.5589 (obj 2.206 giou 0.341) lr 1.11e-03 | val F1 0.403 @ 0.4 (best 0.403 at epoch 80) | 6.2 s
+epoch 91/150 loss 2.5616 (obj 2.208 giou 0.342) lr 1.08e-03 | 5.5 s
+epoch 92/150 loss 2.5607 (obj 2.208 giou 0.341) lr 1.05e-03 | 5.2 s
+epoch 93/150 loss 2.5541 (obj 2.202 giou 0.341) lr 1.02e-03 | 6.0 s
+epoch 94/150 loss 2.5479 (obj 2.196 giou 0.340) lr 9.93e-04 | 5.8 s
+epoch 95/150 loss 2.5490 (obj 2.198 giou 0.340) lr 9.64e-04 | val F1 0.404 @ 0.4 (best 0.404 at epoch 95) | 6.6 s
+epoch 96/150 loss 2.5547 (obj 2.203 giou 0.340) lr 9.35e-04 | 5.3 s
+epoch 97/150 loss 2.5574 (obj 2.207 giou 0.339) lr 9.06e-04 | 5.1 s
+epoch 98/150 loss 2.5493 (obj 2.198 giou 0.339) lr 8.78e-04 | 4.9 s
+epoch 99/150 loss 2.5487 (obj 2.196 giou 0.341) lr 8.50e-04 | 5.8 s
+epoch 100/150 loss 2.5490 (obj 2.199 giou 0.338) lr 8.22e-04 | val F1 0.403 @ 0.4 (best 0.404 at epoch 95) | 6.4 s
+epoch 101/150 loss 2.5470 (obj 2.197 giou 0.338) lr 7.95e-04 | 5.8 s
+epoch 102/150 loss 2.5488 (obj 2.199 giou 0.338) lr 7.68e-04 | 5.7 s
+epoch 103/150 loss 2.5518 (obj 2.202 giou 0.338) lr 7.41e-04 | 5.0 s
+epoch 104/150 loss 2.5469 (obj 2.196 giou 0.339) lr 7.15e-04 | 5.7 s
+epoch 105/150 loss 2.5527 (obj 2.201 giou 0.340) lr 6.89e-04 | val F1 0.402 @ 0.4 (best 0.404 at epoch 95) | 6.5 s
+epoch 106/150 loss 2.5419 (obj 2.192 giou 0.338) lr 6.63e-04 | 6.0 s
+epoch 107/150 loss 2.5377 (obj 2.188 giou 0.338) lr 6.38e-04 | 5.2 s
+epoch 108/150 loss 2.5458 (obj 2.195 giou 0.339) lr 6.13e-04 | 6.0 s
+epoch 109/150 loss 2.5465 (obj 2.196 giou 0.339) lr 5.89e-04 | 5.4 s
+epoch 110/150 loss 2.5393 (obj 2.189 giou 0.338) lr 5.65e-04 | val F1 0.409 @ 0.4 (best 0.409 at epoch 110) | 6.1 s
+epoch 111/150 loss 2.5394 (obj 2.190 giou 0.337) lr 5.42e-04 | 5.5 s
+epoch 112/150 loss 2.5388 (obj 2.189 giou 0.338) lr 5.19e-04 | 5.6 s
+epoch 113/150 loss 2.5431 (obj 2.194 giou 0.338) lr 4.96e-04 | 5.2 s
+epoch 114/150 loss 2.5439 (obj 2.194 giou 0.338) lr 4.74e-04 | 6.0 s
+epoch 115/150 loss 2.5378 (obj 2.189 giou 0.338) lr 4.52e-04 | val F1 0.407 @ 0.4 (best 0.409 at epoch 110) | 6.6 s
+epoch 116/150 loss 2.5400 (obj 2.190 giou 0.338) lr 4.31e-04 | 5.4 s
+epoch 117/150 loss 2.5344 (obj 2.186 giou 0.337) lr 4.11e-04 | 5.4 s
+epoch 118/150 loss 2.5334 (obj 2.183 giou 0.339) lr 3.91e-04 | 5.9 s
+epoch 119/150 loss 2.5485 (obj 2.199 giou 0.338) lr 3.71e-04 | 5.0 s
+epoch 120/150 loss 2.5370 (obj 2.189 giou 0.336) lr 3.52e-04 | val F1 0.409 @ 0.4 (best 0.409 at epoch 110) | 5.9 s
+epoch 121/150 loss 2.5392 (obj 2.190 giou 0.337) lr 3.33e-04 | 5.3 s
+epoch 122/150 loss 2.5344 (obj 2.185 giou 0.338) lr 3.15e-04 | 6.0 s
+epoch 123/150 loss 2.5399 (obj 2.191 giou 0.337) lr 2.98e-04 | 5.6 s
+epoch 124/150 loss 2.5359 (obj 2.188 giou 0.336) lr 2.81e-04 | 5.0 s
+epoch 125/150 loss 2.5313 (obj 2.183 giou 0.337) lr 2.65e-04 | val F1 0.414 @ 0.4 (best 0.414 at epoch 125) | 5.9 s
+epoch 126/150 loss 2.5338 (obj 2.185 giou 0.337) lr 2.49e-04 | 5.0 s
+epoch 127/150 loss 2.5281 (obj 2.180 giou 0.336) lr 2.34e-04 | 4.8 s
+epoch 128/150 loss 2.5338 (obj 2.184 giou 0.338) lr 2.20e-04 | 4.9 s
+epoch 129/150 loss 2.5286 (obj 2.180 giou 0.337) lr 2.06e-04 | 5.8 s
+epoch 130/150 loss 2.5316 (obj 2.184 giou 0.336) lr 1.92e-04 | val F1 0.413 @ 0.4 (best 0.414 at epoch 125) | 5.9 s
+epoch 131/150 loss 2.5285 (obj 2.181 giou 0.336) lr 1.80e-04 | 5.3 s
+epoch 132/150 loss 2.5309 (obj 2.183 giou 0.336) lr 1.67e-04 | 4.9 s
+epoch 133/150 loss 2.5319 (obj 2.185 giou 0.336) lr 1.56e-04 | 6.0 s
+epoch 134/150 loss 2.5380 (obj 2.189 giou 0.338) lr 1.45e-04 | 5.1 s
+epoch 135/150 loss 2.5300 (obj 2.182 giou 0.337) lr 1.35e-04 | val F1 0.414 @ 0.4 (best 0.414 at epoch 125) | 6.1 s
+epoch 136/150 loss 2.5276 (obj 2.180 giou 0.336) lr 1.25e-04 | 6.0 s
+epoch 137/150 loss 2.5297 (obj 2.181 giou 0.337) lr 1.16e-04 | 5.5 s
+epoch 138/150 loss 2.5335 (obj 2.186 giou 0.336) lr 1.08e-04 | 5.6 s
+epoch 139/150 loss 2.5268 (obj 2.180 giou 0.335) lr 1.00e-04 | 6.2 s
+epoch 140/150 loss 2.5318 (obj 2.184 giou 0.336) lr 9.34e-05 | val F1 0.413 @ 0.4 (best 0.414 at epoch 125) | 6.7 s
+epoch 141/150 loss 2.5343 (obj 2.186 giou 0.336) lr 8.71e-05 | 5.3 s
+epoch 142/150 loss 2.5213 (obj 2.174 giou 0.335) lr 8.14e-05 | 6.0 s
+epoch 143/150 loss 2.5303 (obj 2.182 giou 0.337) lr 7.64e-05 | 5.9 s
+epoch 144/150 loss 2.5297 (obj 2.182 giou 0.336) lr 7.21e-05 | 5.6 s
+epoch 145/150 loss 2.5267 (obj 2.178 giou 0.337) lr 6.84e-05 | val F1 0.414 @ 0.4 (best 0.414 at epoch 125) | 5.7 s
+epoch 146/150 loss 2.5254 (obj 2.177 giou 0.336) lr 6.54e-05 | 5.7 s
+epoch 147/150 loss 2.5276 (obj 2.180 giou 0.336) lr 6.30e-05 | 5.3 s
+epoch 148/150 loss 2.5209 (obj 2.174 giou 0.335) lr 6.13e-05 | 5.1 s
+epoch 149/150 loss 2.5290 (obj 2.182 giou 0.335) lr 6.03e-05 | 5.0 s
+epoch 150/150 loss 2.5261 (obj 2.180 giou 0.334) lr 6.00e-05 | val F1 0.414 @ 0.4 (best 0.414 at epoch 125) | 6.2 s
+
+best epoch 125: COCO val F1 0.414 at threshold 0.4 (precision 0.397, recall 0.431)
+own test set (111 images, report only) at threshold 0.4: F1 0.763, exact count 0.55, within 1 0.91, MAE 0.541
+wrote /home/user/Desktop/D/GPU.BAK/AIDGE/colibry-smart-video-sensor/runs/eg_xs/metrics.json
+BatchNorm folding: max output difference 9.54e-06
+wrote /home/user/Desktop/D/GPU.BAK/AIDGE/colibry-smart-video-sensor/runs/eg_xs/eg_xs.onnx (operators: Add, Conv, Relu)
+wrote /home/user/Desktop/D/GPU.BAK/AIDGE/colibry-smart-video-sensor/runs/eg_xs/eg_xs_deploy.npz and /home/user/Desktop/D/GPU.BAK/AIDGE/colibry-smart-video-sensor/runs/eg_xs/calib.npz
+NNPA cost skipped: nnpa-compiler not found (pip install colibry-npu, or --compiler)

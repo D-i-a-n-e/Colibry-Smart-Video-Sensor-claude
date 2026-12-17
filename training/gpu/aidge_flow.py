@@ -187,6 +187,14 @@ def main():
         no_quant=False, optimize_signs=False, single_shift=False, fold_graph=False,
         fake_quantize=False, verbose=False, dequantize=True)
 
+    # Graphs of the Aidge model before and after quantization (Mermaid, readable on GitHub)
+    graph_dir = args.run / "aidge_graphs"
+    graph_dir.mkdir(exist_ok=True)
+    graph.save(str(graph_dir / "fp32"), show_producers=False)
+    ptq.save(str(graph_dir / "ptq_int8"), show_producers=False)
+    report["graphs"] = sorted(str(f.relative_to(args.run)) for f in graph_dir.glob("*.mmd"))
+    print(f"      graphs written to {graph_dir}", flush=True)
+
     # 4. quantized inference
     print("[4/5] quantized inference (int8 input, as on the NNPA)", flush=True)
     for sname, (imgs, gts) in sets.items():

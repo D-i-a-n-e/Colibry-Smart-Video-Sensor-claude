@@ -1,0 +1,20 @@
+[1/5] eg_m: PyTorch -> Aidge graph
+Exporting torch module to ONNX ...
+Simplifying the ONNX model ...
+      nodes: Add, Conv2D, ConvDepthWise2D, Pad, Producer, ReLU
+[2/5] FP32 inference (PyTorch, Aidge)
+      test: PyTorch vs Aidge FP32 max difference 1e-05
+[3/5] post-training quantization (8 bits, per tensor, clipping MSE)
+      graphs written to results/archs/eg_m/aidge_graphs
+[4/5] quantized inference (int8 input, as on the NNPA)
+      (11 s)
+[5/5] export for ColibryNPU (aidge_export_colibry)
+      aidge_export_colibry is not installed: install it from the ASYGN GitLab repository (see training/gpu/README.md), then run this script again. Everything else above is valid.
+
+Performance after each step (threshold 0.6, firmware post-processing)
+       stage   set     f1  precision  recall  exact  within_1    mae
+fp32_pytorch  test  0.853      0.933   0.787  0.685     0.946  0.369
+  fp32_aidge  test  0.853      0.933   0.787  0.685     0.946  0.369
+   ptq_aidge  test  0.858      0.964   0.773  0.667     0.937  0.396
+
+wrote results/archs/eg_m/aidge.json

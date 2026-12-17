@@ -48,7 +48,7 @@ input 120×160×1 (uint8)
 | Parameters | 16,133 |
 | Multiply-accumulates | 19.18 M per inference |
 | Receptive field | ≈ 135 px (a standing person up to the full image height is seen by the cell that predicts it) |
-| Graph file | [`results/archs/eg_v2/eg_v2.onnx`](../results/archs/eg_v2/eg_v2.onnx) (open with [Netron](https://netron.app)) |
+| Graph files | [`results/archs/eg_v2/eg_v2.onnx`](../results/archs/eg_v2/eg_v2.onnx) (open with [Netron](https://netron.app)); Aidge graphs before and after quantization: [FP32](figures/aidge_graph_eg_v2_fp32.svg), [8-bit](figures/aidge_graph_eg_v2_ptq_int8.svg) (sources: `results/archs/eg_v2/aidge_graphs/*.mmd`) |
 | Definition | `training/gpu/models.py`, `ARCHS["eg_v2"]` |
 
 ## 3. Training data
@@ -78,7 +78,9 @@ selection or quantization calibration.
 | Optimizer | AdamW, cosine schedule, exponential moving average of weights, mixed precision |
 | Loss | objectness with ignore zone around each positive cell and hard negatives, GIoU on boxes (`training/gpu/loss.py`) |
 | Metrics | detection F1 at IoU ≥ 0.5 computed with a Python copy of the firmware post-processing (verified identical to the C code) |
-| Log | [`results/archs/eg_v2/log.csv`](../results/archs/eg_v2/log.csv), [`metrics.json`](../results/archs/eg_v2/metrics.json) |
+| Log | [`results/archs/eg_v2/train.out`](../results/archs/eg_v2/train.out), [`log.csv`](../results/archs/eg_v2/log.csv), [`metrics.json`](../results/archs/eg_v2/metrics.json) |
+
+![Training curves of eg_v2](figures/training_eg_v2.png)
 
 ## 5. Quantization and export
 
@@ -101,8 +103,22 @@ the COCO training set:
    TFLite model, then compiled with `nnpa-compiler`.
 
 The deployed `model/edgeguard_v3_uint8.tflite.nnpa` comes from path 2. Path 1
-was used to validate that the Aidge post-training quantization reaches the
-same accuracy as the FP32 model.
+was run on all eight architectures and validates that the Aidge post-training
+quantization keeps the FP32 accuracy. Its traces are versioned for each
+architecture in `results/archs/<arch>/`:
+
+| File | Content |
+|---|---|
+| `aidge.out` | console log of the five steps (graph nodes, PyTorch vs Aidge FP32 difference, quantization, quantized inference, export) |
+| `aidge.json` | metrics after each step (FP32 PyTorch, FP32 Aidge, 8-bit Aidge) |
+| `aidge_graphs/fp32.mmd`, `aidge_graphs/ptq_int8.mmd` | Aidge graph before and after quantization (Mermaid source; rendered SVGs for `eg_v2` in `docs/figures/`) |
+
+Status of the Aidge export step: `aidge_export_colibry` is distributed by
+ASYGN through its GitLab repository and is not on PyPI. The versioned runs
+were produced without it, so the step reports
+`aidge_export_colibry not installed`; with the package installed, the same
+script writes the Aidge `.nnpa` and C inference code to
+`results/archs/<arch>/aidge_export/`.
 
 ## 6. FP32 → quantized → NNPA comparison
 
@@ -110,8 +126,9 @@ Test set: 111 own images, 211 people, IoU ≥ 0.5, firmware post-processing.
 
 | Stage | Precision | Recall | F1 | Exact count | Count ±1 | MAE (people) |
 |---|---|---|---|---|---|---|
-| FP32 PyTorch | – | – | 0.822 | 62.2 % | 96.4 % | 0.414 |
-| Aidge PTQ, 8-bit per-tensor (MSE clipping) | – | – | 0.826 | 59.5 % | 95.5 % | 0.45 |
+| FP32 PyTorch | 0.918 | 0.744 | 0.822 | 62.2 % | 96.4 % | 0.414 |
+| FP32 Aidge (max output difference with PyTorch: 1e-5) | 0.918 | 0.744 | 0.822 | 62.2 % | 96.4 % | 0.414 |
+| Aidge PTQ, 8-bit per-tensor (MSE clipping) | 0.929 | 0.744 | 0.826 | 59.5 % | 95.5 % | 0.450 |
 | TFLite uint8 per-tensor (deployed bitstream source) | 0.920 | 0.758 | **0.831** | **62.2 %** | **99.1 %** | **0.387** |
 | ColibryNPU (board) | bit-exact with the uint8 TFLite model on a captured frame (`tools/calibrate_ofmap_layout.py`: `MATCH ... HWC_PAD8`) | | | | | |
 
@@ -119,11 +136,13 @@ Notes:
 
 - Quantization does not degrade accuracy on this test set: the differences
   between FP32 and 8-bit are within one or two images.
-- The Aidge row comes from `runs/eg_v2/aidge.json`, generated on the x86_64
-  workstation used for the Aidge flow; this file is not versioned. The FP32 and
-  TFLite rows are reproducible from
-  [`results/archs/eg_v2/metrics.json`](../results/archs/eg_v2/metrics.json) and
-  [`tflite.json`](../results/archs/eg_v2/tflite.json).
+- Sources: [`results/archs/eg_v2/aidge.json`](../results/archs/eg_v2/aidge.json)
+  (FP32 and Aidge rows) and [`tflite.json`](../results/archs/eg_v2/tflite.json)
+  (uint8 row).
+- Across the eight architectures, the Aidge 8-bit F1 stays within ±0.01 of
+  FP32, except for the smallest network `eg_xs` (0.763 → 0.731):
+
+![Test F1 after each step of the flow](figures/quantization_f1.png)
 - On COCO val (harder: small, occluded people, varied viewpoints), the FP32
   model reaches F1 0.537.
 
@@ -152,16 +171,18 @@ compared on accuracy versus NNPA energy
 BikeCounter architecture the compiler reproduces the reference figures of the
 challenge description (9,641,484 cycles, 521.6 µJ).
 
-| Architecture | Params | µJ / inference | Max FPS* | COCO val F1 | Test F1 |
-|---|---|---|---|---|---|
-| `eg_xs` | 7,845 | 33.6 | 11.1 | 0.414 | 0.763 |
-| **`eg_v2` (deployed)** | 16,133 | 68.7 | 9.4 | 0.537 | 0.822 |
-| `eg_s` | 31,845 | 133.1 | 7.3 | 0.600 | 0.853 |
-| `eg_m` | 53,941 | 223.5 | 5.6 | 0.639 | 0.853 |
-| `ir_s` (inverted residual) | 61,805 | 251.0 | 5.2 | 0.641 | 0.891 |
-| `eg_l` | 109,637 | 451.0 | 3.5 | 0.677 | 0.910 |
-| `ir_m` (inverted residual) | 117,797 | 477.5 | 3.4 | 0.666 | 0.882 |
-| `bike` (ASYGN BikeCounter) | 127,381 | 521.6 | 3.2 | 0.684 | 0.908 |
+| Architecture | Params | µJ / inference | Max FPS* | COCO val F1 | Test F1 FP32 | Test F1 Aidge 8-bit |
+|---|---|---|---|---|---|---|
+| `eg_xs` | 7,845 | 33.6 | 11.1 | 0.414 | 0.763 | 0.731 |
+| **`eg_v2` (deployed)** | 16,133 | 68.7 | 9.4 | 0.537 | 0.822 | 0.826 |
+| `eg_s` | 31,845 | 133.1 | 7.3 | 0.600 | 0.853 | 0.855 |
+| `eg_m` | 53,941 | 223.5 | 5.6 | 0.639 | 0.853 | 0.858 |
+| `ir_s` (inverted residual) | 61,805 | 251.0 | 5.2 | 0.641 | 0.891 | 0.881 |
+| `eg_l` | 109,637 | 451.0 | 3.5 | 0.677 | 0.910 | 0.907 |
+| `ir_m` (inverted residual) | 117,797 | 477.5 | 3.4 | 0.666 | 0.882 | 0.876 |
+| `bike` (ASYGN BikeCounter) | 127,381 | 521.6 | 3.2 | 0.684 | 0.908 | 0.906 |
+
+![Accuracy against energy](figures/accuracy_vs_energy.png)
 
 \* Max FPS = 1000 / (camera readout 69.1 ms + inference at 40 MHz +
 post-processing 5.7 ms), with readout and post-processing measured on the board.
