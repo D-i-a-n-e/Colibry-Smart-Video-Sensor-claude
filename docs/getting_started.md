@@ -308,16 +308,24 @@ ASYGN's `aidge_export_colibry` installed in the GPU environment
    .venv-gpu/bin/python training/gen_model_params.py aidge:results/archs/eg_v2 --nnpa model/edgeguard_v3_aidge.nnpa --name edgeguard_v3_aidge
    ```
 
-4. Write the bitstream to flash (section 4) and verify on-board inference
-   (section 5) against the Aidge model:
+4. Write the bitstream to flash (section 4):
 
    ```bash
    uv run make -C firmware nnpa bitstream=../model/edgeguard_v3_aidge.nnpa
    ```
 
+   Then record a **new** calibration log with this bitstream in flash
+   (section 5: `mode=calibrate` build, UART recorded into `uart_calib.log`,
+   `tosram`) and compare it with the Aidge model; a log recorded before
+   flashing compares the old model's output and does not match:
+
    ```bash
-   .venv-gpu/bin/python tools/calibrate_ofmap_layout.py uart_calib.log aidge:results/archs/eg_v2
+   .venv-gpu/bin/python tools/calibrate_ofmap_layout.py uart_calib.log aidge:results/archs/eg_v2 --nnpa model/edgeguard_v3_aidge.nnpa
    ```
+
+   The firmware prints the model ID of the bitstream in flash at boot
+   (`EG_NNPA model_id=0x...`, the ID printed by the compiler); the command
+   stops if it is not the one of `--nnpa`.
 
 5. Rebuild and load the counter firmware (section 6). The evaluation tools
    then use the Aidge model by default (`EG_MODEL_SOURCE` in

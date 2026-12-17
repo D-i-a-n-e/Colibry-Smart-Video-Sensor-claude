@@ -334,9 +334,12 @@ static volatile uint8_t *nnpa_output_ptr(void) {
 }
 
 static void print_nnpa_info(void) {
-  printf("EG_NNPA model_size=%u input_size=%u data_size=%u ifmap=0x%08x ofmap=0x%08x "
+  /* Model ID: first 16 bits of the bitstream header (the compiler prints it as "Model ID is 0x...").
+   * Lets the tools check which .nnpa was in flash when a log was recorded. */
+  unsigned model_id = (unsigned)(*(volatile const uint32_t *)NNPAMEM_BASE_ADDR & 0xFFFFu);
+  printf("EG_NNPA model_id=0x%04x model_size=%u input_size=%u data_size=%u ifmap=0x%08x ofmap=0x%08x "
          "input_addr=%u output_addr=%u\n",
-         NNPA_reg->rd_model_size.word, NNPA_reg->rd_input_size.word,
+         model_id, NNPA_reg->rd_model_size.word, NNPA_reg->rd_input_size.word,
          NNPA_reg->rd_data_size.word, NNPA_reg->rd_ifmap_size.word,
          NNPA_reg->rd_ofmap_size.word, NNPA_reg->input_start_maddr.word,
          NNPA_reg->ofmap_start_maddr.word);

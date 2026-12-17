@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Verify on-board inference and find the NNPA output memory layout.
 
-1. Build and run the firmware with `make all board=EVBTINY mode=calibrate`,
-   capturing UART to a log (see docs/getting_started.md). The firmware grabs one camera frame,
+1. After writing the .nnpa to flash, build and run the firmware with
+   `make all board=EVBTINY mode=calibrate`, capturing UART to a log (see
+   docs/getting_started.md). The model ID printed at boot (EG_NNPA model_id=)
+   is checked against the bitstream of the model given below. The firmware grabs one camera frame,
    runs the NNPA, and dumps the raw NNPA input and output memory.
 2. Run, with the model whose .nnpa is in flash:
      .venv-gpu/bin/python tools/calibrate_ofmap_layout.py uart_calib.log aidge:results/archs/eg_v2
@@ -26,7 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nnpa_image import descramble_nnpa_image  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "training"))
-from model_runner import load_detector  # noqa: E402
+from model_runner import AIDGE_PREFIX, load_detector, model_path, resolve  # noqa: E402
+from nnpa_bitstream import read_header  # noqa: E402
 
 GRID_H, GRID_W, CH = 30, 40, 5
 
@@ -113,14 +116,51 @@ def layout_views(raw: np.ndarray):
     return out
 
 
+def expected_bitstream(model: str, nnpa: Path | None) -> Path | None:
+    if nnpa:
+        return nnpa
+    spec = resolve(model)
+    if spec.startswith(AIDGE_PREFIX):
+        cands = sorted((model_path(spec) / "aidge_export").rglob("*.nnpa"))
+        return cands[0] if cands else None
+    p = Path(spec + ".nnpa")
+    return p if p.exists() else None
+
+
+def check_model_id(text: str, model: str, nnpa: Path | None) -> bool:
+    """Compare the model ID printed at boot (EG_NNPA model_id=) with the bitstream's header."""
+    ids = re.findall(r"EG_NNPA model_id=0x([0-9a-fA-F]{4})", text)
+    bitstream = expected_bitstream(model, nnpa)
+    if not ids:
+        print("Model ID: not in the log (firmware older than the model ID print); not checked")
+        return True
+    board = int(ids[-1], 16)
+    if bitstream is None:
+        print(f"Model ID in flash: 0x{board:04X} (no bitstream given with --nnpa; not checked)")
+        return True
+    expected = read_header(bitstream)["model_id"]
+    if board != expected:
+        print(f"ERROR: the log was recorded with the bitstream 0x{board:04X} in flash, but {bitstream} "
+              f"is 0x{expected:04X}.\nFlash it (make -C firmware nnpa bitstream=...), then record the "
+              f"calibration log again, or give the model that was in flash.")
+        return False
+    print(f"Model ID: 0x{board:04X} in flash = {bitstream}")
+    return True
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("log", type=Path)
     ap.add_argument("model", help="model compiled into the .nnpa in flash: path.tflite or aidge:<run folder>")
+    ap.add_argument("--nnpa", type=Path, default=None,
+                    help="bitstream flashed (default: <model>.nnpa for TFLite, the Aidge export of the run "
+                         "for aidge:); its model ID is compared with the one printed by the board")
     ap.add_argument("--save-frame", type=Path, default=Path("calib_frame.png"))
     args = ap.parse_args()
 
     text = args.log.read_bytes().decode("latin-1")   # 1 char per byte, for repair
+    if not check_model_id(text, args.model, args.nnpa):
+        return 3
     blocks = [b for b in parse_blocks(text) if b[2].mean() > 0.9]
     if len(blocks) < 2:
         raise SystemExit("Need a complete EG_INPUT and EG_OFMAP block in the log (found %d)." % len(blocks))
@@ -180,7 +220,8 @@ def main() -> int:
         print(f"Next: python training/gen_model_params.py {args.model} --layout {best} (add --nnpa <bitstream>)")
         return 0
     print("No layout matches well. Possible causes:")
-    print("  - the .nnpa in flash is not compiled from this model (re-run make nnpa bitstream=...)")
+    print("  - the log was recorded before the current .nnpa was flashed (record it again after "
+          "make nnpa bitstream=...), or the .nnpa in flash is not compiled from this model")
     print("  - the output uses a different NNPA memory packing: send the log + model for analysis")
     first = ref.reshape(-1)[:16]
     print("  reference first 16 values (HWC):", " ".join(f"{v:02x}" for v in first))
