@@ -36,7 +36,7 @@
     "mae": 0.414,
     "counted": 171,
     "true": 211,
-    "max_abs_diff_vs_pytorch": 0.03366
+    "max_abs_diff_vs_pytorch": 0.03365
    },
    "ptq_aidge": {
     "threshold": 0.5,
@@ -57,7 +57,7 @@
   }
  },
  "output_quantization": {
-  "scale": 0.11663932353258133,
+  "scale": 0.11663931608200073,
   "zero_point": 128
  },
  "graphs": [
@@ -72,15 +72,9 @@
   "cells_fp32": 8599
  },
  "export": {
-  "status": "to redo: the bitstream in aidge_export/ (commit e38a5d6) was exported with clipping MSE and the notebook input convention; run this script again with aidge_export_colibry installed",
-  "previous": {
-   "folder": "results/archs/eg_v2/aidge_export",
-   "nnpa": [
-    "results/archs/eg_v2/aidge_export/dnn/aidge_model_bitstream.nnpa"
-   ],
-   "clipping": "MSE",
-   "input_mode": "notebook",
-   "output_scale": 0.08817990869283676
-  }
+  "folder": "results/archs/eg_v2/aidge_export",
+  "nnpa": [
+   "results/archs/eg_v2/aidge_export/dnn/aidge_model_bitstream.nnpa"
+  ]
  }
 }

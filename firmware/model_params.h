@@ -3,10 +3,10 @@
 #define EDGEGUARD_MODEL_PARAMS_H
 
 #define EG_MODEL_PARAMS_GENERATED 1
-#define EG_MODEL_NAME            "edgeguard_v3_uint8"
-#define EG_MODEL_SOURCE          "model/edgeguard_v3_uint8.tflite"   /* model run on the PC by the evaluation tools */
-#define EG_OUT_SCALE             0.0806504488f
-#define EG_OUT_ZERO_POINT        149
+#define EG_MODEL_NAME            "edgeguard_v3_aidge"
+#define EG_MODEL_SOURCE          "aidge:results/archs/eg_v2"   /* model run on the PC by the evaluation tools */
+#define EG_OUT_SCALE             0.116639316f
+#define EG_OUT_ZERO_POINT        128
 #define EG_OFMAP_LAYOUT          EG_LAYOUT_HWC_PAD8
 
 #endif /* EDGEGUARD_MODEL_PARAMS_H */
