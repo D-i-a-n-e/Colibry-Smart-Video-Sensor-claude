@@ -1,0 +1,34 @@
+{
+ "clip": "clip_20261217_130720",
+ "events": [
+  {
+   "seq": 5759,
+   "t": 1797509246.2129805,
+   "board_frame": 8637,
+   "dir": "out"
+  },
+  {
+   "seq": 5774,
+   "t": 1797509252.542925,
+   "board_frame": 8662,
+   "dir": "in"
+  },
+  {
+   "seq": 5789,
+   "t": 1797509257.42118,
+   "board_frame": 8681,
+   "dir": "out"
+  },
+  {
+   "seq": 5804,
+   "t": 1797509263.5388422,
+   "board_frame": 8705,
+   "dir": "in"
+  }
+ ],
+ "notes": "",
+ "done": true,
+ "in": 2,
+ "out": 2,
+ "convention": "in = moves to the image LEFT (EG_COUNT_INVERT 1); event at the line crossing"
+}

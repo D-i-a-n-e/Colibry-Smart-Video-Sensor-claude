@@ -1,0 +1,175 @@
+{"t": 1797509709.6381729, "line": "F 10456 dets=0 visible=0 in=1 out=1 total=2"}
+{"t": 1797509709.6381729, "line": "EG_COUNTS_RESET"}
+{"t": 1797509709.6381729, "line": "EG_MODEL name=edgeguard_v3_aidge id=0x545d"}
+{"t": 1797509709.9004645, "line": "EG_BLE R seq=68 in=0 out=0 visi\u0000,++\u0002R~F 10457 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509710.1500974, "line": "F 10458 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509710.4022684, "line": "F 10459 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509710.678402, "line": "F 10460 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509710.678402, "line": "EG_BG 10460 st=ok ev=- chg=9 g=95 mean=114/123 kept=0 drop=0 free=100"}
+{"t": 1797509710.678402, "line": "EG_FRAME 10460 received (camif img_count=220) fps=4 cam_missed=0 skipped=0 ovf=0 sizeerr=0 late=0 mean=115 top=215 mid=52 bot=75 wake_to=0 rtc=10601"}
+{"t": 1797509710.9181666, "line": "F 10461 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509711.1700816, "line": "F 10462 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509711.4221203, "line": "F 10463 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509711.6742406, "line": "F 10464 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509711.938092, "line": "F 10465 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509712.1901631, "line": "F 10466 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509712.4421523, "line": "F 10467 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509712.6941893, "line": "F 10468 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509712.9461331, "line": "F 10469 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509713.222428, "line": "F 10470 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509713.222428, "line": "EG_BG 10470 st=ok ev=- chg=9 g=97 mean=126/123 kept=0 drop=0 free=100"}
+{"t": 1797509713.222428, "line": "EG_FRAME 10470 received (camif img_count=230) fps=4 cam_missed=0 skipped=0 ovf=0 sizeerr=0 late=0 mean=128 top=248 mid=59 bot=73 wake_to=0 rtc=10612"}
+{"t": 1797509713.4623225, "line": "F 10471 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509713.7141218, "line": "F 10472 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509713.9661531, "line": "F 10473 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509714.2302198, "line": "F 10474 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509714.494202, "line": "F 10475 dets=1 visible=0 in=0 out=0 total=0"}
+{"t": 1797509714.494202, "line": "  box 0: x=45..71 y=41..108 score=64%"}
+{"t": 1797509714.494202, "line": "EG_BG 10475 st=ok ev=- chg=7 g=98 mean=126/123 kept=1 drop=0 free=85 [45,41,71,108 fg=12 K]"}
+{"t": 1797509714.7341948, "line": "F 10476 dets=0 visible=0 in=0 out=0 total=0"}
+{"t": 1797509714.9982674, "line": "F 10477 dets=1 visible=1 in=0 out=0 total=0"}
+{"t": 1797509714.9982674, "line": "  box 0: x=44..73 y=40..100 score=50%"}
+{"t": 1797509714.9982674, "line": "EG_BG 10477 st=ok ev=- chg=8 g=98 mean=125/124 kept=1 drop=0 free=84 [44,40,73,100 fg=23 K]"}
+{"t": 1797509715.26224, "line": "F 10478 dets=1 visible=1 in=0 out=0 total=0"}
+{"t": 1797509715.26224, "line": "  box 0: x=53..79 y=42..98 score=80%"}
+{"t": 1797509715.26224, "line": "EG_BG 10478 st=ok ev=- chg=7 g=98 mean=125/124 kept=1 drop=0 free=84 [53,42,79,98 fg=26 K]"}
+{"t": 1797509715.514168, "line": "F 10479 dets=1 visible=1 in=0 out=0 total=0"}
+{"t": 1797509715.514168, "line": "  box 0: x=53..79 y=44..97 score=50%"}
+{"t": 1797509715.514168, "line": "EG_BG 10479 st=ok ev=- chg=7 g=98 mean=125/124 kept=1 drop=0 free=87 [53,44,79,97 fg=26 K]"}
+{"t": 1797509715.7782388, "line": "F 10480 dets=1 visible=1 in=0 out=0 total=0"}
+{"t": 1797509715.7782388, "line": "  box 0: x=65..91 y=42..98 score=80%"}
+{"t": 1797509715.7782388, "line": "EG_BG 10480 st=ok ev=- chg=7 g=98 mean=125/124 kept=1 drop=0 free=83 [65,42,91,98 fg=30 K]"}
+{"t": 1797509715.7782388, "line": "EG_FRAME 10480 received (camif img_count=240) fps=4 cam_missed=0 skipped=0 ovf=0 sizeerr=0 late=0 mean=129 top=247 mid=57 bot=76 wake_to=0 rtc=10622"}
+{"t": 1797509716.0182145, "line": "F 10481 dets=1 visible=1 in=0 out=0 total=0"}
+{"t": 1797509716.0182145, "line": "  box 0: x=69..90 y=48..101 score=80%"}
+{"t": 1797509716.0182145, "line": "EG_BG 10481 st=ok ev=- chg=7 g=99 mean=126/124 kept=1 drop=0 free=86 [69,48,90,101 fg=21 K]"}
+{"t": 1797509716.2822165, "line": "F 10482 dets=1 visible=1 in=0 out=0 total=0"}
+{"t": 1797509716.2822165, "line": "  box 0: x=76..97 y=44..97 score=85%"}
+{"t": 1797509716.2822165, "line": "EG_BG 10482 st=ok ev=- chg=7 g=99 mean=126/124 kept=1 drop=0 free=86 [76,44,97,97 fg=30 K]"}
+{"t": 1797509716.5341942, "line": "F 10483 dets=1 visible=1 in=0 out=0 total=0"}
+{"t": 1797509716.5341942, "line": "  box 0: x=77..95 y=42..91 score=76%"}
+{"t": 1797509716.5341942, "line": "EG_BG 10483 st=ok ev=- chg=7 g=99 mean=126/124 kept=1 drop=0 free=88 [77,42,95,91 fg=33 K]"}
+{"t": 1797509716.7864802, "line": "F 10484 dets=1 visible=1 in=0 out=0 total=0"}
+{"t": 1797509716.7864802, "line": "  box 0: x=72..93 y=45..94 score=66%"}
+{"t": 1797509716.7864802, "line": "EG_BG 10484 st=ok ev=- chg=7 g=99 mean=126/124 kept=1 drop=0 free=89 [72,45,93,94 fg=26 K]"}
+{"t": 1797509717.0382538, "line": "F 10485 dets=1 visible=1 in=0 out=0 total=0"}
+{"t": 1797509717.0382538, "line": "  box 0: x=84..105 y=44..97 score=90%"}
+{"t": 1797509717.0382538, "line": "EG_BG 10485 st=ok ev=- chg=7 g=99 mean=125/124 kept=1 drop=0 free=85 [84,44,105,97 fg=28 K]"}
+{"t": 1797509717.3022382, "line": "F 10486 dets=1 visible=1 in=0 out=1 total=1"}
+{"t": 1797509717.3022382, "line": "  box 0: x=80..101 y=46..95 score=86%"}
+{"t": 1797509717.3022382, "line": "CROSSING +1 -> in=0 out=1"}
+{"t": 1797509717.3022382, "line": "EG_BG 10486 st=ok ev=- chg=7 g=98 mean=125/125 kept=1 drop=0 free=88 [80,46,101,95 fg=28 K]"}
+{"t": 1797509717.3022382, "line": "EG_BLE C seq=69 in=0 out=1 visible=1"}
+{"t": 1797509717.5543814, "line": "F 10487 dets=1 visible=1 in=0 out=1 total=1"}
+{"t": 1797509717.5543814, "line": "  box 0: x=90..114 y=44..97 score=78%"}
+{"t": 1797509717.5543814, "line": "EG_BG 10487 st=ok ev=- chg=8 g=98 mean=125/125 kept=1 drop=0 free=85 [90,44,114,97 fg=22 K]"}
+{"t": 1797509717.8062077, "line": "F 10488 dets=1 visible=1 in=0 out=1 total=1"}
+{"t": 1797509717.8062077, "line": "  box 0: x=86..110 y=44..97 score=86%"}
+{"t": 1797509717.8062077, "line": "EG_BG 10488 st=ok ev=- chg=9 g=98 mean=125/125 kept=1 drop=0 free=86 [86,44,110,97 fg=24 K]"}
+{"t": 1797509718.070393, "line": "F 10489 dets=2 visible=1 in=0 out=1 total=1"}
+{"t": 1797509718.070393, "line": "  box 0: x=98..122 y=44..97 score=71%"}
+{"t": 1797509718.070393, "line": "  box 1: x=44..73 y=42..98 score=52%"}
+{"t": 1797509718.070393, "line": "EG_BG 10489 st=ok ev=- chg=7 g=99 mean=125/125 kept=2 drop=0 free=69 [98,44,122,97 fg=24 K] [44,42,73,98 fg=18 K]"}
+{"t": 1797509718.334165, "line": "F 10490 dets=2 visible=2 in=0 out=1 total=1"}
+{"t": 1797509718.334165, "line": "  box 0: x=97..116 y=44..97 score=64%"}
+{"t": 1797509718.334165, "line": "  box 1: x=57..83 y=42..98 score=58%"}
+{"t": 1797509718.334165, "line": "EG_BG 10490 st=ok ev=- chg=7 g=99 mean=125/125 kept=2 drop=0 free=71 [97,44,116,97 fg=28 K] [57,42,83,98 fg=20 K]"}
+{"t": 1797509718.334165, "line": "EG_FRAME 10490 received (camif img_count=250) fps=4 cam_missed=0 skipped=0 ovf=0 sizeerr=0 late=0 mean=127 top=247 mid=57 bot=76 wake_to=0 rtc=10632"}
+{"t": 1797509718.5742548, "line": "F 10491 dets=2 visible=2 in=0 out=1 total=1"}
+{"t": 1797509718.5742548, "line": "  box 0: x=56..77 y=42..98 score=58%"}
+{"t": 1797509718.5742548, "line": "  box 1: x=104..125 y=42..91 score=50%"}
+{"t": 1797509718.5742548, "line": "EG_BG 10491 st=ok ev=- chg=7 g=99 mean=125/125 kept=2 drop=0 free=73 [56,42,77,98 fg=23 K] [104,42,125,91 fg=29 K]"}
+{"t": 1797509718.8381438, "line": "F 10492 dets=2 visible=2 in=0 out=1 total=1"}
+{"t": 1797509718.8381438, "line": "  box 0: x=102..126 y=40..93 score=55%"}
+{"t": 1797509718.8381438, "line": "  box 1: x=52..81 y=42..98 score=55%"}
+{"t": 1797509718.8381438, "line": "EG_BG 10492 st=ok ev=- chg=7 g=99 mean=125/125 kept=2 drop=0 free=73 [102,40,126,93 fg=27 K] [52,42,81,98 fg=21 K]"}
+{"t": 1797509719.0902333, "line": "F 10493 dets=2 visible=2 in=0 out=1 total=1"}
+{"t": 1797509719.0902333, "line": "  box 0: x=65..91 y=42..98 score=87%"}
+{"t": 1797509719.0902333, "line": "  box 1: x=104..125 y=46..95 score=58%"}
+{"t": 1797509719.0902333, "line": "EG_BG 10493 st=ok ev=- chg=7 g=99 mean=125/125 kept=2 drop=0 free=71 [65,42,91,98 fg=24 K] [104,46,125,95 fg=25 K]"}
+{"t": 1797509719.3309748, "line": "F 10494 dets=1 visible=1 in=0 out=1 total=1"}
+{"t": 1797509719.3309748, "line": "  box 0: x=64..85 y=44..97 score=76%"}
+{"t": 1797509719.3309748, "line": "EG_BG 10494 st=ok ev=- chg=7 g=99 mean=125/125 kept=1 drop=0 free=77 [64,44,85,97 fg=23 K]"}
+{"t": 1797509719.5943341, "line": "F 10495 dets=1 visible=1 in=0 out=1 total=1"}
+{"t": 1797509719.5943341, "line": "  box 0: x=61..87 y=42..98 score=83%"}
+{"t": 1797509719.5943341, "line": "EG_BG 10495 st=ok ev=- chg=7 g=99 mean=125/125 kept=1 drop=0 free=77 [61,42,87,98 fg=28 K]"}
+{"t": 1797509719.8462322, "line": "F 10496 dets=2 visible=2 in=0 out=1 total=1"}
+{"t": 1797509719.8462322, "line": "  box 0: x=73..99 y=42..98 score=86%"}
+{"t": 1797509719.8462322, "line": "  box 1: x=121..147 y=44..97 score=78%"}
+{"t": 1797509719.8462322, "line": "EG_BG 10496 st=ok ev=- chg=8 g=99 mean=125/125 kept=2 drop=0 free=67 [73,42,99,98 fg=28 K] [121,44,147,97 fg=16 K]"}
+{"t": 1797509720.1104374, "line": "F 10497 dets=2 visible=2 in=0 out=1 total=1"}
+{"t": 1797509720.1104374, "line": "  box 0: x=69..95 y=44..97 score=89%"}
+{"t": 1797509720.1104374, "line": "  box 1: x=129..153 y=41..84 score=50%"}
+{"t": 1797509720.1104374, "line": "EG_BG 10497 st=ok ev=- chg=7 g=99 mean=125/126 kept=2 drop=0 free=71 [69,44,95,97 fg=23 K] [129,41,153,84 fg=15 K]"}
+{"t": 1797509720.3624332, "line": "F 10498 dets=1 visible=1 in=0 out=1 total=1"}
+{"t": 1797509720.3624332, "line": "  box 0: x=69..95 y=44..97 score=87%"}
+{"t": 1797509720.3624332, "line": "EG_BG 10498 st=ok ev=- chg=6 g=99 mean=125/126 kept=1 drop=0 free=78 [69,44,95,97 fg=29 K]"}
+{"t": 1797509720.6142538, "line": "F 10499 dets=1 visible=1 in=0 out=1 total=1"}
+{"t": 1797509720.6142538, "line": "  box 0: x=82..106 y=42..98 score=90%"}
+{"t": 1797509720.6142538, "line": "EG_BG 10499 st=ok ev=- chg=6 g=99 mean=125/126 kept=1 drop=0 free=73 [82,42,106,98 fg=25 K]"}
+{"t": 1797509720.8903143, "line": "F 10500 dets=2 visible=2 in=0 out=2 total=2"}
+{"t": 1797509720.8903143, "line": "  box 0: x=80..101 y=44..97 score=89%"}
+{"t": 1797509720.8903143, "line": "  box 1: x=124..153 y=42..98 score=61%"}
+{"t": 1797509720.8903143, "line": "CROSSING +1 -> in=0 out=2"}
+{"t": 1797509720.8903143, "line": "EG_BG 10500 st=ok ev=- chg=6 g=99 mean=126/126 kept=2 drop=0 free=73 [80,44,101,97 fg=23 K] [124,42,153,98 fg=12 K]"}
+{"t": 1797509720.8903143, "line": "EG_BLE C seq=70 in=0 out=2 visible=2"}
+{"t": 1797509720.8903143, "line": "EG_FRAME 10500 received (camif img_count=260) fps=4 cam_missed=0 skipped=0 ovf=0 sizeerr=0 late=0 mean=129 top=247 mid=56 bot=77 wake_to=0 rtc=10642"}
+{"t": 1797509721.1183193, "line": "F 10501 dets=1 visible=1 in=0 out=2 total=2"}
+{"t": 1797509721.1183193, "line": "  box 0: x=85..104 y=42..91 score=52%"}
+{"t": 1797509721.1183193, "line": "EG_BG 10501 st=ok ev=- chg=5 g=99 mean=125/126 kept=1 drop=0 free=74 [85,42,104,91 fg=29 K]"}
+{"t": 1797509721.370356, "line": "F 10502 dets=1 visible=1 in=0 out=2 total=2"}
+{"t": 1797509721.370356, "line": "  box 0: x=82..106 y=42..91 score=78%"}
+{"t": 1797509721.370356, "line": "EG_BG 10502 st=ok ev=- chg=5 g=99 mean=125/126 kept=1 drop=0 free=74 [82,42,106,91 fg=27 K]"}
+{"t": 1797509721.6344674, "line": "F 10503 dets=1 visible=1 in=0 out=2 total=2"}
+{"t": 1797509721.6344674, "line": "  box 0: x=89..115 y=44..97 score=85%"}
+{"t": 1797509721.6344674, "line": "EG_BG 10503 st=ok ev=- chg=4 g=99 mean=125/126 kept=1 drop=0 free=70 [89,44,115,97 fg=24 K]"}
+{"t": 1797509721.8864114, "line": "F 10504 dets=1 visible=1 in=0 out=2 total=2"}
+{"t": 1797509721.8864114, "line": "  box 0: x=97..123 y=44..97 score=81%"}
+{"t": 1797509721.8864114, "line": "EG_BG 10504 st=ok ev=- chg=4 g=99 mean=125/126 kept=1 drop=0 free=73 [97,44,123,97 fg=23 K]"}
+{"t": 1797509722.1382596, "line": "F 10505 dets=1 visible=1 in=0 out=2 total=2"}
+{"t": 1797509722.1382596, "line": "  box 0: x=97..123 y=44..97 score=74%"}
+{"t": 1797509722.1382596, "line": "EG_BG 10505 st=ok ev=- chg=3 g=99 mean=124/126 kept=1 drop=0 free=76 [97,44,123,97 fg=23 K]"}
+{"t": 1797509722.4023724, "line": "F 10506 dets=2 visible=2 in=0 out=2 total=2"}
+{"t": 1797509722.4023724, "line": "  box 0: x=94..118 y=44..97 score=85%"}
+{"t": 1797509722.4023724, "line": "  box 1: x=119..150 y=38..94 score=61%"}
+{"t": 1797509722.4023724, "line": "EG_BG 10506 st=ok ev=- chg=3 g=99 mean=124/126 kept=2 drop=0 free=74 [94,44,118,97 fg=23 K] [119,38,150,94 fg=25 K]"}
+{"t": 1797509722.6542408, "line": "F 10507 dets=2 visible=2 in=0 out=2 total=2"}
+{"t": 1797509722.6542408, "line": "  box 0: x=119..150 y=34..98 score=64%"}
+{"t": 1797509722.6542408, "line": "  box 1: x=98..122 y=42..91 score=55%"}
+{"t": 1797509722.6542408, "line": "EG_BG 10507 st=ok ev=- chg=2 g=99 mean=123/126 kept=2 drop=0 free=74 [119,34,150,98 fg=23 K] [98,42,122,91 fg=25 K]"}
+{"t": 1797509722.9068468, "line": "F 10508 dets=2 visible=2 in=0 out=2 total=2"}
+{"t": 1797509722.9068468, "line": "  box 0: x=119..150 y=34..98 score=71%"}
+{"t": 1797509722.9068468, "line": "  box 1: x=104..125 y=42..91 score=58%"}
+{"t": 1797509722.9068468, "line": "EG_BG 10508 st=ok ev=- chg=2 g=99 mean=123/127 kept=2 drop=0 free=76 [119,34,150,98 fg=23 K] [104,42,125,91 fg=25 K]"}
+{"t": 1797509723.1461766, "line": "F 10509 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509723.4222677, "line": "F 10510 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509723.4222677, "line": "EG_BG 10510 st=ok ev=- chg=1 g=99 mean=122/127 kept=0 drop=0 free=78"}
+{"t": 1797509723.4222677, "line": "EG_FRAME 10510 received (camif img_count=270) fps=4 cam_missed=0 skipped=0 ovf=0 sizeerr=0 late=0 mean=123 top=247 mid=56 bot=77 wake_to=0 rtc=10652"}
+{"t": 1797509723.6625404, "line": "F 10511 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509723.9262338, "line": "F 10512 dets=1 visible=1 in=0 out=2 total=2"}
+{"t": 1797509723.9262338, "line": "  box 0: x=102..159 y=23..109 score=52%"}
+{"t": 1797509723.9262338, "line": "EG_BG 10512 st=ok ev=- chg=0 g=99 mean=119/127 kept=1 drop=0 free=66 [102,23,159,109 fg=40 K]"}
+{"t": 1797509724.166286, "line": "F 10513 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509724.4184737, "line": "F 10514 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509724.6822994, "line": "F 10515 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509724.9344344, "line": "F 10516 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509725.1863449, "line": "F 10517 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509725.438395, "line": "F 10518 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509725.6903157, "line": "F 10519 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509725.9663699, "line": "F 10520 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509725.9663699, "line": "EG_BG 10520 st=ok ev=- chg=26 g=82 mean=109/126 kept=0 drop=0 free=100"}
+{"t": 1797509725.9663699, "line": "EG_FRAME 10520 received (camif img_count=280) fps=4 cam_missed=0 skipped=0 ovf=0 sizeerr=0 late=0 mean=111 top=207 mid=61 bot=60 wake_to=0 rtc=10663"}
+{"t": 1797509726.206249, "line": "F 10521 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509726.4584255, "line": "F 10522 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509726.7223508, "line": "F 10523 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509726.9742563, "line": "F 10524 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509727.2263067, "line": "F 10525 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509727.478286, "line": "F 10526 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509727.7303782, "line": "F 10527 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509727.994375, "line": "F 10528 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509728.2463324, "line": "F 10529 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509728.5223184, "line": "F 10530 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509728.5223184, "line": "EG_BG 10530 st=ok ev=- chg=26 g=84 mean=115/123 kept=0 drop=0 free=100"}
+{"t": 1797509728.5223184, "line": "EG_FRAME 10530 received (camif img_count=290) fps=4 cam_missed=0 skipped=0 ovf=0 sizeerr=0 late=0 mean=117 top=222 mid=73 bot=78 wake_to=0 rtc=10673"}
+{"t": 1797509728.7502959, "line": "F 10531 dets=0 visible=0 in=0 out=2 total=2"}
+{"t": 1797509729.014335, "line": "F 10532 dets=0 visible=0 in=0 out=2 total=2"}
