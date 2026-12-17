@@ -36,6 +36,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def clip_fps(d: Path, default=8):
+    """Board frame rate during the clip, measured from its 'F' lines (the rate
+    set with live_web.py --fps before the clip is not in the clip's own log)."""
+    fr = [f for f in read_jsonl(d / "dets.jsonl") if "t" in f]
+    if len(fr) > 10:
+        fr.sort(key=lambda f: f["t"])
+        span = fr[-1]["t"] - fr[0]["t"]
+        if span > 1 and fr[-1]["frame"] > fr[0]["frame"]:
+            return max(1, round((fr[-1]["frame"] - fr[0]["frame"]) / span))
     fps = None
     for e in read_jsonl(d / "uart.jsonl"):
         m = (re.search(r"EG_FPS_SET (\d+)", e["line"]) or re.search(r"EG_CFG .*fps=(\d+)", e["line"])
