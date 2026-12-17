@@ -173,7 +173,9 @@
                                              The SDK assumes 32768 (its RTC times are 2x long).
                                              Board 2026-12-07: 166.4k counts per 10.15 s.        */
 #define EG_LP_IDLE_FPS             1
+#ifndef EG_LP_ACTIVE_FPS                  /* make ... lp=5 active_fps=8 to change it */
 #define EG_LP_ACTIVE_FPS           4      /* bench: 2..8 fps clean; 1 fps tested 2026-12-07 */
+#endif
 #define EG_LP_IDLE_AFTER_MS        3000
 #define EG_LP_BLE_BURST_MS         2000   /* ~7 adverts at 300 ms per message */
 #define EG_LP_BLE_HEARTBEAT_MS     30000  /* receiver: --heartbeat 30 */

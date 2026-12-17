@@ -2,15 +2,15 @@
  "tol_s": 2.0,
  "board": {
   "summary": {
-   "clips": 56,
-   "true_crossings": 102,
-   "board_crossings": 90,
+   "clips": 52,
+   "true_crossings": 90,
+   "board_crossings": 83,
    "clips_exact": 46,
-   "count_error": 12,
-   "count_accuracy": 0.882,
-   "precision": 0.956,
-   "recall": 0.843,
-   "f1": 0.896
+   "count_error": 7,
+   "count_accuracy": 0.922,
+   "precision": 0.964,
+   "recall": 0.889,
+   "f1": 0.925
   },
   "clips": [
    {
@@ -376,28 +376,6 @@
     "lag_s": [
      0.81,
      0.59
-    ],
-    "false_events": []
-   },
-   {
-    "clip": "clip_20261217_005400",
-    "seconds": 22.6,
-    "board_frames": 93,
-    "board_fps": 3.93,
-    "skipped_pct": 0.0,
-    "lost_board_lines": 0,
-    "true_in": 2,
-    "true_out": 2,
-    "in": 1,
-    "out": 1,
-    "exact": false,
-    "count_error": 2,
-    "tp": 2,
-    "fp": 0,
-    "fn": 2,
-    "lag_s": [
-     1.56,
-     0.09
     ],
     "false_events": []
    },
@@ -810,72 +788,6 @@
      -0.44
     ],
     "false_events": []
-   },
-   {
-    "clip": "clip_20261217_011036",
-    "seconds": 19.3,
-    "board_frames": 79,
-    "board_fps": 3.93,
-    "skipped_pct": 0.0,
-    "lost_board_lines": 0,
-    "true_in": 1,
-    "true_out": 1,
-    "in": 0,
-    "out": 1,
-    "exact": false,
-    "count_error": 1,
-    "tp": 1,
-    "fp": 0,
-    "fn": 1,
-    "lag_s": [
-     0.09
-    ],
-    "false_events": []
-   },
-   {
-    "clip": "clip_20261217_011133",
-    "seconds": 22.2,
-    "board_frames": 89,
-    "board_fps": 3.88,
-    "skipped_pct": 0.0,
-    "lost_board_lines": 1,
-    "true_in": 1,
-    "true_out": 1,
-    "in": 0,
-    "out": 1,
-    "exact": false,
-    "count_error": 1,
-    "tp": 1,
-    "fp": 0,
-    "fn": 1,
-    "lag_s": [
-     1.11
-    ],
-    "false_events": []
-   },
-   {
-    "clip": "clip_20261217_011156",
-    "seconds": 56.9,
-    "board_frames": 226,
-    "board_fps": 3.92,
-    "skipped_pct": 0.0,
-    "lost_board_lines": 0,
-    "true_in": 2,
-    "true_out": 2,
-    "in": 2,
-    "out": 1,
-    "exact": false,
-    "count_error": 1,
-    "tp": 2,
-    "fp": 1,
-    "fn": 2,
-    "lag_s": [
-     0.84,
-     1.33
-    ],
-    "false_events": [
-     37.5
-    ]
    },
    {
     "clip": "clip_20261217_011255",

@@ -17,6 +17,8 @@ mode ?= run
 # lp_uart=1: keep the UART log in an lp build (bench logic check)
 lp ?= 0
 lp_uart ?= 0
+# active_fps=N: frame rate of lp>=4 builds while someone is in view (default 4, app_config.h)
+active_fps ?=
 ifneq ($(lp),0)
 ifeq ($(lp_uart),0)
 uart_printf = 0
@@ -33,6 +35,9 @@ APP_SRCS = ./main.c ./edgeguard_postproc.c ./eg_bg.c
 CFLAGS = -O2 -I$(CURDIR)
 CFLAGS += -DBLE_DEMO_VERSION
 CFLAGS += -DEG_LOW_POWER=$(lp) -DEG_LP_UART=$(lp_uart)
+ifneq ($(active_fps),)
+CFLAGS += -DEG_LP_ACTIVE_FPS=$(active_fps)
+endif
 
 ifeq ($(mode),bgtest)
 # Background-model unit test on the board's CPU (prints EG_BGTEST PASSED/FAILED)

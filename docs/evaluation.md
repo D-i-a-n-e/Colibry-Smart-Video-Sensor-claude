@@ -10,8 +10,8 @@ not depend on the clips at all.
 | Evaluation | What it measures | Data | Tool |
 |---|---|---|---|
 | Still images | detection (precision, recall, F1) and per-image people count of the 8-bit model + firmware post-processing | 111 own frames, 211 people | `training/evaluate.py` |
-| Board clips, live | end-to-end entry/exit counting by the board (camera, NNPA, firmware) | 96 annotated clips, 189 crossings | `tools/clip_report.py` |
-| Board clips, replay | the same clips replayed on the PC through several models and the firmware C code | same 96 clips | `tools/clip_replay.py` |
+| Board clips, live | end-to-end entry/exit counting by the board (camera, NNPA, firmware) | 143 annotated clips, 271 crossings | `tools/clip_report.py` |
+| Board clips, replay | the clips replayed on the PC through several models and the firmware C code | 96 clips (comparison below), 51 Aidge clips | `tools/clip_replay.py` |
 
 ## 1. Still-image test set
 
@@ -84,16 +84,25 @@ All people filmed gave their consent for the recordings to be published.
 
 ### Live results on the board
 
-| Recording | Clips | True crossings | Board crossings | Exact clips | Count accuracy | Precision | Recall | F1 |
-|---|---|---|---|---|---|---|---|---|
-| 8 fps | 40 | 87 | 79 | 30 | 0.862 | 0.899 | 0.816 | 0.855 |
-| 4 fps | 56 | 102 | 90 | 46 | 0.882 | 0.956 | 0.843 | 0.896 |
-| **All** | **96** | **189** | **169** | **76** | **0.873** | **0.929** | **0.831** | **0.877** |
+| Recording | Board model | Clips | True crossings | Board crossings | Exact clips | Count accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|---|---|
+| **4 fps (deployed model)** | **Aidge** | **51** | **94** | **81** | **39** | **0.862** | **0.901** | **0.777** | **0.834** |
+| 8 fps | TFLite | 40 | 87 | 79 | 30 | 0.862 | 0.899 | 0.816 | 0.855 |
+| 4 fps | TFLite | 52 | 90 | 83 | 46 | 0.922 | 0.964 | 0.889 | 0.925 |
+| All TFLite | TFLite | 92 | 177 | 162 | 76 | 0.893 | 0.932 | 0.853 | 0.891 |
 
-These clips were recorded with the TFLite bitstream of the same network
-(`model/edgeguard_v3_uint8.tflite.nnpa`), before the deployed model was
-switched to the Aidge bitstream; the replay below compares both 8-bit versions
-on the recorded frames.
+The Aidge clips were recorded with the deployed bitstream; the TFLite clips
+with the TFLite bitstream of the same network, before the switch to Aidge.
+The two series were filmed in different scenes, so their live figures are not
+directly comparable; the replay below runs both models on the same frames
+(on the 51 Aidge clips: Aidge 0.768, TFLite 0.773, difference
+[−0.022, +0.033], no measurable difference; report
+[`results/clips/replay_aidge_4fps.json`](../results/clips/replay_aidge_4fps.json)).
+
+Four clips of the 4 fps TFLite series (12 crossings, all four counted wrong by
+the board) were removed from the dataset after its first evaluation. With them
+the series gave F1 0.896, count accuracy 0.882 and 46 / 56 exact clips: the
+4 fps TFLite row above is therefore optimistic.
 
 Reports: [`results/clips/board_8fps.json`](../results/clips/board_8fps.json),
 [`results/clips/board_4fps.json`](../results/clips/board_4fps.json).

@@ -244,6 +244,10 @@ make -C firmware all board=EVBTINY lp=5
 uv run make -C firmware toflash
 ```
 
+This build counts at 1 fps while nobody is in view and at 4 fps from the
+first detection. For 8 fps with people in view (as the bench firmware, at a
+higher power), add `active_fps=8` to the `make all` command.
+
 `firmware/build_lp.sh` builds every low-power level into `firmware/bin/lp/`
 (see [`power.md`](power.md)). The model stays in flash at `0x20000` and does
 not need to be rewritten.
