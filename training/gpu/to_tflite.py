@@ -238,7 +238,7 @@ def main():
     print(f"wrote {args.run / 'tflite.json'}")
     print(f"\nTo use it on the board:\n  cp {out} model/\n" +
           (f"  cp {out}.nnpa model/\n" if args.compile else "") +
-          "  then README section 'Mettre un nouveau modèle sur la carte'.")
+          "  then follow docs/getting_started.md, section 'Deploying a new model'.")
     return 0
 
 

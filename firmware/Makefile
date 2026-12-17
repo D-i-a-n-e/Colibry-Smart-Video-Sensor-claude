@@ -5,7 +5,7 @@
 #   make all board=EVBTINY mode=calibrate          # one-frame NNPA dump
 #   make all board=EVBTINY mode=bgtest             # eg_bg.c unit test on the board CPU
 #   make nnpa bitstream=path/to/detector.nnpa      # program model in flash (0x20000)
-#   make all board=EVBTINY lp=5                    # low-power build (lp=1..5 = steps, docs/POWER.md)
+#   make all board=EVBTINY lp=5                    # low-power build (lp=1..5 = steps, docs/power.md)
 #   make all board=EVBTINY lp=5 lp_uart=1          # same logic with the UART log (bench check)
 #   make test                                      # host unit tests (no board)
 #
@@ -13,7 +13,7 @@
 
 board ?= EVBTINY
 mode ?= run
-# lp: low-power step 0..5 (app_config.h, docs/POWER.md)
+# lp: low-power step 0..5 (app_config.h, docs/power.md)
 # lp_uart=1: keep the UART log in an lp build (bench logic check)
 lp ?= 0
 lp_uart ?= 0

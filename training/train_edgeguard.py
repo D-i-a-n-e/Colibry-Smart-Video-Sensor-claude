@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """Train the EdgeGuard person detector (160x120 grayscale -> 40x30x5 grid).
 
-Builds on scripts/model/train_colibry_person_detector.py (same data format,
-same decoder and evaluation code, so results are comparable) and fixes what
-the phase-5 audit pointed at:
+Keras/CPU training path (used for the legacy edgeguard_v2 model; the deployed
+model is trained with training/gpu/). Compared with the phase-1 baseline it
+adds:
 
   1. Ignore zone: cells next to a person's centre cell are neither positive nor
-     negative. The phase-5 loss picked exactly those cells as "hard negatives",
-     teaching the model to fire around people -> 35-48 false boxes per image.
+     negative. The baseline loss picked exactly those cells as "hard negatives",
+     teaching the model to fire around people (35-48 false boxes per image).
   2. Small people: people 8..MIN_POS_H px tall are ignored (not negatives), and
      positives start at 16 px, matching the far-away walkers in the own dataset.
   3. Augmentation: horizontal flip, brightness/contrast/gamma, and zoom-out /
      2x2 mosaic, which shrink people to the sizes seen in the target scenes.
-  4. Enough training: cosine learning-rate schedule over many epochs (phase 5
-     ran 5 epochs).
+  4. Longer training: cosine learning-rate schedule over many epochs (the
+     baseline ran 5 epochs).
 
     uv run python training/train_edgeguard.py --dataset ~/edgeguard_data/processed --own dataset --out runs/coco --epochs 60
 """
@@ -195,7 +195,7 @@ def detection_loss(y_true, y_pred):
 
 # ---------------------------------------------------------------- evaluation
 def decode(raw, score_floor=0.05, nms_iou=0.5):
-    """Same maths as decode_predictions() in the phase-5 training script."""
+    """Same maths as decode_predictions() in the phase-1 baseline."""
     rows, cols = np.meshgrid(np.arange(GRID_H, dtype=np.float32), np.arange(GRID_W, dtype=np.float32), indexing="ij")
     v = 1 / (1 + np.exp(-np.clip(raw[..., 1:5], -30, 30)))
     s = 1 / (1 + np.exp(-np.clip(raw[..., 0], -30, 30)))
@@ -220,7 +220,7 @@ def iou_xyxy(a, b):
 
 
 def evaluate(dets_all, gts_all, thr, min_gt_h=MIN_POS_H):
-    """Greedy one-to-one matching at IoU >= 0.5 (same as phase-5 evaluate_predictions).
+    """Greedy one-to-one matching at IoU >= 0.5 (same as the phase-1 baseline).
     GT people under min_gt_h px are not required, and detections on them are not
     counted as false positives."""
     tp = fp = fn = neg = neg_hit = 0

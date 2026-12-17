@@ -177,7 +177,7 @@ def main() -> int:
                     print(f"JTAG close warning: {exc!r}")
             else:
                 print("The probe connection failed before any flash access.")
-                print("If the board seems stuck, do a Wait Start reset (see README).")
+                print("If the board seems stuck, do a Wait Start reset (see docs/getting_started.md, Troubleshooting).")
 
         if not restart_ok:
             print("Check the board before attempting any further operation.")

@@ -43,9 +43,9 @@ def main():
     ap.add_argument("--mhz", type=float, default=40.0,
                     help="ColibryNPU clock of the firmware (EG_HFCLK_FREQUENCY_MHZ, 40 in app_config.h)")
     ap.add_argument("--readout-ms", type=float, default=69.1,
-                    help="camera readout per frame, measured on the board (docs/POWER.md)")
+                    help="camera readout per frame, measured on the board (docs/power.md)")
     ap.add_argument("--post-ms", type=float, default=5.7,
-                    help="post-processing + tracking per frame, measured on the board (docs/POWER.md)")
+                    help="post-processing + tracking per frame, measured on the board (docs/power.md)")
     ap.add_argument("--out", type=Path, default=ROOT / "results" / "compare_archs")
     args = ap.parse_args()
 
@@ -112,12 +112,12 @@ def main():
     print(note)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.with_suffix(".md").write_text(
-        "# Comparaison des architectures\n\n"
-        "F1 : détection à IoU ≥ 0,5 avec le post-traitement du firmware ; seuil choisi sur COCO val. "
-        "« test » = dataset/ du dépôt (jamais utilisé pour entraîner ni choisir). "
-        f"Énergie et cycles NNPA : estimations du compilateur ColibryNPU ; durée à {args.mhz:g} MHz ; "
-        f"max FPS = 1000 / (lecture caméra {args.readout_ms:g} ms + inférence + post-traitement {args.post_ms:g} ms), "
-        "valeurs mesurées sur la carte (docs/POWER.md), sans recouvrement lecture/inférence.\n\n" + text + "\n" + note + "\n")
+        "# Architecture comparison\n\n"
+        "F1: person detection at IoU >= 0.5 with the firmware post-processing; score threshold chosen on "
+        "COCO val. 'test' = the repository evaluation set dataset/ (never used for training or selection). "
+        f"NNPA energy and cycles: ColibryNPU compiler estimates; latency at {args.mhz:g} MHz; "
+        f"max FPS = 1000 / (camera readout {args.readout_ms:g} ms + inference + post-processing {args.post_ms:g} ms), "
+        "with readout and post-processing measured on the board (docs/power.md), no overlap.\n\n" + text + "\n" + note + "\n")
     args.out.with_suffix(".json").write_text(json.dumps({"budget_uJ": args.budget_uj, "fps": args.fps,
                                                          "choice": pick and pick["run"], "rows": rows}, indent=1))
     print(f"\nwrote {args.out.with_suffix('.md')} and .json")

@@ -1,9 +1,14 @@
-# EdgeGuard low power (stage C) – 2026-12-07
+# Low-power firmware and power measurement
+
+This document describes the cumulative low-power builds (`lp=0..5`), the
+measured per-frame timing, the estimated power budget, the PPK2 measurement
+procedure and battery-life estimates. Bench data were recorded on 2026-12-07.
+**All power figures below are estimates; PPK2 measurements are pending.**
 
 ## Builds
 
 `make all board=EVBTINY lp=N` (N = 0..5, cumulative) or `firmware/build_lp.sh`
-(clean build of every step → `bin/lp/edgeguard_lp<N>.bin`; the SDK does not
+(clean build of every step → `firmware/bin/lp/edgeguard_lp<N>.bin`; the SDK does not
 rebuild when only CFLAGS change). `lp=5` is the full EG_LOW_POWER build.
 `firmware/build_lp.sh 5 uart` → `edgeguard_lp5_uart.bin` with the UART log (bench
 check only, never for current measurements).
@@ -15,7 +20,7 @@ check only, never for current measurements).
 | 2 | No PC link: SPIS DMA off, no preview buffer (19.2 kB), no PC commands, no frame statistics; RTC tick 1 s | 49.0 k / 14.6 k | 16 |
 | 3 | Frame readout waited for in `LOW_POWER_CLOCK_SLOW_MODE` (CPU halted, PLL slowed, as in the vendor example) instead of a 1 ms polling loop | 49.2 k / 18.6 k | 17 |
 | 4 | Adaptive frame rate: 1 fps idle, 4 fps from the first detection (after the background gate) or live non-static track, back to 1 fps after 3 s with nothing; 4 fps until the background is learned | 49.7 k / 18.1 k | 17 |
-| 5 | BLE in bursts: advertise 2 s after each message, then `ADV_STOP`; heartbeat 30 s (Mac receiver: `--heartbeat 30`) | 49.8 k / 17.9 k | 17 |
+| 5 | BLE in bursts: advertise 2 s after each message, then `ADV_STOP`; heartbeat 30 s (receiver: `--heartbeat 30`) | 49.8 k / 17.9 k | 17 |
 
 Present in every build, lp=0 included: deep sleep between frames (PLL off,
 NNPA data buffers shut down by the SDK), sleep during inference, VDD 0.8 V
@@ -136,9 +141,8 @@ recabling.
 1. Build every step: `firmware/build_lp.sh`. Leave the model in flash at
    0x20000 (it does not change).
 2. Flash the step to measure:
-   `python3 ~/colibryNPU_SDK/riscv_runtime/tools/bin_loader/colibry-flashtool.py bin/lp/edgeguard_lpN.bin 0x0 -i spi`
-3. Stop every PC tool that uses the FTDI (uart_log.py, eg_cmd.py), stopping
-   each by its own PID. A running tool keeps driving the UART and SPI lines
+   `uv run python ${COLIBRY_SDK_PATH:-~/colibryNPU_SDK}/riscv_runtime/tools/bin_loader/colibry-flashtool.py firmware/bin/lp/edgeguard_lpN.bin 0x0 -i spi`
+3. Stop every PC tool that uses the FTDI (`live_web.py`, `uart_log.py`, `eg_cmd.py`). A running tool keeps driving the UART and SPI lines
    (see leakage below), and SPIS reads add current.
 
 **Connect:**
@@ -153,8 +157,8 @@ recabling.
    - Leave S1 where the manual sets it for EXT_VBAT.
 7. Enable the PPK2 power output (in Ampere Meter mode the current passes
    through it). Press PWR_OFF once to power the board.
-8. Check the firmware runs without the UART: on the Mac,
-   `python3 edgeguard_ble_web.py` (lp=0..4) or `--heartbeat 30` (lp=5).
+8. Check the firmware runs without the UART: on the PC,
+   `uv run python receiver/edgeguard_ble_web.py` (lp=0..4) or add `--heartbeat 30` (lp=5).
    The page shows "receiving".
 
 **Leakage through the probe's signal lines.** With the probe connected, its
@@ -186,7 +190,7 @@ voltage instead of 3.3 V.
    2.0 V). VOUT goes to **J6 +**, GND to **J6 −**, through a JST ZH 1.5 mm
    lead. **Check the polarity on the board before connecting.**
 4. Enable the output. The board starts without PWR_OFF (that button is on the
-   probe). Check on the Mac page as in step 8.
+   probe). Check on the receiver page as in step 8.
 
 ### Record (nRF Connect Power Profiler, 100 kS/s, both methods)
 
@@ -209,7 +213,7 @@ voltage instead of 3.3 V.
     between steps.
 
 **Afterwards:** put J1 back (method A) or reconnect the probe and put J1 back
-(method B). Flash `bin/lp/edgeguard_lp0.bin` for bench work.
+(method B). Flash `firmware/bin/lp/edgeguard_lp0.bin` for bench work.
 
 **Fill in:**
 
@@ -282,6 +286,6 @@ Plan:
   resolution set in the nRF app (check it).
 - **Payload:** all 8 bytes are used (`MAX_BLE_APP_DATA_LEN` 8). Either
   replace `visible`, or send VBAT in a second message type marked by a
-  different id (e.g. 0x54AD) only on heartbeats. The Mac receiver then shows
+  different id (e.g. 0x54AD) only on heartbeats. The receiver then shows
   battery voltage and, with the PPK2 curve, remaining life.
 

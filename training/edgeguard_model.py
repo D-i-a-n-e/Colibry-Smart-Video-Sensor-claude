@@ -1,10 +1,10 @@
 """EdgeGuard grid detector, NNPA-friendly (Conv2D, DepthwiseConv2D, ReLU, Add only).
 
-Same input/output contract as scripts/model/train_colibry_person_detector.py:
+Input/output contract (shared with training/gpu/models.py and the firmware):
   input  (120, 160, 1) grayscale in [0, 1]
   output (30, 40, 5)   raw logits: objectness, x offset, y offset, width, height
 
-Differences from the phase-5 model (5.5k params):
+Differences from the earlier phase-1 baseline (5.5k params):
   * configurable width (stem / feature channels) and depth,
   * 5x5 depthwise kernels -> receptive field ~135 px instead of ~55 px, so a
     whole standing person (up to the full 120 px image height) is visible to

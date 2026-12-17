@@ -137,13 +137,13 @@ def run_tflite_logits(content, images):
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--keras", type=Path, default=ROOT / "model" / "edgeguard_coco.keras")
-    ap.add_argument("--uint8", type=Path, default=ROOT / "model" / "edgeguard_coco_uint8.tflite",
+    ap.add_argument("--keras", type=Path, default=ROOT / "model" / "legacy" / "edgeguard_coco.keras")
+    ap.add_argument("--uint8", type=Path, default=ROOT / "model" / "legacy" / "edgeguard_coco_uint8.tflite",
                     help="the uint8 per-tensor model compiled for the NNPA (made by export_detector_int8.py)")
     ap.add_argument("--dataset", type=Path, default=EV.DATASET, help="test set (images/, labels/)")
     ap.add_argument("--calib", type=Path, default=Path.home() / "edgeguard_data" / "processed" / "images" / "train",
                     help="calibration images for the per-channel variant: the same as export_detector_int8.py")
-    ap.add_argument("--out", type=Path, default=ROOT / "results" / "compare_formats.json")
+    ap.add_argument("--out", type=Path, default=ROOT / "results" / "legacy" / "compare_formats.json")
     args = ap.parse_args()
 
     import tf_keras as keras

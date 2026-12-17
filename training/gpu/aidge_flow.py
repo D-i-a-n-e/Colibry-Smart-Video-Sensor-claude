@@ -210,7 +210,7 @@ def main():
             aidge_export_colibry = None
             report["export"] = "aidge_export_colibry not installed"
             print("      aidge_export_colibry is not installed: install it from the ASYGN GitLab repository "
-                  "(see README), then run this script again. Everything else above is valid.")
+                  "(see training/gpu/README.md), then run this script again. Everything else above is valid.")
         if aidge_export_colibry:
             x0, _ = batches(next(iter(sets.values()))[0][:1], quantized=True)
             inp = aidge_core.Tensor(x0[0][:1])

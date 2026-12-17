@@ -5,12 +5,10 @@ The nRF52832 on the Tiny Evalboard advertises as "ColibryNPU" and puts the
 8 bytes sent by the firmware into its advertising data:
     id(2, 0x54AC little-endian) seq(1) in(2) out(2) visible(1)
 
-    pip install bleak
-    python receiver/ble_receiver.py            # prints counts as they change
-    python receiver/ble_receiver.py --raw      # also dumps raw advertising data
+    uv run python receiver/ble_receiver.py          # prints counts as they change
+    uv run python receiver/ble_receiver.py --raw    # also dumps raw advertising data
 
-Works on macOS directly (run it on the Mac, not inside the VM, since UTM VMs
-usually have no Bluetooth).
+Run it on a host with a Bluetooth adapter (virtual machines usually have none).
 """
 import argparse
 import asyncio

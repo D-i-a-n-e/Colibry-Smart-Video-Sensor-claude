@@ -38,7 +38,7 @@ the UART log and the board's detections/counters to dataset/clips/<place>_<time>
 (it resets the counts first). Annotate the crossings with
 tools/annotate_clip.py, then score the board with tools/clip_report.py.
 
-Run from the project root, board running the 'run' firmware (README, step 5):
+Run from the project root, board running the 'run' firmware (docs/getting_started.md, section 6):
     uv run python tools/live_web.py
 then open http://127.0.0.1:8000 . Ctrl+C stops it and lets the board run freely.
 --host 0.0.0.0 opens the page to other machines (e.g. when it runs in a VM).
@@ -256,7 +256,7 @@ def spis_loop(args):
     try:
         spis_stream(args)
     except Exception as exc:  # noqa: BLE001  (show it on the page)
-        S.spis_status = f"SPIS error: {type(exc).__name__}: {exc} (board visible? udev rules, README step 1)"
+        S.spis_status = f"SPIS error: {type(exc).__name__}: {exc} (board visible? udev rules, docs/getting_started.md section 2)"
         print(S.spis_status)
 
 

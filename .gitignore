@@ -1,22 +1,28 @@
 # Python
 .venv/
+.venv-*/
 venv/
 __pycache__/
 *.py[cod]
 
-# OS / éditeur
+# OS / editor
 .DS_Store
 
-# Sorties de compilation du firmware et des tests sur PC
+# Firmware build outputs and host test binaries
 firmware/build/
 firmware/bin/
 firmware/test/test_postproc
 firmware/test/test_bg
+firmware/test/eval_detect
+firmware/test/replay_clip
+firmware/test/sim_sequence
 
-# Sorties locales (entraînement, sessions, journaux, sauvegardes de la flash)
+# Local outputs (training runs, capture sessions, logs, flash backups)
 runs/
 sessions/
 *.log
 flash_*.bin
 calib_frame.png
-firmware/test/eval_detect
+
+# BLE receiver log (default --log output)
+receiver/edgeguard_ble_log.csv

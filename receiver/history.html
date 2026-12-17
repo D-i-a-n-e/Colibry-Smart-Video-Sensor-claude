@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdgeGuard message history</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --mute:#6b7280; --line:#e3e6ea;
+          --in:#1f7a4d; --out:#b4441f; --ok:#1f7a4d; --warn:#b07d00; --bad:#b4441f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171b; --card:#1d2126; --ink:#e8eaed; --mute:#9aa1aa; --line:#2c3138;
+            --in:#5cc98f; --out:#f08a63; --ok:#5cc98f; --warn:#e0b341; --bad:#f08a63; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+         background:var(--bg); color:var(--ink); }
+  main { max-width:760px; margin:0 auto; padding:24px 16px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+  h1 { font-size:20px; margin:0; font-weight:600; }
+  .pill { padding:4px 10px; border-radius:999px; font-size:13px; font-weight:600; border:1px solid currentColor; }
+  .ok { color:var(--ok); } .waiting { color:var(--warn); } .stale { color:var(--bad); }
+  .big { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .label { color:var(--mute); font-size:13px; text-transform:uppercase; letter-spacing:.04em; }
+  .num { font-size:72px; font-weight:700; line-height:1.05; font-variant-numeric:tabular-nums; }
+  #in { color:var(--in); } #out { color:var(--out); }
+  .flash { animation:flash 1.2s ease-out; }
+  @keyframes flash { from { background:color-mix(in srgb, currentColor 18%, var(--card)); } to { background:var(--card); } }
+  .small { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-top:12px; }
+  .small .num { font-size:28px; }
+  .meta { margin-top:12px; color:var(--mute); font-size:13px; font-variant-numeric:tabular-nums; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:14px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--mute); font-weight:500; font-size:12px; text-transform:uppercase; }
+  h2 { font-size:15px; margin:20px 0 8px; font-weight:600; }
+  @media (max-width:520px) { .small { grid-template-columns:1fr 1fr; } .num { font-size:56px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>EdgeGuard people counter</h1>
+    <span id="link" class="pill waiting">waiting for board</span>
+  </header>
+
+  <div class="big">
+    <div class="card"><div class="label">In</div><div id="in" class="num">–</div></div>
+    <div class="card"><div class="label">Out</div><div id="out" class="num">–</div></div>
+  </div>
+  <div class="small">
+    <div class="card"><div class="label">Total</div><div id="total" class="num">–</div></div>
+    <div class="card"><div class="label">In − out</div><div id="inside" class="num">–</div></div>
+    <div class="card"><div class="label">Visible</div><div id="visible" class="num">–</div></div>
+    <div class="card"><div class="label">Last msg</div><div id="age" class="num">–</div></div>
+  </div>
+  <div class="meta" id="meta"></div>
+
+  <h2>History</h2>
+  <div class="card"><svg id="chart" viewBox="0 0 700 180" width="100%" height="180"></svg>
+    <div class="meta"><span style="color:var(--in)">■ in</span> · <span style="color:var(--out)">■ out</span> ·
+      <span style="color:var(--warn)">■ visible (people in view when the message was sent)</span></div></div>
+
+  <h2>Changes</h2>
+  <table>
+    <thead><tr><th>Time</th><th>Event</th><th>In</th><th>Out</th><th>Seq</th><th>RSSI</th></tr></thead>
+    <tbody id="events"><tr><td colspan="6">No changes yet.</td></tr></tbody>
+  </table>
+
+  <h2>All messages <a href="/api/frames.csv" download="edgeguard_ble_frames.csv" style="font-size:13px;font-weight:400">download CSV</a></h2>
+  <p class="meta">Every distinct message (boot, crossing, reset, heartbeat), newest first. The board sends
+    one when it starts, on each counted crossing, on a reset and as a heartbeat; "visible" is the number of
+    people in view at that moment only.</p>
+  <table>
+    <thead><tr><th>Time</th><th>Type</th><th>Seq</th><th>In</th><th>Out</th><th>Visible</th><th>Δt</th><th>Lost</th><th>RSSI</th><th>Raw bytes</th></tr></thead>
+    <tbody id="frames"><tr><td colspan="10">No message yet.</td></tr></tbody>
+  </table>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let prev = {};
+const fmtTime = t => new Date(t * 1000).toLocaleTimeString();
+const LINK = { ok: "receiving", waiting: "waiting for board", stale: "no heartbeat" };
+
+function set(id, v) {
+  const el = $(id), s = String(v);
+  if (el.textContent !== s) {
+    el.textContent = s;
+    if (prev[id] !== undefined && (id === "in" || id === "out")) {
+      el.parentElement.classList.remove("flash"); void el.offsetWidth;
+      el.parentElement.classList.add("flash");
+    }
+    prev[id] = s;
+  }
+}
+
+function describe(e) {
+  if (e.kind === "first") return "first message";
+  if (e.kind === "boot") return "board started";
+  if (e.kind === "reset") return "count reset";
+  if (e.kind === "restart") return "board restarted";
+  const parts = [];
+  if (e.d_in) parts.push((e.d_in > 0 ? "+" : "") + e.d_in + " in");
+  if (e.d_out) parts.push((e.d_out > 0 ? "+" : "") + e.d_out + " out");
+  return parts.join(", ") || e.kind;
+}
+
+async function poll() {
+  try {
+    const s = await (await fetch("/api/state", { cache: "no-store" })).json();
+    const has = s.seq !== null;
+    set("in", has ? s.in : "–"); set("out", has ? s.out : "–");
+    set("total", has ? s.total : "–"); set("inside", has ? s.inside : "–");
+    set("visible", has ? s.visible : "–");
+    set("age", s.age === null ? "–" : Math.round(s.age) + " s");
+    const l = $("link"); l.className = "pill " + s.link; l.textContent = LINK[s.link];
+    const avg = s.gaps.length ? (s.gaps.reduce((a, b) => a + b, 0) / s.gaps.length).toFixed(1) + " s" : "–";
+    $("meta").textContent = has
+      ? `seq ${s.seq} · RSSI ${s.rssi} dBm · ${s.msgs} messages (${s.seq_gaps} missed, ${s.boots} restarts) · `
+        + `avg gap ${avg} · heartbeat ${s.heartbeat_s} s · ${s.address}`
+      : "Scanning… make sure the board is powered and running.";
+    $("events").innerHTML = s.events.length ? s.events.map(e =>
+      `<tr><td>${fmtTime(e.t)}</td><td>${describe(e)}</td><td>${e.in}</td><td>${e.out}</td>`
+      + `<td>${e.seq}</td><td>${e.rssi}</td></tr>`).join("")
+      : '<tr><td colspan="6">No changes yet.</td></tr>';
+    const KIND = { first: "first", boot: "boot", change: "crossing", reset: "reset", restart: "restart", heartbeat: "heartbeat" };
+    $("frames").innerHTML = s.frames.length ? s.frames.map(f =>
+      `<tr><td>${fmtTime(f.t)}</td><td>${KIND[f.kind] || f.kind}</td><td>${f.seq}</td><td>${f.in}</td><td>${f.out}</td>`
+      + `<td>${f.visible}</td><td>${f.dt === null ? "–" : f.dt + " s"}</td><td>${f.missed || ""}</td><td>${f.rssi}</td>`
+      + `<td><code>${f.raw}</code></td></tr>`).join("")
+      : '<tr><td colspan="10">No message yet.</td></tr>';
+    drawChart(s.history, s.now);
+  } catch (err) {
+    const l = $("link"); l.className = "pill stale"; l.textContent = "receiver stopped";
+  }
+}
+function drawChart(h, now) {
+  const svg = $("chart"), W = 700, H = 180, P = 28;
+  if (!h.length) { svg.innerHTML = ""; return; }
+  const t0 = Math.min(h[0][0], now - 60), t1 = now;
+  const ymax = Math.max(1, ...h.map(r => Math.max(r[1], r[2], r[3])));
+  const X = t => P + (W - 2 * P) * (t - t0) / Math.max(t1 - t0, 1);
+  const Y = v => H - P + 4 - (H - 2 * P) * v / ymax;
+  const step = k => {                       // values hold until the next message
+    let d = "";
+    h.forEach((r, i) => { d += (i ? `H${X(r[0])}V${Y(r[k])}` : `M${X(r[0])},${Y(r[k])}`); });
+    return d + `H${X(t1)}`;
+  };
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v);
+  const mins = Math.round((t1 - t0) / 60);
+  svg.innerHTML =
+    `<line x1="${P}" y1="${Y(0)}" x2="${W - P}" y2="${Y(0)}" stroke="${css("--line")}"/>`
+    + `<text x="2" y="${Y(ymax) + 4}" font-size="11" fill="${css("--mute")}">${ymax}</text>`
+    + `<text x="2" y="${Y(0) + 4}" font-size="11" fill="${css("--mute")}">0</text>`
+    + `<text x="${W - P}" y="${H - 4}" font-size="11" text-anchor="end" fill="${css("--mute")}">now</text>`
+    + `<text x="${P}" y="${H - 4}" font-size="11" fill="${css("--mute")}">${mins ? mins + " min ago" : "start"}</text>`
+    + [[1, "--in"], [2, "--out"], [3, "--warn"]].map(([k, c]) =>
+        `<path d="${step(k)}" fill="none" stroke="${css(c)}" stroke-width="2"/>`).join("");
+}
+
+poll(); setInterval(poll, 500);
+</script>
+</body>
+</html>

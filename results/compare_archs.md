@@ -1,6 +1,6 @@
-# Comparaison des architectures
+# Architecture comparison
 
-F1 : détection à IoU ≥ 0,5 avec le post-traitement du firmware ; seuil choisi sur COCO val. « test » = dataset/ du dépôt (jamais utilisé pour entraîner ni choisir). Énergie et cycles NNPA : estimations du compilateur ColibryNPU ; durée à 40 MHz ; max FPS = 1000 / (lecture caméra 69.1 ms + inférence + post-traitement 5.7 ms), valeurs mesurées sur la carte (docs/POWER.md), sans recouvrement lecture/inférence.
+F1: person detection at IoU >= 0.5 with the firmware post-processing; score threshold chosen on COCO val. 'test' = the repository evaluation set dataset/ (never used for training or selection). NNPA energy and cycles: ColibryNPU compiler estimates; latency at 40 MHz; max FPS = 1000 / (camera readout 69.1 ms + inference + post-processing 5.7 ms), with readout and post-processing measured on the board (docs/power.md), no overlap.
 
 | run | params | M MAC | uJ/inf | mW@10fps | NNPA ms@40MHz | max FPS | COCO val F1 | thr | test F1 | test exact | test ±1 | test MAE | Aidge PTQ test F1 | uint8 TFLite test F1 | Pareto |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

@@ -35,7 +35,7 @@ counted in 'missing'). Options:
   --images-only   clips recorded faster than the PC could follow: replay only
                   the recorded images, at their measured rate (fair between
                   models, but not the board's frame rate; no replay check).
-Report: results/clips_replay.json.
+Report: results/clips/replay.json.
 """
 import argparse
 import json
@@ -82,8 +82,8 @@ def arch_threshold(arch):
 def default_models():
     dep = deployed_model()
     cand = [(f"{dep.stem.replace('_uint8', '')} (deployed)", dep, app_threshold()),
-            ("edgeguard_v2 (old)", ROOT / "model" / "edgeguard_v2_uint8.tflite", 0.5),
-            ("edgeguard_coco", ROOT / "model" / "edgeguard_coco_uint8.tflite", 0.5),
+            ("edgeguard_v2 (old)", ROOT / "model" / "legacy" / "edgeguard_v2_uint8.tflite", 0.5),
+            ("edgeguard_coco", ROOT / "model" / "legacy" / "edgeguard_coco_uint8.tflite", 0.5),
             ("eg_s", ROOT / "results" / "archs" / "eg_s" / "eg_s_uint8.tflite", arch_threshold("eg_s"))]
     seen, out = set(), []
     for name, p, thr in cand:
@@ -226,7 +226,7 @@ def main():
     ap.add_argument("--adaptive", action="store_true", help="simulate the lp>=4 adaptive frame rate")
     ap.add_argument("--images-only", action="store_true",
                     help="replay only the recorded images, at their measured rate")
-    ap.add_argument("--out", type=Path, default=ROOT / "results" / "clips_replay.json")
+    ap.add_argument("--out", type=Path, default=ROOT / "results" / "clips" / "replay.json")
     args = ap.parse_args()
 
     models = [parse_model(m) for m in args.model] or default_models()

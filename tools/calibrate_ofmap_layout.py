@@ -2,7 +2,7 @@
 """Verify on-board inference and find the NNPA output memory layout.
 
 1. Build and run the firmware with `make all board=EVBTINY mode=calibrate`,
-   capturing UART to a log (see README). The firmware grabs one camera frame,
+   capturing UART to a log (see docs/getting_started.md). The firmware grabs one camera frame,
    runs the NNPA, and dumps the raw NNPA input and output memory.
 2. Run:
      python tools/calibrate_ofmap_layout.py uart_calib.log model/edgeguard_v3_uint8.tflite

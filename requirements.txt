@@ -1,13 +1,14 @@
-# Python 3.12 (TensorFlow 2.18 ne fonctionne pas avec Python 3.13) ; installation : uv venv --python 3.12 && uv pip install -r requirements.txt
+# Python 3.12 (TensorFlow 2.18 does not support Python 3.13).
+#   uv venv --python 3.12 && uv pip install -r requirements.txt
 numpy
 pillow
-# Entraînement, export et vérification du modèle (training/, tools/calibrate_ofmap_layout.py)
+# Model training, export and verification (training/, tools/calibrate_ofmap_layout.py)
 tensorflow==2.18.1
 tf_keras==2.18.0
-# Compilateur ColibryNPU (commande nnpa-compiler, testé avec la version 0.2.1)
+# ColibryNPU compiler (nnpa-compiler command, tested with 0.2.1)
 colibry-npu
-# Accès à la carte par la ColibryProbe (outils du SDK et tools/)
+# Board access through the ColibryProbe (SDK loaders and tools/)
 pyftdi>=0.57.2
 pyserial
-# Récepteur BLE (receiver/)
+# BLE receiver (receiver/)
 bleak

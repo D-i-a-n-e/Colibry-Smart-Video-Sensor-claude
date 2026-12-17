@@ -20,7 +20,7 @@ Metrics (per clip and in total):
 --replay k=v,...  re-runs the firmware tracker (Python copy, tools/walk_report.py)
 on the boxes the board logged, with changed settings, to tune counting without
 reflashing (keys: those of walk_report.py BOARD).
-Report: results/clips_report.json.
+Report: results/clips/board.json.
 """
 import argparse
 import json
@@ -147,7 +147,7 @@ def main():
     ap.add_argument("--tol", type=float, default=2.0, help="time tolerance to match a crossing (s)")
     ap.add_argument("--all", action="store_true", help="also score clips whose annotation is not 'done'")
     ap.add_argument("--replay", action="append", default=[], help="k=v,... tracker settings to replay")
-    ap.add_argument("--out", type=Path, default=ROOT / "results" / "clips_report.json")
+    ap.add_argument("--out", type=Path, default=ROOT / "results" / "clips" / "board.json")
     args = ap.parse_args()
 
     dirs = []

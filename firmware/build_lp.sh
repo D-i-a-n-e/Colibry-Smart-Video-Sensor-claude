@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the low-power steps as separate images (docs/POWER.md).
+# Build the low-power steps as separate images (docs/power.md).
 #   ./build_lp.sh            # lp=0..5 -> bin/lp/edgeguard_lp<N>.bin
 #   ./build_lp.sh 5 uart     # one step with the UART log -> edgeguard_lp5_uart.bin
 # A clean build each time: the SDK does not rebuild when only CFLAGS change.

@@ -2,7 +2,7 @@
 
 Stage C is committed and pushed (`0db40cc`), and the low-power build works on
 the board. The current figures are still estimates: the PPK2 measurement is
-still to run, with the procedure in [POWER.md](POWER.md).
+still to run, with the procedure in [power.md](../power.md).
 
 **STATUS:** stage B is noted as verified (in 3 / out 2) in
 `docs/STATUS_2026-12-07.md`, now the newest STATUS file.
@@ -24,7 +24,7 @@ Deep sleep between frames was already in every build. The estimates use the
 measured times per frame (readout 69 ms, inference 32 ms, post-processing
 5.7 ms). The sleep current, the readout current and the camera are
 assumptions (the camera uses a sibling sensor's figures), so they rest on the
-PPK2 numbers. The full model and its parameters are in [POWER.md](POWER.md).
+PPK2 numbers. The full model and its parameters are in [power.md](../power.md).
 
 **Board check of lp=5 (with the UART log on):**
 - The frame rate went from 1 to 4 fps when the walker came in.
@@ -59,7 +59,7 @@ Sources:
 ## PPK2 measurement procedure
 
 The procedure is kept in one place:
-[POWER.md → PPK2 measurement procedure](POWER.md#ppk2-measurement-procedure).
+[POWER.md → PPK2 measurement procedure](../power.md#ppk2-measurement-procedure).
 - **Method A (main):** PPK2 Ampere Meter in series on jumper J1, probe
   connected, with a check for leakage through the probe's signal lines.
 - **Method B:** battery only, probe unplugged, PPK2 Source Meter on J6.

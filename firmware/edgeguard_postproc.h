@@ -22,7 +22,7 @@ extern "C" {
 #endif
 
 /* ------------------------------------------------------------------------- */
-/* Model contract (must match train_colibry_person_detector.py)              */
+/* Model contract (must match training/gpu/models.py and model_params.h)   */
 /* ------------------------------------------------------------------------- */
 #define EG_IMG_W          160
 #define EG_IMG_H          120

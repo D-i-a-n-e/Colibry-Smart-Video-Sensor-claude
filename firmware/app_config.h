@@ -144,7 +144,7 @@
 /* ---- Low-power mode (stage C) ------------------------------------------
  * make all lp=N  (N = 0..5, cumulative; lp=5 is the full EG_LOW_POWER build).
  * Each step is a separate build so the PPK2 can measure what it saves
- * (docs/POWER.md).
+ * (docs/power.md).
  *   0  bench firmware: UART log, PC preview, 8 fps, BLE 300 ms continuous
  *   1  quiet: printf compiled out (uart_printf=0, UART clock off), no LED
  *   2  no PC link: SPIS DMA off, no preview buffer (19.2 kB), no PC commands,

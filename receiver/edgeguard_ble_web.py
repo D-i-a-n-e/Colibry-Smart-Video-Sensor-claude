@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EdgeGuard BLE receiver for the Mac: people in/out on a local web page.
+"""EdgeGuard BLE receiver: people in/out counts on a local web page.
 
 The nRF52832 on the Colibry Tiny Evalboard advertises as "ColibryNPU" with
 manufacturer data (company 0xABAA) carrying the 8 bytes the firmware sends:
@@ -13,12 +13,14 @@ the same message as "EG_BLE <why> seq=.. in=.. out=.. visible=..".
 Every message has a new seq, so this script counts a message once even though
 the nRF repeats the same advertisement every advertising interval.
 
-    python3 edgeguard_ble_web.py            # scan + page at http://127.0.0.1:8080
-    python3 edgeguard_ble_web.py --demo     # no Bluetooth: fake counts (page test)
-    python3 edgeguard_ble_web.py --raw      # also print every advertisement seen
+    uv run python receiver/edgeguard_ble_web.py          # scan + page at http://127.0.0.1:8080
+                                                         # (all messages, chart, CSV: /history)
+    uv run python receiver/edgeguard_ble_web.py --demo   # no Bluetooth: simulated counts
+    uv run python receiver/edgeguard_ble_web.py --raw    # also print every advertisement seen
 
-Needs only python3 + bleak. First run: macOS asks to allow Bluetooth for the
-terminal app (System Settings > Privacy & Security > Bluetooth).
+Needs Python 3 and bleak (Linux, macOS or Windows). On macOS the first run asks
+to allow Bluetooth for the terminal application
+(System Settings > Privacy & Security > Bluetooth).
 """
 import argparse
 import asyncio
@@ -140,7 +142,7 @@ class State:
                     "now": now}
 
 
-def make_handler(state, page):
+def make_handler(state, page, history_page):
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             if self.path.startswith("/api/state"):
@@ -156,6 +158,8 @@ def make_handler(state, page):
                 body, ctype = ("\n".join(lines) + "\n").encode(), "text/csv; charset=utf-8"
             elif self.path in ("/", "/index.html"):
                 body, ctype = page, "text/html; charset=utf-8"
+            elif self.path in ("/history", "/history.html"):
+                body, ctype = history_page, "text/html; charset=utf-8"
             else:
                 self.send_error(404)
                 return
@@ -239,9 +243,12 @@ def main():
     state = State(args.heartbeat, args.log or None)
     with open(os.path.join(HERE, "index.html"), "rb") as f:
         page = f.read()
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(state, page))
+    with open(os.path.join(HERE, "history.html"), "rb") as f:
+        history_page = f.read()
+    server = ThreadingHTTPServer((args.host, args.port), make_handler(state, page, history_page))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    print(f"Page: http://127.0.0.1:{args.port}   (Ctrl+C to stop)", flush=True)
+    print(f"Page: http://127.0.0.1:{args.port}   message history: http://127.0.0.1:{args.port}/history"
+          "   (Ctrl+C to stop)", flush=True)
     if args.log:
         print(f"Log:  {args.log}", flush=True)
     try:
