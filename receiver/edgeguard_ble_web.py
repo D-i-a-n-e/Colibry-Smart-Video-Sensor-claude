@@ -46,7 +46,7 @@ def decode(manufacturer_data):
     data = bytes(data)
     if struct.unpack_from("<H", data, 0)[0] != DEMO_ID:
         return None
-    return struct.unpack_from("<BHHB", data, 2)
+    return struct.unpack_from("<BHHB", data, 2) + (data.hex(" "),)
 
 
 class State:
@@ -64,6 +64,8 @@ class State:
         self.seq_gaps = 0             # messages missed between two received ones
         self.gaps = []                # recent gaps between messages, s
         self.events = []              # newest first
+        self.frames = []              # every distinct message (heartbeats too), newest first
+        self.boots = 0                # board restarts seen (seq back to 0 with 0/0)
         self.log_path = log_path
         if log_path:
             new = not os.path.exists(log_path)
@@ -74,7 +76,7 @@ class State:
         else:
             self.log = None
 
-    def update(self, seq, cin, cout, vis, rssi, address):
+    def update(self, seq, cin, cout, vis, rssi, address, raw=""):
         now = time.time()
         with self.lock:
             self.adv_seen += 1
@@ -84,17 +86,24 @@ class State:
             kind = "heartbeat"
             if self.seq is None:
                 kind = "first"
+            elif seq == 0 and cin == 0 and cout == 0:
+                kind = "boot"                 # firmware starts at seq 0 with 0/0
+                self.boots += 1
             elif (cin, cout) != (self.cin, self.cout):
                 if cin + cout < self.cin + self.cout:
                     kind = "reset" if cin + cout == 0 else "restart"
                 else:
                     kind = "change"
-            if self.seq is not None:
+            dt = None
+            missed = 0
+            if self.seq is not None and kind != "boot":
                 gap = (seq - self.seq - 1) & 0xFF
                 if gap < 128:
                     self.seq_gaps += gap
-                if self.last_msg:
-                    self.gaps = (self.gaps + [round(now - self.last_msg, 1)])[-20:]
+                    missed = gap
+            if self.last_msg:
+                dt = round(now - self.last_msg, 1)
+                self.gaps = (self.gaps + [dt])[-20:]
             d_in, d_out = cin - self.cin, cout - self.cout
             self.seq, self.cin, self.cout, self.visible = seq, cin, cout, vis
             self.last_msg = now
@@ -103,6 +112,7 @@ class State:
                   "rssi": rssi, "kind": kind, "d_in": d_in, "d_out": d_out}
             if kind != "heartbeat":
                 self.events = ([ev] + self.events)[:50]
+            self.frames = ([dict(ev, raw=raw, dt=dt, missed=missed)] + self.frames)[:2000]
             if self.log:
                 self.log.writerow([time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)),
                                    seq, cin, cout, vis, rssi, kind])
@@ -124,6 +134,8 @@ class State:
                     "seq": self.seq, "rssi": self.rssi, "address": self.address,
                     "age": age, "link": link, "msgs": self.msgs, "adv_seen": self.adv_seen,
                     "seq_gaps": self.seq_gaps, "gaps": self.gaps, "events": self.events,
+                    "frames": self.frames[:200], "boots": self.boots,
+                    "history": [[f["t"], f["in"], f["out"], f["visible"]] for f in self.frames[::-1]],
                     "heartbeat_s": self.heartbeat_s, "uptime": now - self.started,
                     "now": now}
 
@@ -134,6 +146,14 @@ def make_handler(state, page):
             if self.path.startswith("/api/state"):
                 body = json.dumps(state.snapshot()).encode()
                 ctype = "application/json"
+            elif self.path.startswith("/api/frames.csv"):
+                with state.lock:
+                    rows = state.frames[::-1]
+                lines = ["time,seq,in,out,visible,kind,rssi,seconds_since_previous,missed_before,raw"]
+                lines += [f'{time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(f["t"]))},{f["seq"]},{f["in"]},'
+                          f'{f["out"]},{f["visible"]},{f["kind"]},{f["rssi"]},{f["dt"] if f["dt"] is not None else ""},'
+                          f'{f["missed"]},{f["raw"]}' for f in rows]
+                body, ctype = ("\n".join(lines) + "\n").encode(), "text/csv; charset=utf-8"
             elif self.path in ("/", "/index.html"):
                 body, ctype = page, "text/html; charset=utf-8"
             else:
@@ -168,7 +188,7 @@ async def scan(state, raw):
         p = decode(adv.manufacturer_data)
         if p is None:
             return
-        ev = state.update(*p, adv.rssi, device.address)
+        ev = state.update(*p[:4], adv.rssi, device.address, p[4])
         if ev:
             print_event(ev)
 
@@ -181,7 +201,7 @@ async def scan(state, raw):
 async def demo(state):
     """Fake board: heartbeat every HEARTBEAT_S, random crossings."""
     seq, cin, cout = 0, 0, 0
-    ev = state.update(seq, cin, cout, 0, -60, "DEMO")
+    ev = state.update(seq, cin, cout, 0, -60, "DEMO", "ac 54 00 00 00 00 00 00")
     print_event(ev)
     next_hb = time.time() + state.heartbeat_s
     while True:
@@ -194,7 +214,9 @@ async def demo(state):
                 cout += 1
         if crossed or time.time() >= next_hb:
             seq = (seq + 1) & 0xFF
-            ev = state.update(seq, cin, cout, int(crossed), random.randint(-75, -50), "DEMO")
+            vis = int(crossed) + (random.random() < 0.2)
+            raw = bytes([0xAC, 0x54, seq, cin & 255, cin >> 8, cout & 255, cout >> 8, vis]).hex(" ")
+            ev = state.update(seq, cin, cout, vis, random.randint(-75, -50), "DEMO", raw)
             if ev:
                 print_event(ev)
             next_hb = time.time() + state.heartbeat_s

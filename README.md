@@ -382,6 +382,10 @@ uv run python receiver/edgeguard_ble_web.py --demo   # test de la page sans cart
 uv run python receiver/edgeguard_ble_web.py          # page sur http://127.0.0.1:8080
 uv run python receiver/ble_receiver.py               # ou affichage dans le terminal
 ```
+La page affiche les compteurs, le nombre de personnes visibles, une courbe de l'historique,
+toutes les trames reçues (démarrage, passage, remise à zéro, message périodique, avec les
+octets bruts, l'écart entre messages et les messages perdus) et un export CSV. Elle
+reconnaît un redémarrage de la carte (numéro de message revenu à 0 avec 0/0).
 Trame (8 octets après l'identifiant constructeur `0xABAA`, petit-boutiste) :
 `0xAC 0x54 | seq | entrées (u16) | sorties (u16) | visibles (u8)`.
 Envoyée au démarrage, à chaque passage, à la remise à zéro et toutes les 10 s.
