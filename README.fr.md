@@ -1,0 +1,156 @@
+# EdgeGuard — Compteur d'entrées et de sorties de personnes sur ColibryNPU
+
+[![Tests](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor/actions/workflows/tests.yml/badge.svg)](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor/actions/workflows/tests.yml)
+
+[English](README.md) · **Français**
+
+EdgeGuard est un capteur vidéo intelligent qui compte les personnes qui entrent
+dans un passage et qui en sortent. Il fonctionne entièrement sur la carte
+**ColibryNPU EvalboardTiny** d'ASYGN (caméra PAG7920LT, accélérateur neuronal
+NNPA, cœur RISC-V, radio BLE nRF52832) : la carte détecte les personnes avec un
+réseau de neurones exécuté sur le NNPA, les suit d'une image à l'autre, compte
+celles qui franchissent une ligne virtuelle dans chaque sens et diffuse les
+compteurs en Bluetooth Low Energy. Aucune image ne quitte la carte.
+
+Projet réalisé dans le cadre de l'**AIDGE Challenge 2026, phase 2**.
+
+```
+Caméra PAG7920LT, 160×120 niveaux de gris
+   │  CAMIF → ISP → mémoire du NNPA (DMA)
+   ▼
+NNPA  détecteur de personnes (16 k paramètres, uint8)   31,7 ms, 68,7 µJ / inférence
+   │  grille 30×40×5 : présence, x, y, l, h
+   ▼
+RISC-V  seuil → NMS → filtre de fond → suivi → franchissement de ligne   5,7 ms
+   │
+   ├─ annonce BLE : entrées / sorties / personnes visibles  (nRF52832)
+   └─ journal UART + LED USER (versions de mise au point)
+```
+
+## Principaux résultats
+
+| Critère | Résultat | Palier du challenge |
+|---|---|---|
+| Détection, images de test du projet (111 images, 211 personnes, IoU ≥ 0,5) | F1 **0,831** (précision 0,920, rappel 0,758) avec le modèle uint8 déployé et le post-traitement du firmware | > 0,80 |
+| Comptage des entrées/sorties sur la carte (96 clips annotés, 189 passages) | F1 des passages **0,877**, exactitude du comptage **0,873**, 76 clips exacts sur 96 | > 0,80 |
+| Cadence | 8 img/s sur la carte (firmware de mise au point, 7,88 img/s mesurées) ; 9,4 img/s au maximum avec le temps de lecture caméra mesuré | > 5 img/s |
+| Consommation (estimée, mesure PPK2 à réaliser) | 1,33 mW à 8 img/s (mise au point) ; 0,19 mW au repos et ≈ 0,21 mW en usage typique avec le firmware basse consommation (1 img/s au repos, 4 img/s en présence de personnes) | < 2 mW |
+| Ressources du NNPA | 18 ko de configuration, 10 tampons mémoire sur 40 (160 ko sur 640 ko), 1,27 M cycles | tient en mémoire |
+| Quantification | F1 FP32 0,822 → PTQ 8 bits Aidge 0,826 → uint8 TFLite / NNPA 0,831 ; inférence sur la carte identique au bit près à TFLite | sans perte |
+
+Détails : [modèle](docs/model.md) · [évaluation](docs/evaluation.md) ·
+[consommation](docs/power.md) (documentation technique en anglais).
+
+## Exigences du sujet
+
+| Exigence | Réalisation | Référence |
+|---|---|---|
+| Entraînement FP32 | entraînement PyTorch sur COCO 2017 complet converti en 160×120 niveaux de gris (41 254 images, 150 époques), 8 architectures comparées | [`training/gpu/`](training/gpu/README.md) |
+| Quantification 8 bits avec Aidge et export | PTQ Aidge (8 bits par tenseur, écrêtage MSE) et export `aidge_export_colibry` ; route TFLite uint8 par tenseur + `nnpa-compiler` pour le fichier déployé | [`docs/model.md` §5](docs/model.md#5-quantization-and-export) |
+| Précision proche du FP32 | F1 de test : FP32 0,822 / PTQ Aidge 0,826 / uint8 0,831 | [`docs/model.md` §6](docs/model.md#6-fp32--quantized--nnpa-comparison) |
+| Mémoire (poids + activations ≤ 640 ko), cycles, énergie par inférence | 160 ko, 1 269 976 cycles, 68,7 µJ (compilateur) | [`docs/model.md` §7](docs/model.md#7-nnpa-resources-compiler-estimates) |
+| Sorties du modèle : classe, score, boîte englobante | score de présence d'une personne + boîte par cellule de la grille, décodés sur le RISC-V | [`docs/model.md` §1](docs/model.md#1-model-contract) |
+| Chaîne firmware : acquisition → inférence → post-traitement → BLE | caméra/ISP → NNPA → seuil, NMS, suivi, franchissement de ligne, comptage → annonce nRF52832 | [`docs/firmware.md`](docs/firmware.md) |
+| Mise en veille du RISC-V entre les inférences | veille profonde entre les images, veille pendant l'inférence, cadence adaptative, BLE par rafales | [`docs/firmware.md` §6](docs/firmware.md#6-low-power-levels-make--lpn), [`docs/power.md`](docs/power.md) |
+| Jeu de données, graphe du réseau, séquencement | images fixes et clips filmés par la carte ; graphe ONNX ; machine à états par image | [`dataset/`](dataset/README.md), [`docs/model.md` §2](docs/model.md#2-network-graph-eg_v2-deployed-as-edgeguard_v3), [`docs/firmware.md` §2](docs/firmware.md#2-frame-sequencing) |
+
+### Avancement de la feuille de route
+
+| Étape | État |
+|---|---|
+| 1. Exemple du SDK fonctionnel | fait |
+| 2. Flux d'images vers le PC, enrichissement du jeu de données | fait : visualisation en direct et enregistreur de clips (`tools/live_web.py`), 96 clips annotés filmés par la carte |
+| 3. Modèle déployé en flash | fait : `model/edgeguard_v3_uint8.tflite.nnpa` à `0x20000`, inférence sur la carte vérifiée identique au bit près |
+| 4. Post-traitement validé par UART / LED USER | fait : tests unitaires, tests de passage, évaluation sur clips |
+| 5. Compteur BLE reçu sur le PC | fait : récepteur web avec historique des messages (`receiver/`) |
+| 6. Mesure de consommation au PPK2 | procédure et estimations prêtes ([`docs/power.md`](docs/power.md)) ; mesure à réaliser |
+
+## Organisation du dépôt
+
+| Chemin | Contenu |
+|---|---|
+| [`firmware/`](firmware) | firmware de la carte (C) : boucle principale, post-traitement, modèle de fond, configuration, versions basse consommation, tests unitaires sur PC |
+| [`model/`](model/README.md) | modèle déployé (`.tflite` et `.nnpa` compilé), anciens modèles |
+| [`training/`](training) | préparation des données, entraînement et export Keras, évaluation avec le code C du firmware, comparaison des formats, génération des paramètres du firmware |
+| [`training/gpu/`](training/gpu/README.md) | entraînement GPU (PyTorch), comparaison d'architectures, flux Aidge, export TFLite/NNPA |
+| [`dataset/`](dataset/README.md) | données de test : 111 images fixes annotées et 96 clips annotés filmés par la carte |
+| [`tools/`](tools) | outils PC pour la carte : visualisation en direct et enregistrement de clips, annotation, rapports et rejeu des clips, vérification de l'inférence, commandes, journal UART, sauvegarde de la flash |
+| [`receiver/`](receiver) | récepteur BLE : page web (`/` compteurs, `/history` tous les messages) et version terminal |
+| [`results/`](results/README.md) | rapports d'évaluation, comparaison d'architectures, estimations du compilateur, résultats sur clips |
+| [`docs/`](docs) | documentation technique |
+
+## Démarrage rapide
+
+Prérequis : carte ColibryNPU EvalboardTiny et sa sonde, SDK ColibryNPU d'ASYGN
+et sa chaîne de compilation RISC-V, Linux, [uv](https://docs.astral.sh/uv/).
+La procédure complète (règles udev, vérifications, dépannage) est décrite dans
+[`docs/getting_started.md`](docs/getting_started.md).
+
+```bash
+git clone https://github.com/D-i-a-n-e/colibry-smart-video-sensor.git
+cd colibry-smart-video-sensor
+uv venv --python 3.12
+uv pip install -r requirements.txt
+```
+
+Tests sur PC et évaluation du modèle (sans la carte) :
+
+```bash
+make -C firmware test
+uv run python training/evaluate.py
+```
+
+Écrire le modèle en flash, puis compiler et lancer le compteur :
+
+```bash
+uv run make -C firmware nnpa bitstream=../model/edgeguard_v3_uint8.tflite.nnpa
+make -C firmware all board=EVBTINY
+uv run make -C firmware tosram
+```
+
+Laisser le champ de la caméra vide pendant 5 s après le démarrage
+(apprentissage du fond). Ensuite :
+
+```bash
+uv run python tools/live_web.py                # visualisation sur http://127.0.0.1:8000
+uv run python receiver/edgeguard_ble_web.py    # compteurs BLE sur http://127.0.0.1:8080
+```
+
+Firmware autonome basse consommation, lancé depuis la flash à chaque mise sous
+tension :
+
+```bash
+make -C firmware clean
+make -C firmware all board=EVBTINY lp=5
+uv run make -C firmware toflash
+```
+
+## Documentation
+
+| Document | Contenu |
+|---|---|
+| [`docs/getting_started.md`](docs/getting_started.md) | installation, programmation, vérification sur la carte, utilisation, enregistrement de clips, BLE, fonctionnement sur batterie, dépannage |
+| [`docs/model.md`](docs/model.md) | contrat du modèle, graphe du réseau, données et procédure d'entraînement, quantification, comparaison FP32 → quantifié → NNPA, ressources du NNPA, étude d'architectures |
+| [`docs/firmware.md`](docs/firmware.md) | chaîne de traitement, séquencement, règles de comptage, protocole BLE, modes, niveaux basse consommation, réglages |
+| [`docs/evaluation.md`](docs/evaluation.md) | jeux de données, protocoles d'évaluation, résultats, comparaison de modèles sur les clips, analyse des fuites de données |
+| [`docs/power.md`](docs/power.md) | versions basse consommation, temps mesurés, estimation de la consommation, procédure PPK2, autonomie |
+| [`training/gpu/README.md`](training/gpu/README.md) | entraînement GPU, comparaison d'architectures et flux Aidge |
+| [`docs/history/`](docs/history) | rapports et notes d'avancement archivés |
+
+## Limites connues
+
+- Des personnes très proches ou qui se masquent sont parfois comptées comme
+  une seule (la plupart des erreurs sur images fixes sont des sous-comptages).
+- Des personnes qui marchent de droite à gauche sont parfois détectées
+  seulement après la ligne et ne sont alors pas comptées.
+- À 1 img/s (repos du mode basse consommation), une personne rapide peut être
+  détectée pour la première fois après avoir franchi la ligne ; la première
+  détection fait passer la caméra à 4 img/s.
+- Le modèle de fond apprend la scène au démarrage : le champ doit être vide
+  pendant les 5 premières secondes (réapprentissage possible ensuite avec
+  `tools/eg_cmd.py calib`).
+- Les chiffres de consommation sont des estimations (fiche produit, énergie
+  donnée par le compilateur, temps mesurés) ; la mesure au PPK2 reste à faire.
+- Le modèle est entraîné uniquement sur COCO ; des images prises avec la
+  caméra de la carte sur le lieu d'installation amélioreraient probablement
+  encore le rappel.
