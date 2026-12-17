@@ -201,25 +201,47 @@ energy budget; the test set never takes part in the choice.
 .venv-gpu/bin/python training/gpu/aidge_flow.py runs/eg_v2
 ```
 
-Same steps and settings as the BikeCounter notebook:
+Same steps as the BikeCounter notebook:
 
 1. PyTorch model → Aidge graph (`aidge_interop_torch.wrap`, `fuse_batchnorm`,
-   `expand_metaops`);
-2. FP32 inference in Aidge, compared with PyTorch (expected difference ≈ 0);
+   `expand_metaops`). By default (`--input-mode nnpa`) the first convolution
+   is first rescaled for the input the NNPA really reads, the camera byte
+   minus the input zero point 128, instead of the notebook's
+   `round((x / 127.5 − 1) × 127)` (one LSB apart on two pixels out of three;
+   `aidge_model.nnpa_input_model`);
+2. FP32 inference in Aidge, compared with PyTorch (difference ≈ 0.03 on the
+   logits with the NNPA input, from the zero padding at the image border;
+   1e-5 with `--input-mode notebook`);
 3. post-training quantization: `auto_assign_node_precision` (8-bit
    activations and weights, 32-bit biases) then `quantize_network`
-   (per-tensor, MSE clipping; the notebook's MAX clipping loses 0.08 F1 on
-   `eg_v2`), calibrated on 80 images of `calib.npz` (5 batches of 16, as in the
-   notebook);
-4. quantized inference (int8 input, as on the NNPA) with the same metrics;
+   (per-tensor, SIGMA5 clipping), calibrated on 80 images of `calib.npz`
+   (5 batches of 16, as in the notebook);
+4. quantized inference (int8 input, as on the NNPA) with the same metrics,
+   and the agreement with the FP32 network on every 4th frame of the recorded
+   clips (`dataset/clips`, annotations not used);
 5. `aidge_export_colibry.export` (`.nnpa` + C inference code) into
    `runs/<arch>/aidge_export/`.
 
 The script prints the "performance after each step" table (FP32 PyTorch, FP32
 Aidge, quantized Aidge) on the test set and on 500 COCO val images, and writes
-it to `runs/<arch>/aidge.json`. Variants: `--clipping MAX` or `--clipping KL`,
-`--calib-batches 19` (all calibration images). Without the COCO folder only the
-test set is evaluated; `--coco-val -1` skips COCO explicitly.
+it to `runs/<arch>/aidge.json` with the settings and the output quantization of
+the network (scale of the final Dequantizer, zero point 128), which
+`training/gen_model_params.py` checks against the bitstream header. Variants:
+`--clipping MAX` (the notebook's), `MSE`, `KL`, `AA`, `SIGMA3`, `SIGMA4`;
+`--calib-batches 18` (all calibration images); `--input-mode notebook`.
+Without the COCO folder only the test set is evaluated; `--coco-val -1` skips
+COCO explicitly.
+
+Choice of the clipping mode for `eg_v2` (agreement of the cells above the
+threshold with FP32 on 1,211 clip frames; TFLite route: 0.838): MAX 0.578,
+MSE 0.683, SIGMA3 0.748, AA 0.797, SIGMA4 0.832, SIGMA5 0.834. Details and the
+effect on counting in [`docs/model.md` §5](../../docs/model.md#5-quantization-and-export).
+
+The quantized Aidge network is also usable by the evaluation tools of the
+repository: `training/evaluate.py --model aidge:<run>`,
+`tools/clip_replay.py --model name=aidge:<run>`,
+`tools/calibrate_ofmap_layout.py <log> aidge:<run>` (shared code in
+`aidge_model.py`, settings read from `<run>/aidge.json`).
 
 The script also saves the Aidge graph before and after quantization as Mermaid
 files (`runs/<arch>/aidge_graphs/fp32.mmd`, `ptq_int8.mmd`).
@@ -274,6 +296,7 @@ the uint8 models), plus:
 | `export.py` | ONNX, folded weights, calibration images |
 | `nnpa_cost.py` | cycles, energy and memory per architecture (`nnpa-compiler`) |
 | `aidge_flow.py` | Aidge flow: FP32 → PTQ → ColibryNPU export, performance at each step |
+| `aidge_model.py` | Aidge model of a run (import, NNPA input adaptation, PTQ, int8 inference), shared with the evaluation tools |
 | `to_tflite.py` | Keras twin → TFLite uint8 per-tensor → `.nnpa` (firmware route) |
 | `compare_archs.py` | comparison table, Pareto front, selection under an energy budget |
 | `plot_results.py` | documentation figures (quantization, accuracy vs energy, training curves) |

@@ -1,0 +1,711 @@
+{
+ "model": "aidge:results/archs/eg_v2",
+ "route": "aidge",
+ "output_quantization": [
+  0.11663932353258133,
+  128
+ ],
+ "test_set": "dataset",
+ "postprocessing": {
+  "thr": 0.5,
+  "nms": 50,
+  "contain": 40,
+  "min_h": 12,
+  "code": "firmware/edgeguard_postproc.c"
+ },
+ "counting": [
+  {
+   "threshold": 0.3,
+   "images": 111,
+   "exact": 0.595,
+   "within_1": 0.991,
+   "mae": 0.414,
+   "counted": 203,
+   "true": 211
+  },
+  {
+   "threshold": 0.4,
+   "images": 111,
+   "exact": 0.613,
+   "within_1": 0.982,
+   "mae": 0.405,
+   "counted": 180,
+   "true": 211
+  },
+  {
+   "threshold": 0.5,
+   "images": 111,
+   "exact": 0.586,
+   "within_1": 0.973,
+   "mae": 0.441,
+   "counted": 174,
+   "true": 211
+  },
+  {
+   "threshold": 0.6,
+   "images": 111,
+   "exact": 0.568,
+   "within_1": 0.955,
+   "mae": 0.477,
+   "counted": 162,
+   "true": 211
+  },
+  {
+   "threshold": 0.7,
+   "images": 111,
+   "exact": 0.523,
+   "within_1": 0.928,
+   "mae": 0.559,
+   "counted": 151,
+   "true": 211
+  }
+ ],
+ "confusion_matrix_firmware_threshold": {
+  "rows_true_cols_predicted": [
+   [
+    10,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    2,
+    23,
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    19,
+    24,
+    4,
+    0
+   ],
+   [
+    0,
+    0,
+    10,
+    7,
+    1
+   ],
+   [
+    0,
+    0,
+    2,
+    6,
+    1
+   ]
+  ]
+ },
+ "detection": [
+  {
+   "threshold": 0.3,
+   "tp": 170,
+   "fp": 33,
+   "fn": 41,
+   "precision": 0.837,
+   "recall": 0.806,
+   "f1": 0.821,
+   "fp_per_image": 0.297
+  },
+  {
+   "threshold": 0.4,
+   "tp": 161,
+   "fp": 19,
+   "fn": 50,
+   "precision": 0.894,
+   "recall": 0.763,
+   "f1": 0.824,
+   "fp_per_image": 0.171
+  },
+  {
+   "threshold": 0.5,
+   "tp": 157,
+   "fp": 17,
+   "fn": 54,
+   "precision": 0.902,
+   "recall": 0.744,
+   "f1": 0.816,
+   "fp_per_image": 0.153
+  },
+  {
+   "threshold": 0.6,
+   "tp": 149,
+   "fp": 13,
+   "fn": 62,
+   "precision": 0.92,
+   "recall": 0.706,
+   "f1": 0.799,
+   "fp_per_image": 0.117
+  },
+  {
+   "threshold": 0.7,
+   "tp": 144,
+   "fp": 7,
+   "fn": 67,
+   "precision": 0.954,
+   "recall": 0.682,
+   "f1": 0.796,
+   "fp_per_image": 0.063
+  }
+ ],
+ "per_image_firmware_threshold": [
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.07.56 (1).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.07.56 (2).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.07.56 (3).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.07.56.png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.07.58.png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.07.59 (1).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.07.59.png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.17 (1).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.17 (2).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.17 (3).png",
+   "true": 0,
+   "predicted": 0
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.17 (4).png",
+   "true": 1,
+   "predicted": 0
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.17.png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18 (1).png",
+   "true": 3,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18 (10).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18 (11).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18 (12).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18 (13).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18 (2).png",
+   "true": 0,
+   "predicted": 0
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18 (3).png",
+   "true": 3,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18 (4).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18 (5).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18 (6).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18 (7).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18 (8).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18 (9).png",
+   "true": 3,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.18.png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (1).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (10).png",
+   "true": 0,
+   "predicted": 0
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (11).png",
+   "true": 4,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (12).png",
+   "true": 3,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (13).png",
+   "true": 4,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (14).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (2).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (3).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (4).png",
+   "true": 2,
+   "predicted": 0
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (5).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (6).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (7).png",
+   "true": 0,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (8).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19 (9).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.19.png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20 (1).png",
+   "true": 4,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20 (10).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20 (11).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20 (12).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20 (13).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20 (2).png",
+   "true": 3,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20 (3).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20 (4).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20 (5).png",
+   "true": 4,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20 (6).png",
+   "true": 0,
+   "predicted": 0
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20 (7).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20 (8).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20 (9).png",
+   "true": 4,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.20.png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (1).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (10).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (11).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (12).png",
+   "true": 3,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (13).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (14).png",
+   "true": 0,
+   "predicted": 0
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (2).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (3).png",
+   "true": 4,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (4).png",
+   "true": 1,
+   "predicted": 0
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (5).png",
+   "true": 0,
+   "predicted": 0
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (6).png",
+   "true": 3,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (7).png",
+   "true": 0,
+   "predicted": 0
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (8).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21 (9).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.21.png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22 (1).png",
+   "true": 3,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22 (10).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22 (11).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22 (12).png",
+   "true": 3,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22 (13).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22 (2).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22 (3).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22 (4).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22 (5).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22 (6).png",
+   "true": 0,
+   "predicted": 0
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22 (7).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22 (8).png",
+   "true": 3,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22 (9).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.22.png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23 (1).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23 (10).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23 (11).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23 (12).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23 (13).png",
+   "true": 3,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23 (2).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23 (3).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23 (4).png",
+   "true": 3,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23 (5).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23 (6).png",
+   "true": 0,
+   "predicted": 0
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23 (7).png",
+   "true": 1,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23 (8).png",
+   "true": 4,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23 (9).png",
+   "true": 0,
+   "predicted": 0
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.23.png",
+   "true": 2,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.24.png",
+   "true": 2,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.39.png",
+   "true": 3,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.40 (1).png",
+   "true": 4,
+   "predicted": 4
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.40 (2).png",
+   "true": 4,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.40 (3).png",
+   "true": 3,
+   "predicted": 4
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.40.png",
+   "true": 3,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.41 (1).png",
+   "true": 3,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.41 (2).png",
+   "true": 3,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.41 (3).png",
+   "true": 2,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.41 (4).png",
+   "true": 2,
+   "predicted": 2
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.41 (5).png",
+   "true": 2,
+   "predicted": 1
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.41 (6).png",
+   "true": 3,
+   "predicted": 3
+  },
+  {
+   "file": "WhatsApp Image 2026-11-20 at 15.08.41.png",
+   "true": 2,
+   "predicted": 3
+  }
+ ]
+}

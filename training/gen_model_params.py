@@ -1,70 +1,120 @@
 #!/usr/bin/env python3
-"""Generate model_params.h (output quantization) from the uint8 TFLite detector.
+"""Generate firmware/model_params.h (model name, output quantization, output layout).
 
-    python training/gen_model_params.py model/edgeguard_v3_uint8.tflite [--layout HWC]
+The firmware needs the output scale and zero point to turn the raw NNPA output
+bytes into probabilities and box sizes, and the memory layout of that output.
 
-The firmware needs the output scale and zero point to turn raw NNPA bytes into
-probabilities and box sizes. Run again every time you re-export the model.
+    # Aidge route: scale from <run>/aidge.json, checked against the .nnpa header (.venv-gpu)
+    .venv-gpu/bin/python training/gen_model_params.py aidge:results/archs/eg_v2 \\
+        --nnpa model/edgeguard_v3_aidge.nnpa --name edgeguard_v3_aidge --layout HWC_PAD8
+
+    # TFLite route (model currently flashed)
+    uv run python training/gen_model_params.py model/edgeguard_v3_uint8.tflite \\
+        --nnpa model/edgeguard_v3_uint8.tflite.nnpa --layout HWC_PAD8
+
+Find the layout with tools/calibrate_ofmap_layout.py. Run again every time the
+model in flash changes.
 """
+from __future__ import annotations
+
 import argparse
+import json
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "training"))
+from model_runner import AIDGE_PREFIX, resolve  # noqa: E402
+from nnpa_bitstream import describe  # noqa: E402
+
 LAYOUTS = {"HWC": "EG_LAYOUT_HWC", "CHW": "EG_LAYOUT_CHW",
            "HWC_PAD8": "EG_LAYOUT_HWC_PAD8", "HWC_PAD16": "EG_LAYOUT_HWC_PAD16"}
+EXPECTED_INPUT = (1, 120, 160, 1)
+EXPECTED_OUTPUT = (1, 30, 40, 5)
 
 
-def read_quant(tflite_path: Path):
+def tflite_quantization(path: Path):
     try:
         from tflite_runtime.interpreter import Interpreter  # type: ignore
     except ImportError:
         import tensorflow as tf  # type: ignore
         Interpreter = tf.lite.Interpreter
-    interp = Interpreter(model_path=str(tflite_path))
-    return interp.get_input_details()[0], interp.get_output_details()[0]
+    interp = Interpreter(model_path=str(path))
+    inp, out = interp.get_input_details()[0], interp.get_output_details()[0]
+    errors = []
+    if tuple(int(v) for v in inp["shape"]) != EXPECTED_INPUT:
+        errors.append(f"input shape {tuple(inp['shape'])} != {EXPECTED_INPUT}: the camera gives 160x120")
+    if tuple(int(v) for v in out["shape"]) != EXPECTED_OUTPUT:
+        errors.append(f"output shape {tuple(out['shape'])} != {EXPECTED_OUTPUT}: the firmware expects 30x40x5")
+    if out["dtype"].__name__ != "uint8":
+        errors.append("output dtype must be uint8 (per-tensor uint8 export)")
+    scale, zero_point = out["quantization"]
+    return float(scale), int(zero_point), errors
+
+
+def aidge_quantization(run: Path):
+    report = run / "aidge.json"
+    q = json.loads(report.read_text()).get("output_quantization") if report.exists() else None
+    if q:
+        return float(q["scale"]), int(q["zero_point"]), []
+    sys.path.insert(0, str(ROOT / "training" / "gpu"))
+    from aidge_model import AidgeDetector       # needs PyTorch + Aidge (.venv-gpu)
+    det = AidgeDetector.from_run(run)
+    return det.output_scale, det.output_zero_point, []
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("tflite", type=Path)
-    ap.add_argument("--layout", default="HWC", choices=sorted(LAYOUTS),
-                    help="NNPA output layout (find it with calibrate_ofmap_layout.py)")
-    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "firmware" / "model_params.h")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("model", help="uint8 .tflite, or aidge:<run folder> for the Aidge route")
+    ap.add_argument("--nnpa", type=Path, default=None,
+                    help="bitstream written to flash: its header is checked against the model")
+    ap.add_argument("--name", default=None, help="model name printed by the firmware (default: file stem)")
+    ap.add_argument("--layout", default="HWC_PAD8", choices=sorted(LAYOUTS),
+                    help="NNPA output layout (find it with tools/calibrate_ofmap_layout.py)")
+    ap.add_argument("--out", type=Path, default=ROOT / "firmware" / "model_params.h")
     args = ap.parse_args()
 
-    inp, out = read_quant(args.tflite)
-    in_shape = tuple(int(v) for v in inp["shape"])
-    out_shape = tuple(int(v) for v in out["shape"])
-    scale, zp = out["quantization"]
-    print(f"input  {in_shape} {inp['dtype'].__name__} q={inp['quantization']}")
-    print(f"output {out_shape} {out['dtype'].__name__} scale={scale} zero_point={zp}")
+    spec = resolve(args.model)
+    if spec.startswith(AIDGE_PREFIX):
+        run = Path(spec[len(AIDGE_PREFIX):])
+        scale, zero_point, errors = aidge_quantization(run)
+        source = AIDGE_PREFIX + run.resolve().relative_to(ROOT).as_posix()
+        name = args.name or f"{run.name}_aidge"
+    else:
+        path = Path(spec)
+        scale, zero_point, errors = tflite_quantization(path)
+        source = path.resolve().relative_to(ROOT).as_posix()
+        name = args.name or path.stem
+    print(f"model {source}: output scale {scale:.9g}, zero point {zero_point}")
 
-    errors = []
-    if in_shape != (1, 120, 160, 1):
-        errors.append(f"input shape {in_shape} != (1, 120, 160, 1): the camera gives 160x120")
-    if out_shape != (1, 30, 40, 5):
-        errors.append(f"output shape {out_shape} != (1, 30, 40, 5): firmware expects a 40x30x5 grid")
-    if out["dtype"].__name__ != "uint8":
-        errors.append("output dtype must be uint8 (use training/export_detector_int8.py)")
+    if args.nnpa:
+        h = describe(args.nnpa)
+        print(f"bitstream {args.nnpa} (id {h['model_id']}): output scale {h['output_scale']:.6g}, "
+              f"zero point {h['output_zero_point']}, input zero point {h['input_zero_point']}")
+        if h["input_shape"] != [120, 160, 1] or h["output_shape"] != [30, 40, 5]:
+            errors.append(f"bitstream shapes {h['input_shape']} -> {h['output_shape']} do not match the firmware")
+        if h["output_zero_point"] != zero_point or abs(h["output_scale"] - scale) > 2 ** -15:
+            errors.append("the bitstream was not compiled from this model (output quantization differs)")
     if not scale or scale <= 0:
-        errors.append("missing/invalid output quantization scale")
+        errors.append("missing or invalid output scale")
     if errors:
         print("\nERROR:\n  " + "\n  ".join(errors))
         return 1
 
-    args.out.write_text(f"""/* Generated by training/gen_model_params.py from {args.tflite.name}. Do not edit. */
+    args.out.write_text(f"""/* Generated by training/gen_model_params.py. Do not edit. */
 #ifndef EDGEGUARD_MODEL_PARAMS_H
 #define EDGEGUARD_MODEL_PARAMS_H
 
 #define EG_MODEL_PARAMS_GENERATED 1
-#define EG_MODEL_NAME            "{args.tflite.stem}"
+#define EG_MODEL_NAME            "{name}"
+#define EG_MODEL_SOURCE          "{source}"   /* model run on the PC by the evaluation tools */
 #define EG_OUT_SCALE             {scale:.9g}f
-#define EG_OUT_ZERO_POINT        {int(zp)}
+#define EG_OUT_ZERO_POINT        {zero_point}
 #define EG_OFMAP_LAYOUT          {LAYOUTS[args.layout]}
 
 #endif /* EDGEGUARD_MODEL_PARAMS_H */
 """)
-    print(f"Wrote {args.out}")
+    print(f"wrote {args.out.relative_to(ROOT) if args.out.is_relative_to(ROOT) else args.out}")
     return 0
 
 

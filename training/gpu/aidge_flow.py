@@ -6,17 +6,21 @@ Same steps and settings as the ASYGN example aidge_export_colibry/examples/
 
   1. PyTorch model -> Aidge graph (aidge_interop_torch.wrap), BatchNorm fused
      (folded beforehand in PyTorch: see note below), meta-operators expanded;
+     by default the first convolution is adapted to the input the NNPA really
+     reads, the camera byte minus 128 (see aidge_model.py, --input-mode);
   2. FP32 inference in Aidge, compared with PyTorch;
   3. post-training quantization (aidge_quantization.quantize_network,
-     8-bit activations and weights, 32-bit biases, per-tensor, MSE clipping by
+     8-bit activations and weights, 32-bit biases, per-tensor, SIGMA5 clipping by
      default; the notebook uses MAX) calibrated on calib.npz (the same 300 images as to_tflite.py);
   4. quantized inference in Aidge and the same metrics, so the loss due to
      quantization is measured on the same images with the same post-processing;
+     plus the agreement with the FP32 network on the frames of the recorded
+     clips (dataset/clips, no annotation used), the criterion for --clipping;
   5. export with aidge_export_colibry (.nnpa + C inference template), if that
      package is installed (ASYGN's GitLab repository, not on PyPI).
 
     uv run python training/gpu/aidge_flow.py runs/eg_m
-    uv run python training/gpu/aidge_flow.py runs/eg_m --clipping MSE --coco-val 500
+    uv run python training/gpu/aidge_flow.py runs/eg_m --clipping MAX --coco-val 500
 
 Report: <run>/aidge.json, printed as the "FP32 / quantized / ColibryNPU" table.
 
@@ -39,50 +43,29 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
-BATCH = 16
+from aidge_model import (BATCH, DEFAULT_CLIPPING, INPUT_MODES, batches, import_fp32, need_aidge,  # noqa: E402
+                         nnpa_input_model, output_scale, quantize, run_graph)
 
 
-def need_aidge():
-    try:
-        import aidge_core               # noqa: F401  (aidge_core first: the others register on it)
-        import aidge_backend_cpu        # noqa: F401
-        import aidge_quantization       # noqa: F401
-        import aidge_interop_torch      # noqa: F401
-    except ImportError as e:
-        sys.exit(f"Aidge is not installed ({e}): see training/gpu/README.md (uv pip install -r requirements.txt)")
-    import aidge_quantization as q
-    if not hasattr(q, "quantize_network") or not hasattr(q, "auto_assign_node_precision"):
-        sys.exit("This Aidge version has no quantize_network/auto_assign_node_precision (the API of the "
-                 "BikeCounter notebook). Install the versions of training/gpu/requirements.txt (0.10.1) "
-                 "or the ones ASYGN gives with aidge_export_colibry.")
+def clip_frames(clips: Path, step: int = 4) -> np.ndarray:
+    """Every `step`-th frame of the recorded clips, uint8 [N,120,160] (empty if none)."""
+    from PIL import Image
+    files = sorted(clips.glob("*/frames/*"))[::step] if clips and clips.exists() else []
+    if not files:
+        return np.zeros((0, 120, 160), np.uint8)
+    return np.stack([np.asarray(Image.open(f).convert("L").resize((160, 120))) for f in files])
 
 
-def run_graph(graph, x_batches, dtype):
-    """Run an Aidge graph on numpy batches [BATCH,1,120,160] -> numpy [N,5,30,40]."""
-    import aidge_core
-    outs = []
-    sched = aidge_core.SequentialScheduler(graph)
-    out_node = graph.get_ordered_outputs()[0][0]
-    for x in x_batches:
-        t = aidge_core.Tensor(x)
-        t.to_dtype(dtype)
-        sched.forward(True, [t])
-        outs.append(np.array(out_node.get_operator().get_output(0), dtype=np.float32).copy())
-    return np.concatenate(outs)
-
-
-def batches(imgs_u8, quantized):
-    """uint8 images -> list of [BATCH,1,120,160] inputs (last batch padded), as in the notebook:
-    float input x/127.5-1; int8 input round((x/127.5-1)*127)."""
-    x = imgs_u8.astype(np.float32) / 127.5 - 1.0
-    if quantized:
-        x = np.round(x * 127).astype(np.int8)
-    n = len(x)
-    pad = (-n) % BATCH
-    if pad:
-        x = np.concatenate([x, np.repeat(x[-1:], pad, 0)])
-    x = x[:, None]
-    return [np.ascontiguousarray(x[i:i + BATCH]) for i in range(0, len(x), BATCH)], n
+def agreement(obj_q, obj_f, thr):
+    """Quantized vs FP32 objectness logits: mean probability difference and agreement of the
+    cells above the threshold (F1 of the quantized cells against the FP32 ones)."""
+    pq = 1 / (1 + np.exp(-np.clip(obj_q, -30, 30)))
+    pf = 1 / (1 + np.exp(-np.clip(obj_f, -30, 30)))
+    dq, df = pq > thr, pf > thr
+    return {"frames": int(len(obj_q)),
+            "objectness_mean_abs_diff": round(float(np.abs(pq - pf).mean()), 4),
+            "cell_f1_vs_fp32": round(float(2 * (dq & df).sum() / max(1, dq.sum() + df.sum())), 4),
+            "cells_quantized": int(dq.sum()), "cells_fp32": int(df.sum())}
 
 
 def main():
@@ -95,9 +78,14 @@ def main():
                     help="COCO validation images evaluated in Aidge (CPU inference is slow; 0 = all, "
                          "-1 = none). Skipped automatically when --data has no images/val.")
     ap.add_argument("--test", type=Path, default=ROOT / "dataset", help="own test set (report only)")
-    ap.add_argument("--clipping", default="MSE",
-                    help="PTQ clipping: MSE (default: keeps eg_v2 at its float F1 on the test set, "
-                         "where MAX, the notebook's, loses 0.08), MAX, KL, AA, SIGMA3...")
+    ap.add_argument("--clipping", default=DEFAULT_CLIPPING,
+                    help="PTQ clipping: SIGMA5 (default: closest to FP32 on the clip frames for eg_v2, "
+                         "as close as the TFLite route), MAX (the notebook's), MSE, KL, AA, SIGMA3, SIGMA4")
+    ap.add_argument("--clips", type=Path, default=ROOT / "dataset" / "clips",
+                    help="recorded clips whose frames measure the agreement with FP32 (every 4th frame)")
+    ap.add_argument("--input-mode", choices=INPUT_MODES, default="nnpa",
+                    help="nnpa (default): graph for the board's input, byte - 128; notebook: the "
+                         "BikeCounter notebook's round((x / 127.5 - 1) * 127), one LSB off on the board")
     ap.add_argument("--calib-batches", type=int, default=5, help="calibration batches of 16 (notebook: 5)")
     ap.add_argument("--threshold", type=float, default=None,
                     help="detection threshold (default: the one chosen on COCO val by train.py)")
@@ -106,9 +94,6 @@ def main():
 
     need_aidge()
     import aidge_core
-    import aidge_backend_cpu  # noqa: F401
-    import aidge_quantization
-    import aidge_interop_torch
     import torch
     import models as M
     import metrics as MT
@@ -139,15 +124,11 @@ def main():
 
     # 1. PyTorch -> Aidge
     print(f"[1/5] {arch}: PyTorch -> Aidge graph", flush=True)
-    graph = aidge_interop_torch.wrap(dep, input_size=[BATCH, 1, 120, 160])._graph_view
-    aidge_core.remove_flatten(graph)
-    aidge_core.fuse_batchnorm(graph)
-    aidge_core.expand_metaops(graph)
-    graph.forward_dims(dims=[[BATCH, 1, 120, 160]], allow_data_dependency=True)
-    graph.compile("cpu", aidge_core.dtype.float32, dims=[[BATCH, 1, 120, 160]])
+    graph = import_fp32(nnpa_input_model(dep) if args.input_mode == "nnpa" else dep)
     print("      nodes: " + ", ".join(sorted({n.type() for n in graph.get_nodes()})))
 
     report = {"arch": arch, "run": str(args.run), "threshold": thr, "clipping": args.clipping,
+              "input_mode": args.input_mode,
               "calibration_images": args.calib_batches * BATCH, "results": {}}
 
     def evaluate(name, logits_nchw, n, imgs_set):
@@ -163,7 +144,7 @@ def main():
         with torch.no_grad():
             lt = np.concatenate([dep(M.normalize(torch.from_numpy(imgs[i:i + 256])[:, None])).numpy()
                                  for i in range(0, len(imgs), 256)])
-        xb, n = batches(imgs, quantized=False)
+        xb, n = batches(imgs, quantized=False, input_mode=args.input_mode)
         la = run_graph(graph, xb, aidge_core.dtype.float32)[:n]
         ref[sname] = lt
         report["results"].setdefault(sname, {})["fp32_pytorch"] = evaluate("pt", lt, n, (imgs, gts))
@@ -175,17 +156,8 @@ def main():
     # 3. PTQ
     print(f"[3/5] post-training quantization (8 bits, per tensor, clipping {args.clipping})", flush=True)
     calib = np.load(args.run / "calib.npz")["images"][:args.calib_batches * BATCH]
-    cal_batches, _ = batches(calib, quantized=False)
-    calibration_set = [aidge_core.Tensor(b) for b in cal_batches]
-    ptq = graph.clone()
-    aidge_quantization.auto_assign_node_precision(          # as the notebook: "Keep this configuration for Colibry"
-        graphview=ptq, act_precision=aidge_core.dtype.int8, weight_precision=aidge_core.dtype.int8,
-        bias_precision=aidge_core.dtype.int32)
-    aidge_quantization.quantize_network(
-        network=ptq, calibration_set=calibration_set,
-        clipping_mode=getattr(aidge_quantization.Clipping, args.clipping),
-        no_quant=False, optimize_signs=False, single_shift=False, fold_graph=False,
-        fake_quantize=False, verbose=False, dequantize=True)
+    ptq = quantize(graph, calib, args.clipping, args.input_mode)
+    report["output_quantization"] = {"scale": output_scale(ptq), "zero_point": 128}
 
     # Graphs of the Aidge model before and after quantization (Mermaid, readable on GitHub)
     graph_dir = args.run / "aidge_graphs"
@@ -198,13 +170,22 @@ def main():
     # 4. quantized inference
     print("[4/5] quantized inference (int8 input, as on the NNPA)", flush=True)
     for sname, (imgs, gts) in sets.items():
-        xb, n = batches(imgs, quantized=True)
+        xb, n = batches(imgs, quantized=True, input_mode=args.input_mode)
         lq = run_graph(ptq, xb, aidge_core.dtype.int8)[:n]
         r = evaluate("ptq", lq, n, (imgs, gts))
         pq = 1 / (1 + np.exp(-np.clip(lq[:, 0], -30, 30)))
         pf = 1 / (1 + np.exp(-np.clip(ref[sname][:, 0], -30, 30)))
         r["objectness_mean_abs_diff_vs_fp32"] = round(float(np.abs(pq - pf).mean()), 4)
         report["results"][sname]["ptq_aidge"] = r
+    frames = clip_frames(args.clips)
+    if len(frames):
+        with torch.no_grad():
+            lt = np.concatenate([dep(M.normalize(torch.from_numpy(frames[i:i + 256])[:, None])).numpy()
+                                 for i in range(0, len(frames), 256)])
+        xb, n = batches(frames, quantized=True, input_mode=args.input_mode)
+        lq = run_graph(ptq, xb, aidge_core.dtype.int8)[:n]
+        report["clip_frames_agreement"] = agreement(lq[:, 0], lt[:, 0], thr)
+        print(f"      clip frames: {report['clip_frames_agreement']}", flush=True)
     print(f"      ({time.time() - t0:.0f} s)")
 
     # 5. export
@@ -220,7 +201,7 @@ def main():
             print("      aidge_export_colibry is not installed: install it from the ASYGN GitLab repository "
                   "(see training/gpu/README.md), then run this script again. Everything else above is valid.")
         if aidge_export_colibry:
-            x0, _ = batches(next(iter(sets.values()))[0][:1], quantized=True)
+            x0, _ = batches(next(iter(sets.values()))[0][:1], quantized=True, input_mode=args.input_mode)
             inp = aidge_core.Tensor(x0[0][:1])
             inp.to_dtype(aidge_core.dtype.int8)
             aidge_core.fuse_to_metaop(ptq, "@NNPA")

@@ -2,7 +2,8 @@
  "arch": "eg_s",
  "run": "results/archs/eg_s",
  "threshold": 0.6,
- "clipping": "MSE",
+ "clipping": "SIGMA5",
+ "input_mode": "nnpa",
  "calibration_images": 80,
  "results": {
   "test": {
@@ -35,29 +36,40 @@
     "mae": 0.414,
     "counted": 171,
     "true": 211,
-    "max_abs_diff_vs_pytorch": 1e-05
+    "max_abs_diff_vs_pytorch": 0.04002
    },
    "ptq_aidge": {
     "threshold": 0.6,
-    "tp": 165,
-    "fp": 10,
-    "fn": 46,
-    "precision": 0.943,
-    "recall": 0.782,
-    "f1": 0.855,
-    "fp_per_image": 0.09,
-    "exact": 0.64,
-    "within_1": 0.964,
-    "mae": 0.396,
-    "counted": 175,
+    "tp": 162,
+    "fp": 5,
+    "fn": 49,
+    "precision": 0.97,
+    "recall": 0.768,
+    "f1": 0.857,
+    "fp_per_image": 0.045,
+    "exact": 0.595,
+    "within_1": 0.955,
+    "mae": 0.45,
+    "counted": 167,
     "true": 211,
-    "objectness_mean_abs_diff_vs_fp32": 0.0041
+    "objectness_mean_abs_diff_vs_fp32": 0.0054
    }
   }
+ },
+ "output_quantization": {
+  "scale": 0.12589189410209656,
+  "zero_point": 128
  },
  "graphs": [
   "aidge_graphs/fp32.mmd",
   "aidge_graphs/ptq_int8.mmd"
  ],
- "export": "aidge_export_colibry not installed"
+ "clip_frames_agreement": {
+  "frames": 1211,
+  "objectness_mean_abs_diff": 0.0082,
+  "cell_f1_vs_fp32": 0.8415,
+  "cells_quantized": 6699,
+  "cells_fp32": 6428
+ },
+ "export": "skipped (--no-export)"
 }

@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """Replay the annotated clips through other models, on the PC, with the firmware's code.
 
-    uv run python tools/clip_replay.py                 # deployed model + v2, coco, eg_s
-    uv run python tools/clip_replay.py --model mine=path/to/model_uint8.tflite:0.55
+    .venv-gpu/bin/python tools/clip_replay.py --images-only     # deployed model + the other candidates
+    .venv-gpu/bin/python tools/clip_replay.py --model mine=aidge:results/archs/eg_m:0.6 --model v3=model/edgeguard_v3_uint8.tflite
+
+Models are named as in training/model_runner.py: a uint8 .tflite, or
+aidge:<run folder> for the quantized Aidge network (the Aidge route, run with
+the NNPA input convention). Aidge models need .venv-gpu.
 
 For every clip marked "done" in tools/annotate_clip.py, and every model:
-  recorded camera frames -> model (uint8 TFLite, raw camera bytes in)
+  recorded camera frames -> model (quantized network, raw camera bytes in)
   -> firmware/test/replay_clip.c = the firmware's own C code (decode, NMS,
      background gate, tracking, line crossing, app_config.h settings, the
      clip's frame rate; frames the board skipped are skipped)
   -> entries / exits, scored against truth.json like tools/clip_report.py.
 
-1. Replay check (the model the board ran, firmware/model_params.h): its replay
-   must give the board's own counts. If it does, the replay measures what the
+1. Replay check (the model the board ran while the clips were recorded,
+   --recorded-with; the clips of December 2026 were recorded with the TFLite
+   route model edgeguard_v3_uint8): its replay must give the board's own counts. If it does, the replay measures what the
    board would count, and the other models can be compared in replay.
    It can differ a little: the board ran the NNPA (not TFLite), and the replay
    starts with a background learned from the clip (median image) and no
@@ -55,6 +60,8 @@ sys.path.insert(0, str(ROOT / "training"))
 from annotate_clip import CLIPS, clip_dirs, read_jsonl  # noqa: E402
 from clip_report import clip_fps, match, summary  # noqa: E402
 from walk_report import board_crossings  # noqa: E402
+from model_runner import (AIDGE_PREFIX, aidge_available, deployed_model_spec, load_detector,  # noqa: E402
+                          model_path, resolve, short_name)
 
 IMG_H, IMG_W = 120, 160
 
@@ -70,8 +77,7 @@ def app_threshold():
 
 
 def deployed_model():
-    m = re.search(r'EG_MODEL_NAME\s+"([^"]+)"', (FW / "model_params.h").read_text())
-    return ROOT / "model" / f"{m.group(1)}.tflite"
+    return resolve(deployed_model_spec())
 
 
 def arch_threshold(arch):
@@ -79,24 +85,42 @@ def arch_threshold(arch):
     return float(json.loads(p.read_text())["chosen_threshold"]) if p.exists() else app_threshold()
 
 
+RECORDED_WITH = "model/edgeguard_v3_uint8.tflite"   # model on the board when the clips were recorded
+
+
 def default_models():
     dep = deployed_model()
-    cand = [(f"{dep.stem.replace('_uint8', '')} (deployed)", dep, app_threshold()),
-            ("edgeguard_v2 (old)", ROOT / "model" / "legacy" / "edgeguard_v2_uint8.tflite", 0.5),
-            ("edgeguard_coco", ROOT / "model" / "legacy" / "edgeguard_coco_uint8.tflite", 0.5),
-            ("eg_s", ROOT / "results" / "archs" / "eg_s" / "eg_s_uint8.tflite", arch_threshold("eg_s"))]
-    seen, out = set(), []
-    for name, p, thr in cand:
-        if p.exists() and p.resolve() not in seen:
-            seen.add(p.resolve())
-            out.append((name, p, thr))
+    m = re.search(r'EG_MODEL_NAME\s+"([^"]+)"', (FW / "model_params.h").read_text())
+    cand = [(f"{m.group(1)} (deployed)", dep, app_threshold()),
+            ("edgeguard_v3 Aidge", "aidge:results/archs/eg_v2", app_threshold()),
+            ("edgeguard_v3 TFLite", "model/edgeguard_v3_uint8.tflite", app_threshold()),
+            ("eg_s Aidge", "aidge:results/archs/eg_s", arch_threshold("eg_s")),
+            ("eg_s TFLite", "results/archs/eg_s/eg_s_uint8.tflite", arch_threshold("eg_s")),
+            ("edgeguard_v2 (legacy)", "model/legacy/edgeguard_v2_uint8.tflite", 0.5),
+            ("edgeguard_coco (legacy)", "model/legacy/edgeguard_coco_uint8.tflite", 0.5)]
+    seen, out, skipped = set(), [], []
+    with_aidge = aidge_available()
+    for name, spec, thr in cand:
+        spec = resolve(spec)
+        if spec.startswith(AIDGE_PREFIX) and not with_aidge:
+            skipped.append(name)
+            continue
+        if model_path(spec).exists() and spec not in seen:
+            seen.add(spec)
+            out.append((name, spec, thr))
+    if skipped:
+        print(f"Aidge models skipped (no PyTorch/Aidge in this environment; use .venv-gpu): {', '.join(skipped)}")
     return out
 
 
-def parse_model(spec):
-    name, rest = spec.split("=", 1) if "=" in spec else (Path(spec).stem, spec)
-    path, thr = (rest.rsplit(":", 1) if re.search(r":[0-9.]+$", rest) else (rest, app_threshold()))
-    return name, Path(path), float(thr)
+def parse_model(arg):
+    name, rest = arg.split("=", 1) if "=" in arg else (short_name(arg), arg)
+    spec, thr = (rest.rsplit(":", 1) if re.search(r":[0-9.]+$", rest) else (rest, app_threshold()))
+    return name, resolve(spec), float(thr)
+
+
+def rel_spec(spec):
+    return spec.replace(str(ROOT) + "/", "")
 
 
 def load_clip(d: Path):
@@ -147,15 +171,21 @@ def build_replay(tmp: Path) -> Path:
     return exe
 
 
-def run_model(model: Path, frames, cache):
-    from evaluate import output_quantization, run_tflite
-    key = (str(model), id(frames))
+DETECTORS = {}
+
+
+def run_model(model: str, frames, cache):
+    if model not in DETECTORS:
+        DETECTORS[model] = load_detector(model)
+    det = DETECTORS[model]
+    key = (model, id(frames))
     if key not in cache:
         idx = [i for i, f in enumerate(frames) if f["img"] is not None and not f["skip"]]
         imgs = np.stack([np.asarray(Image.open(frames[i]["img"]).convert("L")) for i in idx]) if idx else \
             np.zeros((0, IMG_H, IMG_W), np.uint8)
-        grids = run_tflite(model, imgs) if idx else np.zeros((0, 30, 40, 5), np.uint8)
-        cache[key] = (dict(zip(idx, grids)), {i: im for i, im in zip(idx, imgs)}, output_quantization(model))
+        grids = det.predict_uint8(imgs)
+        cache[key] = (dict(zip(idx, grids)), {i: im for i, im in zip(idx, imgs)},
+                      (det.output_scale, det.output_zero_point))
     return cache[key]
 
 
@@ -220,7 +250,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--clips", type=Path, default=CLIPS)
     ap.add_argument("--model", action="append", default=[],
-                    help="name=path.tflite[:threshold] (repeatable; default: deployed, v2, coco, eg_s)")
+                    help="name=model[:threshold], model = path.tflite or aidge:<run> (repeatable; "
+                         "default: deployed model and the other candidates)")
+    ap.add_argument("--recorded-with", default=RECORDED_WITH,
+                    help="model the board ran while the clips were recorded (replay check)")
     ap.add_argument("--tol", type=float, default=2.0, help="time tolerance to match a crossing (s)")
     ap.add_argument("--fps", type=int, default=0, help="board frame rate (default: from each clip's UART log)")
     ap.add_argument("--adaptive", action="store_true", help="simulate the lp>=4 adaptive frame rate")
@@ -230,16 +263,16 @@ def main():
     args = ap.parse_args()
 
     models = [parse_model(m) for m in args.model] or default_models()
-    dep = deployed_model().resolve()
-    ref = next((m for m in models if m[1].resolve() == dep), models[0])
+    dep = deployed_model()
+    ref = next((m for m in models if m[1] == dep), models[0])
+    recorded = resolve(args.recorded_with)
     dirs = [d for d in clip_dirs(args.clips) if (d / "truth.json").exists()
             and json.loads((d / "truth.json").read_text()).get("done")]
     if not dirs:
         sys.exit(f"no clip marked done in {args.clips}")
-    print("models: " + "; ".join(f"{n} ({p.relative_to(ROOT) if p.is_relative_to(ROOT) else p}, "
-                                 f"threshold {t})" for n, p, t in models))
+    print("models: " + "; ".join(f"{n} ({rel_spec(p)}, threshold {t})" for n, p, t in models))
 
-    report = {"tol_s": args.tol, "models": [{"name": n, "path": str(p), "threshold": t} for n, p, t in models],
+    report = {"tol_s": args.tol, "models": [{"name": n, "model": rel_spec(p), "threshold": t} for n, p, t in models],
               "check": [], "per_model": {n: [] for n, _, _ in models}}
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -276,7 +309,7 @@ def main():
                 r = score(d.name, truth, ev, args.tol)
                 r["missing_pct"] = round(100 * missing / len(frames), 1)
                 report["per_model"][name].append(r)
-                if path.resolve() == dep and not args.images_only and not args.adaptive:
+                if path == recorded and not args.images_only and not args.adaptive:
                     bev = board_events(frames)
                     tp, fp, fn, _ = match(bev, ev, 1.0)
                     both = [(f["det"], row) for f, row in zip(frames, rows) if f["det"] is not None]
@@ -290,7 +323,8 @@ def main():
                            "missing_pct": r["missing_pct"]}
                     report["check"].append(chk)
 
-    print("\n1. REPLAY CHECK: deployed model, replay vs what the board counted live")
+    print(f"\n1. REPLAY CHECK: {rel_spec(recorded)} (model on the board during the recording), "
+          "replay vs what the board counted live")
     print(f"{'clip':40s} {'board in/out':>13s} {'replay in/out':>14s} {'same':>5s} {'board only':>11s} "
           f"{'replay only':>12s} {'boxes=':>7s} {'missing':>8s}")
     for c in report["check"]:

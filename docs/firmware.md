@@ -105,7 +105,7 @@ number once and detects lost messages and board reboots.
 |---|---|
 | `run` (default) | counting, BLE, UART log, PC preview over SPI |
 | `stream` | camera to NNPA input only, no inference (debug) |
-| `calibrate` | one frame and its raw NNPA input/output dumped on the UART, used to verify on-board inference against TFLite |
+| `calibrate` | one frame and its raw NNPA input/output dumped on the UART, used to verify on-board inference against the model run on the PC (TFLite or Aidge) |
 | `bgtest` | background-model check on the board against the host golden values |
 
 ## 6. Low-power levels (`make ... lp=N`)

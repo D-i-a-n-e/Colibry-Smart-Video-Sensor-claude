@@ -4,13 +4,15 @@
 1. Build and run the firmware with `make all board=EVBTINY mode=calibrate`,
    capturing UART to a log (see docs/getting_started.md). The firmware grabs one camera frame,
    runs the NNPA, and dumps the raw NNPA input and output memory.
-2. Run:
-     python tools/calibrate_ofmap_layout.py uart_calib.log model/edgeguard_v3_uint8.tflite
+2. Run, with the model whose .nnpa is in flash:
+     .venv-gpu/bin/python tools/calibrate_ofmap_layout.py uart_calib.log aidge:results/archs/eg_v2
+     uv run python tools/calibrate_ofmap_layout.py uart_calib.log model/edgeguard_v3_uint8.tflite
 
 The script rebuilds the exact camera frame the NNPA saw, runs the same frame
-through the TFLite model on the PC, and compares the board output with the PC
-output for every supported memory layout. A match proves end-to-end inference
-on the board is correct (roadmap step 3); the best layout name goes into
+through the quantized model on the PC (Aidge network or TFLite model, see
+training/model_runner.py), and compares the board output with the PC output
+for every supported memory layout. A match proves end-to-end inference on the
+board is correct (roadmap step 3); the best layout name goes into
 model_params.h via `gen_model_params.py --layout <NAME>`.
 """
 import argparse
@@ -22,6 +24,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nnpa_image import descramble_nnpa_image  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "training"))
+from model_runner import load_detector  # noqa: E402
 
 GRID_H, GRID_W, CH = 30, 40, 5
 
@@ -108,41 +113,10 @@ def layout_views(raw: np.ndarray):
     return out
 
 
-def run_tflite(model: Path, img: np.ndarray) -> np.ndarray:
-    try:
-        from tflite_runtime.interpreter import Interpreter  # type: ignore
-    except ImportError:
-        import tensorflow as tf  # type: ignore
-        Interpreter = tf.lite.Interpreter
-    interp = Interpreter(model_path=str(model))
-    interp.allocate_tensors()
-    i, o = interp.get_input_details()[0], interp.get_output_details()[0]
-    x = img[None, :, :, None]
-    if i["dtype"] == np.uint8:
-        x = x.astype(np.uint8)
-    else:  # int8 or float model
-        scale, zp = i["quantization"]
-        f = x.astype(np.float32) / 255.0
-        x = np.clip(np.round(f / scale + zp), -128, 127).astype(i["dtype"]) if scale else f
-    interp.set_tensor(i["index"], x)
-    interp.invoke()
-    return interp.get_tensor(o["index"])[0]
-
-
-def output_quant(model: Path):
-    try:
-        from tflite_runtime.interpreter import Interpreter  # type: ignore
-    except ImportError:
-        import tensorflow as tf  # type: ignore
-        Interpreter = tf.lite.Interpreter
-    scale, zp = Interpreter(model_path=str(model)).get_output_details()[0]["quantization"]
-    return (scale or 1.0), zp
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("log", type=Path)
-    ap.add_argument("tflite", type=Path)
+    ap.add_argument("model", help="model compiled into the .nnpa in flash: path.tflite or aidge:<run folder>")
     ap.add_argument("--save-frame", type=Path, default=Path("calib_frame.png"))
     args = ap.parse_args()
 
@@ -168,9 +142,10 @@ def main() -> int:
     if img.max() < 20:
         print("WARNING: frame is almost black. Fix the camera first (lighting, exposure, FPS).")
 
-    ref = run_tflite(args.tflite, img).astype(np.int16)
+    det = load_detector(args.model)
+    ref = det.predict_uint8(img[None])[0].astype(np.int16)
     if ref.shape != (GRID_H, GRID_W, CH):
-        print(f"ERROR: TFLite output shape {ref.shape}, expected {(GRID_H, GRID_W, CH)}")
+        print(f"ERROR: model output shape {ref.shape}, expected {(GRID_H, GRID_W, CH)}")
         return 1
 
     print("\nLayout       exact   within±2   within±5   mean|diff|")
@@ -187,26 +162,26 @@ def main() -> int:
     best, best_err = ranked[0], results[ranked[0]]
     runner_up = results[ranked[1]] if len(ranked) > 1 else np.inf
 
-    # The NNPA requantizes slightly differently from TFLite, so a few LSB of
+    # The NNPA requantizes slightly differently from the PC model, so a few LSB of
     # noise is expected. What matters: (1) one layout is clearly right, and
     # (2) the person decisions (objectness > 0.5) agree.
-    o_scale, o_zp = output_quant(args.tflite)
+    o_scale, o_zp = det.output_scale, det.output_zero_point
     sig = lambda q: 1.0 / (1.0 + np.exp(-(q.astype(np.float32) - o_zp) * o_scale))
     ref_hit = sig(ref[..., 0]) > 0.5
     brd_hit = sig(views[best][..., 0]) > 0.5
     agree = float((ref_hit == brd_hit).mean())
-    print(f"\nObjectness>0.5 cells: TFLite {int(ref_hit.sum())}, board {int(brd_hit.sum())}, "
+    print(f"\nObjectness>0.5 cells: PC model {int(ref_hit.sum())}, board {int(brd_hit.sum())}, "
           f"cell agreement {agree:.2%}")
 
     print()
     if best_err <= 3.0 and runner_up >= 5 * best_err and agree >= 0.98:
-        print(f"MATCH: board inference agrees with TFLite using layout {best} "
+        print(f"MATCH: board inference agrees with the PC model using layout {best} "
               f"(mean|diff| {best_err:.2f} LSB vs {runner_up:.2f} for the next layout).")
-        print(f"Next: python training/gen_model_params.py {args.tflite} --layout {best}")
+        print(f"Next: python training/gen_model_params.py {args.model} --layout {best} (add --nnpa <bitstream>)")
         return 0
     print("No layout matches well. Possible causes:")
-    print("  - the .nnpa in flash is not compiled from this .tflite (re-run make nnpa bitstream=...)")
-    print("  - the output uses a different NNPA memory packing: send the log + .tflite for analysis")
+    print("  - the .nnpa in flash is not compiled from this model (re-run make nnpa bitstream=...)")
+    print("  - the output uses a different NNPA memory packing: send the log + model for analysis")
     first = ref.reshape(-1)[:16]
     print("  reference first 16 values (HWC):", " ".join(f"{v:02x}" for v in first))
     print("  board dump first 32 bytes      :", " ".join(f"{v:02x}" for v in ofm[:32]))

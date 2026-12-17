@@ -2,7 +2,8 @@
  "arch": "eg_v2",
  "run": "results/archs/eg_v2",
  "threshold": 0.5,
- "clipping": "MSE",
+ "clipping": "SIGMA5",
+ "input_mode": "nnpa",
  "calibration_images": 80,
  "results": {
   "test": {
@@ -35,30 +36,51 @@
     "mae": 0.414,
     "counted": 171,
     "true": 211,
-    "max_abs_diff_vs_pytorch": 1e-05
+    "max_abs_diff_vs_pytorch": 0.03366
    },
    "ptq_aidge": {
     "threshold": 0.5,
     "tp": 157,
-    "fp": 12,
+    "fp": 17,
     "fn": 54,
-    "precision": 0.929,
+    "precision": 0.902,
     "recall": 0.744,
-    "f1": 0.826,
-    "fp_per_image": 0.108,
-    "exact": 0.595,
-    "within_1": 0.955,
-    "mae": 0.45,
-    "counted": 169,
+    "f1": 0.816,
+    "fp_per_image": 0.153,
+    "exact": 0.586,
+    "within_1": 0.973,
+    "mae": 0.441,
+    "counted": 174,
     "true": 211,
-    "objectness_mean_abs_diff_vs_fp32": 0.0058
+    "objectness_mean_abs_diff_vs_fp32": 0.0053
    }
   }
  },
+ "output_quantization": {
+  "scale": 0.11663932353258133,
+  "zero_point": 128
+ },
+ "graphs": [
+  "aidge_graphs/fp32.mmd",
+  "aidge_graphs/ptq_int8.mmd"
+ ],
+ "clip_frames_agreement": {
+  "frames": 1211,
+  "objectness_mean_abs_diff": 0.0053,
+  "cell_f1_vs_fp32": 0.8342,
+  "cells_quantized": 7139,
+  "cells_fp32": 8599
+ },
  "export": {
-  "folder": "results/archs/eg_v2/aidge_export",
-  "nnpa": [
-   "results/archs/eg_v2/aidge_export/dnn/aidge_model_bitstream.nnpa"
-  ]
+  "status": "to redo: the bitstream in aidge_export/ (commit e38a5d6) was exported with clipping MSE and the notebook input convention; run this script again with aidge_export_colibry installed",
+  "previous": {
+   "folder": "results/archs/eg_v2/aidge_export",
+   "nnpa": [
+    "results/archs/eg_v2/aidge_export/dnn/aidge_model_bitstream.nnpa"
+   ],
+   "clipping": "MSE",
+   "input_mode": "notebook",
+   "output_scale": 0.08817990869283676
+  }
  }
 }

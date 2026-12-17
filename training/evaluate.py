@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Evaluate the EdgeGuard detector as it runs on the board.
 
-The uint8 .tflite model (the one compiled for the NNPA) is run on the PC, and its
+The quantized model (the one compiled for the NNPA: the Aidge network of a run,
+or a uint8 TFLite model, see training/model_runner.py) is run on the PC, and its
 raw outputs go through the firmware's own C post-processing
 (firmware/edgeguard_postproc.c via firmware/test/eval_detect.c, with the settings
 of firmware/app_config.h). The numbers are therefore those of the board, except for
@@ -14,8 +15,9 @@ training). Metrics, for several detection thresholds:
   2. detection: precision, recall, F1 at IoU >= 0.5, false boxes per image;
   3. optional, --coco: detection on the COCO 160x120 validation images.
 
-    uv run python training/evaluate.py
-    uv run python training/evaluate.py --model model/<other>.tflite --coco ~/edgeguard_data/processed
+    .venv-gpu/bin/python training/evaluate.py                     # deployed model (model_params.h)
+    uv run python training/evaluate.py --model model/edgeguard_v3_uint8.tflite
+    .venv-gpu/bin/python training/evaluate.py --model aidge:results/archs/eg_s --coco ~/edgeguard_data/processed
 
 Needs a C compiler (cc), like `make -C firmware test`.
 """
@@ -39,6 +41,9 @@ FW = ROOT / "firmware"
 DATASET = ROOT / "dataset"
 IMG_W, IMG_H = 160, 120
 MIN_GT_H = 16   # px: smaller people are not required (the detector's smallest training size)
+
+sys.path.insert(0, str(ROOT / "training"))
+from model_runner import TFLiteDetector, deployed_model_spec, load_detector, model_path  # noqa: E402
 
 
 # ---------------------------------------------------------------- data
@@ -66,25 +71,12 @@ def load_yolo(root: Path, split: str = ""):
 # ---------------------------------------------------------------- model + firmware
 def run_tflite(model: Path, images: np.ndarray) -> np.ndarray:
     """images uint8 [N,120,160] -> raw uint8 output grids [N,30,40,5]."""
-    import tensorflow as tf
-    it = tf.lite.Interpreter(model_path=str(model))
-    it.allocate_tensors()
-    inp, out = it.get_input_details()[0], it.get_output_details()[0]
-    if inp["dtype"] != np.uint8 or out["dtype"] != np.uint8:
-        sys.exit(f"{model}: input and output must be uint8 (use training/export_detector_int8.py)")
-    res = []
-    for img in images:
-        it.set_tensor(inp["index"], img[None, :, :, None])
-        it.invoke()
-        res.append(it.get_tensor(out["index"])[0].copy())
-    return np.stack(res)
+    return TFLiteDetector(model).predict_uint8(images)
 
 
 def output_quantization(model: Path):
-    import tensorflow as tf
-    it = tf.lite.Interpreter(model_path=str(model))
-    scale, zp = it.get_output_details()[0]["quantization"]
-    return float(scale), int(zp)
+    det = TFLiteDetector(model)
+    return det.output_scale, det.output_zero_point
 
 
 def build_helper(tmp: Path, scale: float, zp: int) -> Path:
@@ -174,7 +166,9 @@ def rel(p: Path) -> str:
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", type=Path, default=ROOT / "model" / "edgeguard_v3_uint8.tflite")
+    ap.add_argument("--model", default=None,
+                    help="model specification (default: the deployed model of firmware/model_params.h): "
+                         "path.tflite or aidge:<run folder>")
     ap.add_argument("--dataset", type=Path, default=DATASET, help="test set (images/, labels/)")
     ap.add_argument("--coco", type=Path, default=None, help="COCO 160x120 folder (images/val, labels/val)")
     ap.add_argument("--thresholds", default="0.3,0.4,0.5,0.6,0.7",
@@ -187,13 +181,14 @@ def main():
     fw = fw_settings()
     contain = fw["contain"] if args.contain is None else args.contain
     thresholds = sorted({float(t) for t in args.thresholds.split(",")} | {fw["thr"]})
-    scale, zp = output_quantization(args.model)
+    spec = args.model or deployed_model_spec()
+    det = load_detector(spec)
+    scale, zp = det.output_scale, det.output_zero_point
 
-    report = {"model": rel(args.model), "test_set": rel(args.dataset),
+    report = {"model": spec, "route": det.route, "output_quantization": [scale, zp],
+              "test_set": rel(args.dataset),
               "postprocessing": dict(fw, contain=contain, code="firmware/edgeguard_postproc.c")}
-    nnpa = Path(str(args.model) + ".nnpa")
-    print(f"Model {rel(args.model)}  ({args.model.stat().st_size} bytes .tflite"
-          + (f", {nnpa.stat().st_size} bytes .nnpa)" if nnpa.exists() else ", not compiled)"))
+    print(f"Model {spec} ({det.route} route), output scale {scale:.6g}, zero point {zp}")
     print(f"Post-processing: firmware C code (threshold {fw['thr']} on the board, NMS {fw['nms']} %, "
           f"nested-box filter {contain} %)")
 
@@ -202,7 +197,7 @@ def main():
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         exe = build_helper(tmp, scale, zp)
-        grids = run_tflite(args.model, imgs)
+        grids = det.predict_uint8(imgs)
         per_thr = {thr: firmware_detections(exe, grids, tmp, thr, contain) for thr in thresholds}
 
         rows = [{"threshold": thr, **count_metrics([len(d) for d in per_thr[thr]], true)} for thr in thresholds]
@@ -231,7 +226,7 @@ def main():
 
         if args.coco:
             _, cimgs, cgts = load_yolo(args.coco, "val")
-            cgrids = run_tflite(args.model, cimgs)
+            cgrids = det.predict_uint8(cimgs)
             rows = []
             for thr in thresholds:
                 d = firmware_detections(exe, cgrids, tmp, thr, contain)
@@ -245,7 +240,8 @@ def main():
         else:
             print("\n3. COCO validation: skipped (--coco <folder from build_coco_160x120.py>)")
 
-    out = args.out or ROOT / "results" / f"eval_{args.model.stem}.json"
+    stem = model_path(spec).name + "_aidge" if det.route == "aidge" else model_path(spec).stem
+    out = args.out or ROOT / "results" / f"eval_{stem}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=1))
     print(f"\nReport: {rel(out)}")

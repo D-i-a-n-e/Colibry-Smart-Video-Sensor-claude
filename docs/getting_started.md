@@ -125,7 +125,9 @@ load and run the firmware:
 uv run make -C firmware tosram
 ```
 
-Wait for `EG_CALIBRATION_DONE`, stop the recording, and compare with TFLite:
+Wait for `EG_CALIBRATION_DONE`, stop the recording, and compare with the
+model run on the PC (the TFLite model; `aidge:results/archs/eg_v2` for the
+Aidge bitstream, see section 10):
 
 ```bash
 uv run python tools/calibrate_ofmap_layout.py uart_calib.log model/edgeguard_v3_uint8.tflite
@@ -272,6 +274,54 @@ Then verify the output layout (section 5) with the new `.tflite`, regenerate
 `EG_SCORE_THRESHOLD` to the model's `chosen_threshold`
 (`results/archs/<arch>/metrics.json`) and rebuild the firmware. Training a new
 model is described in [`training/gpu/README.md`](../training/gpu/README.md).
+
+### Aidge bitstream
+
+The challenge flow produces the bitstream with Aidge instead of TFLite
+([`model.md` §5](model.md#5-quantization-and-export)). Exporting needs
+ASYGN's `aidge_export_colibry` installed in the GPU environment
+([`training/gpu/README.md`](../training/gpu/README.md)).
+
+1. Quantize and export `eg_v2` (writes `results/archs/eg_v2/aidge.json` and
+   `aidge_export/`):
+
+   ```bash
+   .venv-gpu/bin/python training/gpu/aidge_flow.py results/archs/eg_v2 --coco-val -1
+   ```
+
+2. Copy the bitstream next to the other models and read its header (model ID,
+   shapes, input and output quantization):
+
+   ```bash
+   cp results/archs/eg_v2/aidge_export/dnn/aidge_model_bitstream.nnpa model/edgeguard_v3_aidge.nnpa
+   ```
+
+   ```bash
+   uv run python training/nnpa_bitstream.py model/edgeguard_v3_aidge.nnpa
+   ```
+
+3. Generate `firmware/model_params.h` from the Aidge model; the command checks
+   that the bitstream header has the same output quantization as the Aidge
+   graph of `aidge.json`:
+
+   ```bash
+   .venv-gpu/bin/python training/gen_model_params.py aidge:results/archs/eg_v2 --nnpa model/edgeguard_v3_aidge.nnpa --name edgeguard_v3_aidge
+   ```
+
+4. Write the bitstream to flash (section 4) and verify on-board inference
+   (section 5) against the Aidge model:
+
+   ```bash
+   uv run make -C firmware nnpa bitstream=../model/edgeguard_v3_aidge.nnpa
+   ```
+
+   ```bash
+   .venv-gpu/bin/python tools/calibrate_ofmap_layout.py uart_calib.log aidge:results/archs/eg_v2
+   ```
+
+5. Rebuild and load the counter firmware (section 6). The evaluation tools
+   then use the Aidge model by default (`EG_MODEL_SOURCE` in
+   `firmware/model_params.h`).
 
 ## 11. Troubleshooting
 

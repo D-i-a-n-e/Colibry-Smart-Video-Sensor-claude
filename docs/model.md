@@ -88,37 +88,80 @@ The NNPA executes 8-bit integer networks with **per-tensor** quantization only
 (`nnpa-compiler` 0.2.1 warns that per-channel quantization is not supported by
 the hardware and would silently produce wrong results).
 
-Two quantization paths were run on the same 300 calibration images taken from
+Two quantization paths were run on the same calibration images taken from
 the COCO training set:
 
-1. **Aidge** (`training/gpu/aidge_flow.py`), following the ASYGN BikeCounter
-   example: PyTorch → Aidge graph, FP32 inference check in Aidge,
-   post-training quantization (`auto_assign_node_precision` +
+1. **Aidge** (`training/gpu/aidge_flow.py`), the challenge flow, following the
+   ASYGN BikeCounter example: PyTorch → Aidge graph, FP32 inference check in
+   Aidge, post-training quantization (`auto_assign_node_precision` +
    `quantize_network`, 8-bit weights and activations, 32-bit biases,
-   per-tensor, MSE clipping), quantized inference, and
-   `aidge_export_colibry.export` to a `.nnpa` file.
+   per-tensor, 80 calibration images), quantized inference, and
+   `aidge_export_colibry.export` to a `.nnpa` bitstream.
 2. **TFLite uint8** (`training/gpu/to_tflite.py`): the folded network is
    rebuilt in Keras, checked against PyTorch, equalized across layers
    (cross-layer equalization) and converted to an asymmetric per-tensor uint8
-   TFLite model, then compiled with `nnpa-compiler`.
+   TFLite model (300 calibration images), then compiled with `nnpa-compiler`.
 
-The deployed `model/edgeguard_v3_uint8.tflite.nnpa` comes from path 2. Path 1
-was run on all eight architectures and validates that the Aidge post-training
-quantization keeps the FP32 accuracy. Its traces are versioned for each
-architecture in `results/archs/<arch>/`:
+The bitstream currently flashed, `model/edgeguard_v3_uint8.tflite.nnpa`,
+comes from path 2 and its on-board inference is verified bit-exact against
+TFLite. Path 1 is complete up to the bitstream and is evaluated with the same
+tools on the PC (`training/evaluate.py`, `tools/clip_replay.py` accept
+`aidge:<run folder>` as model); the procedure to put its bitstream on the
+board is in [`getting_started.md`](getting_started.md#aidge-bitstream).
+
+Two settings of path 1 differ from the BikeCounter notebook, both measured:
+
+- **Input convention.** The network is trained on `x / 127.5 − 1` for a camera
+  byte `x`. The notebook quantizes this input as `round((x / 127.5 − 1) × 127)`,
+  but the NNPA reads the raw byte with the input zero point 128 stored in the
+  bitstream, i.e. `x − 128`: one LSB of difference on about two pixels out of
+  three. `aidge_flow.py` therefore rescales the first convolution
+  (`aidge_model.nnpa_input_model`, exact except for the zero padding at the
+  image border) so that the exported network computes on `x − 128` what the
+  trained network computes on its training input.
+- **Clipping.** The activation clipping is chosen by the agreement between the
+  quantized and the FP32 network on the frames of the recorded clips
+  (every 4th frame, 1,211 frames; no annotation used): cells above the
+  detection threshold, F1 of the 8-bit cells against the FP32 ones.
+
+| `eg_v2`, Aidge PTQ | Clip frames: cell agreement with FP32 | Test F1 (111 images) |
+|---|---|---|
+| MAX (notebook) | 0.578 | – |
+| MSE | 0.683 | 0.812 |
+| SIGMA3 | 0.748 | – |
+| AA | 0.797 | – |
+| SIGMA4 | 0.832 | – |
+| **SIGMA5 (selected)** | **0.834** | **0.816** |
+| *TFLite uint8, for reference* | *0.838* | *0.831* |
+
+Effect of both settings on the 96 recorded clips (replay, images only, same
+frames for both routes):
+
+| `eg_v2` 8-bit | Exact clips | Count accuracy | F1 | ΔF1 TFLite − Aidge (95 % CI) |
+|---|---|---|---|---|
+| Aidge as in the notebook (MSE, no input correction), fed `x − 128` as on the NNPA | 63 / 96 | 0.772 | 0.838 | [+0.002, +0.079] |
+| *same, fed the notebook's input (not what the NNPA reads)* | *66 / 96* | *0.804* | *0.858* | *[−0.015, +0.057]* |
+| Aidge, input correction, MSE | 69 / 96 | 0.810 | 0.844 | [+0.003, +0.067] |
+| **Aidge, NNPA input, SIGMA5** | 71 / 96 | 0.825 | 0.867 | [−0.013, +0.037] |
+| TFLite uint8 (flashed) | 73 / 96 | 0.836 | 0.877 | – |
+
+With both settings the two routes are equivalent within the measurement
+uncertainty of the 96 clips.
+
+The traces of path 1 are versioned for each architecture in
+`results/archs/<arch>/`:
 
 | File | Content |
 |---|---|
-| `aidge.out` | console log of the five steps (graph nodes, PyTorch vs Aidge FP32 difference, quantization, quantized inference, export) |
-| `aidge.json` | metrics after each step (FP32 PyTorch, FP32 Aidge, 8-bit Aidge) |
+| `aidge.out` | console log of the five steps (graph nodes, PyTorch vs Aidge FP32 difference, quantization, quantized inference and agreement on the clip frames, export) |
+| `aidge.json` | settings and metrics after each step (FP32 PyTorch, FP32 Aidge, 8-bit Aidge), output quantization of the bitstream, export status |
 | `aidge_graphs/fp32.mmd`, `aidge_graphs/ptq_int8.mmd` | Aidge graph before and after quantization (Mermaid source; rendered SVGs for `eg_v2` in `docs/figures/`) |
+| `aidge_export/dnn/aidge_model_bitstream.nnpa` | `eg_v2` only: bitstream written by `aidge_export_colibry` (ASYGN package, compiler 0.1.2; the C code it generates is not published) |
 
-Status of the Aidge export step: `aidge_export_colibry` is distributed by
-ASYGN through its GitLab repository and is not on PyPI. The versioned runs
-were produced without it, so the step reports
-`aidge_export_colibry not installed`; with the package installed, the same
-script writes the Aidge `.nnpa` and C inference code to
-`results/archs/<arch>/aidge_export/`.
+The `eg_v2` bitstream in the repository was exported before the two settings
+above (MSE, notebook input; model ID `0x64D3`, 18,112 bytes, 1,269,976
+cycles, 68.7 µJ, identical resources to the TFLite bitstream); it must be
+exported again with the current `aidge_flow.py` before flashing.
 
 ## 6. FP32 → quantized → NNPA comparison
 
@@ -127,20 +170,21 @@ Test set: 111 own images, 211 people, IoU ≥ 0.5, firmware post-processing.
 | Stage | Precision | Recall | F1 | Exact count | Count ±1 | MAE (people) |
 |---|---|---|---|---|---|---|
 | FP32 PyTorch | 0.918 | 0.744 | 0.822 | 62.2 % | 96.4 % | 0.414 |
-| FP32 Aidge (max output difference with PyTorch: 1e-5) | 0.918 | 0.744 | 0.822 | 62.2 % | 96.4 % | 0.414 |
-| Aidge PTQ, 8-bit per-tensor (MSE clipping) | 0.929 | 0.744 | 0.826 | 59.5 % | 95.5 % | 0.450 |
-| TFLite uint8 per-tensor (deployed bitstream source) | 0.920 | 0.758 | **0.831** | **62.2 %** | **99.1 %** | **0.387** |
+| FP32 Aidge (NNPA input convention; max output difference with PyTorch 0.03, from the image border) | 0.918 | 0.744 | 0.822 | 62.2 % | 96.4 % | 0.414 |
+| Aidge PTQ, 8-bit per-tensor (SIGMA5 clipping), int8 input `x − 128` as on the NNPA | 0.902 | 0.744 | 0.816 | 58.6 % | 97.3 % | 0.441 |
+| TFLite uint8 per-tensor (flashed bitstream source) | 0.920 | 0.758 | **0.831** | **62.2 %** | **99.1 %** | **0.387** |
 | ColibryNPU (board) | bit-exact with the uint8 TFLite model on a captured frame (`tools/calibrate_ofmap_layout.py`: `MATCH ... HWC_PAD8`) | | | | | |
 
 Notes:
 
 - Quantization does not degrade accuracy on this test set: the differences
-  between FP32 and 8-bit are within one or two images.
+  between FP32 and 8-bit are within one or two images, for both routes.
 - Sources: [`results/archs/eg_v2/aidge.json`](../results/archs/eg_v2/aidge.json)
   (FP32 and Aidge rows) and [`tflite.json`](../results/archs/eg_v2/tflite.json)
   (uint8 row).
-- Across the eight architectures, the Aidge 8-bit F1 stays within ±0.01 of
-  FP32, except for the smallest network `eg_xs` (0.763 → 0.731):
+- Across the eight architectures, the Aidge 8-bit F1 stays within ±0.02 of
+  FP32 (`eg_m` gains 0.02), except for the smallest network `eg_xs`
+  (0.763 → 0.730):
 
 ![Test F1 after each step of the flow](figures/quantization_f1.png)
 - On COCO val (harder: small, occluded people, varied viewpoints), the FP32
@@ -173,14 +217,14 @@ challenge description (9,641,484 cycles, 521.6 µJ).
 
 | Architecture | Params | µJ / inference | Max FPS* | COCO val F1 | Test F1 FP32 | Test F1 Aidge 8-bit |
 |---|---|---|---|---|---|---|
-| `eg_xs` | 7,845 | 33.6 | 11.1 | 0.414 | 0.763 | 0.731 |
-| **`eg_v2` (deployed)** | 16,133 | 68.7 | 9.4 | 0.537 | 0.822 | 0.826 |
-| `eg_s` | 31,845 | 133.1 | 7.3 | 0.600 | 0.853 | 0.855 |
-| `eg_m` | 53,941 | 223.5 | 5.6 | 0.639 | 0.853 | 0.858 |
-| `ir_s` (inverted residual) | 61,805 | 251.0 | 5.2 | 0.641 | 0.891 | 0.881 |
-| `eg_l` | 109,637 | 451.0 | 3.5 | 0.677 | 0.910 | 0.907 |
-| `ir_m` (inverted residual) | 117,797 | 477.5 | 3.4 | 0.666 | 0.882 | 0.876 |
-| `bike` (ASYGN BikeCounter) | 127,381 | 521.6 | 3.2 | 0.684 | 0.908 | 0.906 |
+| `eg_xs` | 7,845 | 33.6 | 11.1 | 0.414 | 0.763 | 0.730 |
+| **`eg_v2` (deployed)** | 16,133 | 68.7 | 9.4 | 0.537 | 0.822 | 0.816 |
+| `eg_s` | 31,845 | 133.1 | 7.3 | 0.600 | 0.853 | 0.857 |
+| `eg_m` | 53,941 | 223.5 | 5.6 | 0.639 | 0.853 | 0.875 |
+| `ir_s` (inverted residual) | 61,805 | 251.0 | 5.2 | 0.641 | 0.891 | 0.878 |
+| `eg_l` | 109,637 | 451.0 | 3.5 | 0.677 | 0.910 | 0.902 |
+| `ir_m` (inverted residual) | 117,797 | 477.5 | 3.4 | 0.666 | 0.882 | 0.874 |
+| `bike` (ASYGN BikeCounter) | 127,381 | 521.6 | 3.2 | 0.684 | 0.908 | 0.907 |
 
 ![Accuracy against energy](figures/accuracy_vs_energy.png)
 
@@ -194,7 +238,7 @@ budget on COCO val and is slightly better on the board clips
 (F1 0.902 vs 0.877 in replay; the 95 % confidence interval of the difference,
 [−0.006, +0.056], includes zero). Its uint8 model is available in
 [`results/archs/eg_s/`](../results/archs/eg_s) and can be deployed without any
-firmware change (see the main README, *Deploying a new model*).
+firmware change ([`getting_started.md` §10](getting_started.md#10-deploying-a-new-model)).
 
 ## 9. Legacy models
 
