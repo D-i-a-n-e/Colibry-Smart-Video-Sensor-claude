@@ -34,7 +34,7 @@ RISC-V  seuil → NMS → filtre de fond → suivi → franchissement de ligne  
 | Détection, images de test du projet (111 images, 211 personnes, IoU ≥ 0,5) | F1 **0,816** (précision 0,902, rappel 0,744) avec le modèle 8 bits Aidge déployé et le post-traitement du firmware (route TFLite du même réseau : 0,831) | > 0,80 |
 | Comptage des entrées/sorties sur la carte (96 clips annotés, 189 passages) | en direct sur la carte avec le bitstream TFLite du même réseau : F1 des passages **0,877**, exactitude du comptage **0,873**, 76 clips exacts sur 96 ; rejeu des images enregistrées : Aidge 0,867, TFLite 0,877 (écart non significatif) | > 0,80 |
 | Cadence | **15 img/s** en présence de personnes : 14,58 img/s mesurées sur la carte à 40 MHz, aucune image perdue ([docs/power.md](docs/power.md#final-frame-rate-15-fps)) | > 5 img/s (Or > 10, Légendaire > 15) |
-| Consommation (estimée, mesure PPK2 à réaliser) | ≈ 1,4 mW en continu à 15 img/s ; 0,19 mW au repos avec le firmware basse consommation (1 img/s au repos) ; 1,33 mW en mise au point à 8 img/s | < 2 mW |
+| Consommation | **mesurée à 15 img/s : 0,55–0,60 mA sur batterie Li-po 3,7 V = 2,04–2,20 mW**, carte complète ([docs/power.md](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)) ; estimations : ≈ 1,4 mW aux rails à 15 img/s ; 0,19 mW au repos avec le firmware basse consommation (1 img/s au repos) ; 1,33 mW en mise au point à 8 img/s | < 2 mW |
 | Ressources du NNPA | 18 ko de configuration, 10 tampons mémoire sur 40 (160 ko sur 640 ko), 1,27 M cycles | tient en mémoire |
 | Quantification | F1 FP32 0,822 → 8 bits : PTQ Aidge 0,816, uint8 TFLite 0,831 ; sur les clips les deux routes 8 bits sont équivalentes (F1 0,867 contre 0,877, écart non significatif) ; inférence sur la carte à 2 LSB près d'Aidge sur PC (identique au bit près pour TFLite) | sans perte |
 
@@ -65,7 +65,7 @@ Détails : [modèle](docs/model.md) · [évaluation](docs/evaluation.md) ·
 | 3. Modèle déployé en flash | fait : bitstream Aidge `model/edgeguard_v3_aidge.nnpa` à `0x20000`, inférence sur la carte vérifiée par rapport à Aidge sur PC (auparavant : bitstream TFLite, identique au bit près) |
 | 4. Post-traitement validé par UART / LED USER | fait : tests unitaires, tests de passage, évaluation sur clips |
 | 5. Compteur BLE reçu sur le PC | fait : récepteur web avec historique des messages (`receiver/`) |
-| 6. Mesure de consommation au PPK2 | procédure et estimations prêtes ([`docs/power.md`](docs/power.md)) ; mesure à réaliser |
+| 6. Mesure de consommation | courant batterie mesuré à 15 img/s : 0,55–0,60 mA sous 3,7 V = 2,04–2,20 mW ([`docs/power.md`](docs/power.md)) ; énergie de la seule inférence (trace PPK2) encore à isoler |
 
 ## Organisation du dépôt
 
