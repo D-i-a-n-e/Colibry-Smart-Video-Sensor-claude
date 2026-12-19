@@ -19,6 +19,14 @@ lp ?= 0
 lp_uart ?= 0
 # active_fps=N: frame rate of lp>=4 builds while someone is in view (default 4, app_config.h)
 active_fps ?=
+# idle_fps=N: frame rate of lp>=4 builds while nobody is in view (default 1)
+idle_fps ?=
+# fps=N: camera frame rate at boot (lp<4 builds, default 8)
+fps ?=
+# hfclk=N: core/NNPA clock in MHz (default 40); apb_div=N; vdd=V: core supply (default 0.80)
+hfclk ?=
+apb_div ?=
+vdd ?=
 ifneq ($(lp),0)
 ifeq ($(lp_uart),0)
 uart_printf = 0
@@ -37,6 +45,21 @@ CFLAGS += -DBLE_DEMO_VERSION
 CFLAGS += -DEG_LOW_POWER=$(lp) -DEG_LP_UART=$(lp_uart)
 ifneq ($(active_fps),)
 CFLAGS += -DEG_LP_ACTIVE_FPS=$(active_fps)
+endif
+ifneq ($(idle_fps),)
+CFLAGS += -DEG_LP_IDLE_FPS=$(idle_fps)
+endif
+ifneq ($(fps),)
+CFLAGS += -DEG_VIDEO_FPS=$(fps)
+endif
+ifneq ($(hfclk),)
+CFLAGS += -DEG_HFCLK_FREQUENCY_MHZ=$(hfclk)
+endif
+ifneq ($(apb_div),)
+CFLAGS += -DEG_APB_CLK_DIV=$(apb_div)
+endif
+ifneq ($(vdd),)
+CFLAGS += -DEG_CHIP_VDD_VOLTAGE=$(vdd)
 endif
 
 ifeq ($(mode),bgtest)

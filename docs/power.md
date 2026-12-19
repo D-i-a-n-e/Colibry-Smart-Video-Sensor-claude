@@ -73,6 +73,61 @@ heartbeat every 10.1 s.
 At 8 fps (125 ms per frame) the chip is awake 107–124 ms of each frame, so
 deep sleep hardly happens. The frame rate is the main lever.
 
+## Final frame rate: 15 fps (to be verified on the board)
+
+The final version targets **15 fps** while someone is in view (ASYGN's bike
+counter runs 15 fps on the same chip, at 200 MHz). The subject's tiers are
+strict: Or is > 10 fps, Légendaire is > 15 fps, so exactly 15 fps is Or.
+
+**Why the 40 MHz firmware stops near 9 fps.** The frame loop is sequential:
+the frame lands in NNPA memory, then the NNPA runs (CAMIF/ISP clocks off, so
+the next readout must not overlap it), then post-processing. At 40 MHz that is
+32.2 ms + 5.7 ms after each landing. The 69.1 ms "readout wait" above was
+measured at 1–4 fps from the exposure pin, so it includes the exposure: it is
+**not** a proven camera limit. The camera's own frame period is set by
+`startVideoMode` (FRAME_TIME = 12 MHz / fps); its readout time alone is not
+measured.
+
+**What changes at 15 fps (66.7 ms per frame).** The processing after a landing
+must end before the next readout starts. Cycle counts stay the same, so time
+scales with the clock (`make ... hfclk=N`):
+
+| HFCLK | Inference (1.27 M cycles) | Post-processing | Busy after landing | Margin at 15 fps for the next readout |
+|---|---|---|---|---|
+| 40 MHz (current) | 32 ms | 5.7 ms | 38 ms | 29 ms |
+| 80 MHz | 16 ms | 2.9 ms | 19 ms | 48 ms |
+| 120 MHz | 11 ms | 1.9 ms | 13 ms | 54 ms |
+| 200 MHz (ASYGN bike) | 6.4 ms | 1.1 ms | 7.5 ms | 59 ms |
+
+Whether a margin is enough depends on the sensor's readout time, which only the
+board shows: `EG_FRAME ... skipped= late= cam_missed=` must stay at 0 and the
+live page's "Board rate" must read ≈ 15 fps. Higher clocks may need a higher
+core voltage (`vdd=`); the SDK examples use 0.76–0.9 V. Each boot prints
+`EG_CLOCK hfclk=… vdd=… fps=… active_fps=…` so a log says what was tested.
+
+Bench test (UART log, preview), in this order, stop at the first clean one:
+
+```bash
+make clean && make all board=EVBTINY fps=15
+make clean && make all board=EVBTINY fps=15 hfclk=80
+make clean && make all board=EVBTINY fps=15 hfclk=120
+```
+
+Final low-power build once a clock is validated (example with 80 MHz):
+
+```bash
+make clean && make all board=EVBTINY lp=5 active_fps=15 hfclk=80
+```
+
+**Power at 15 fps (estimate, same model as below).** Energy per inference does
+not depend much on the clock at a fixed voltage (compiler: 68.7 µJ at 0.8 V;
+our current model gives 32.2 ms × 2.1 mA × 0.8 V = 54 µJ). Always active at
+15 fps: core ≈ 15 × (54 µJ inference + ≈15 µJ readout wait + ≈5 µJ
+post-processing) ≈ 1.1 mW, camera 0.23 mW, nRF 0.05 mW: **≈ 1.4 mW**,
+≈ 1.6 mW at the battery with η 0.85. With the adaptive mode (1 fps idle) the
+average is far lower when nobody is in view. Not measured: the PPK2 must
+confirm it, and a higher `vdd` raises every energy term by (V/0.8)².
+
 ## Estimated average power per step
 
 Model per frame:

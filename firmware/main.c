@@ -641,6 +641,11 @@ int main() {
   colibrySCU->regmap->sram_cuts_pd_ctrl.word = (uint32_t) ~((1 << nb_sram_buffers_used) - 1);
   printf("EG_SRAM %u of 32 cuts on (code+data+stack %u bytes) lp=%d\n", (unsigned)nb_sram_buffers_used,
          (unsigned)((uint32_t)&__sram_user_start - 0x10000000), EG_LOW_POWER);
+  /* Build settings that set the frame budget (make ... hfclk= vdd= fps= active_fps=) */
+  printf("EG_CLOCK hfclk=%uMHz apb_div=%u vdd=%umV fps=%u idle_fps=%u active_fps=%u\n",
+         (unsigned)EG_HFCLK_FREQUENCY_MHZ, (unsigned)EG_APB_CLK_DIV,
+         (unsigned)(EG_CHIP_VDD_VOLTAGE * 1000.0 + 0.5), (unsigned)EG_VIDEO_FPS,
+         (unsigned)EG_LP_IDLE_FPS, (unsigned)EG_LP_ACTIVE_FPS);
 
   USER_LED_ON(); colibrySCU->delay_ms(200); USER_LED_OFF();
 

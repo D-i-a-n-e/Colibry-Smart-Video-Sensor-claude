@@ -20,6 +20,7 @@
 #endif
 
 /* ---- Camera / board ---------------------------------------------------- */
+#ifndef EG_VIDEO_FPS                      /* make ... fps=N */
 #define EG_VIDEO_FPS               8      /* camera frame rate at boot; the PC can change it at run time
                                              (EG_CMD_SET_FPS, tools/eg_cmd.py fps N). Bench 2026-12-04:
                                              2..8 fps all 0 skipped/ovf/late, board 7.88 fps at 8, same
@@ -27,11 +28,23 @@
                                              loop cut frames (clocks gated / PLL off during a readout,
                                              1.5 s blocking preview). Now gated only during inference and
                                              cut frames are detected and skipped (EG_FRAME skipped=)   */
+#endif
 #define EG_CAMERA_ONCHIP_MCLK      1
 #define EG_BITSTREAM_FLASH_ADDR    0x20000
+#ifndef EG_CHIP_VDD_VOLTAGE               /* make ... vdd=0.9 */
 #define EG_CHIP_VDD_VOLTAGE        0.80
+#endif
+/* Core/NNPA clock. 40 MHz = SDK video example; inference 32 ms, post 6 ms.
+ * The frame loop is sequential (CAMIF/ISP off while the NNPA runs), so above
+ * ~9 fps the 40 MHz pipeline drops frames. ASYGN's bike counter runs 15 fps at
+ * 200 MHz. make ... hfclk=N raises it (inference ~ 1.27 M cycles / N MHz).
+ * Higher clocks may need a higher VDD (vdd=); check EG_FRAME skipped/late. */
+#ifndef EG_HFCLK_FREQUENCY_MHZ            /* make ... hfclk=N */
 #define EG_HFCLK_FREQUENCY_MHZ     40
+#endif
+#ifndef EG_APB_CLK_DIV                    /* make ... apb_div=N (APB = HFCLK / N) */
 #define EG_APB_CLK_DIV             2
+#endif
 #define EG_SPIS_DMA_CHANNEL        3
 #define EG_FRAME_PIN_TIMEOUT_MS    1500   /* first frame-start check; then fall back */
 #define EG_CALIB_FRAME             8      /* calibrate on this frame (AE settled) */
@@ -172,7 +185,9 @@
                                              makes by toggling a pin on each 32768 Hz tick: 16384 Hz.
                                              The SDK assumes 32768 (its RTC times are 2x long).
                                              Board 2026-12-07: 166.4k counts per 10.15 s.        */
+#ifndef EG_LP_IDLE_FPS                    /* make ... idle_fps=N */
 #define EG_LP_IDLE_FPS             1
+#endif
 #ifndef EG_LP_ACTIVE_FPS                  /* make ... lp=5 active_fps=8 to change it */
 #define EG_LP_ACTIVE_FPS           4      /* bench: 2..8 fps clean; 1 fps tested 2026-12-07 */
 #endif
