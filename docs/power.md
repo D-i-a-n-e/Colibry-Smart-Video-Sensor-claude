@@ -95,16 +95,27 @@ A higher clock is therefore not needed for 15 fps. It stays available
 as 1.27 M cycles / clock (16 ms at 80 MHz, 6.4 ms at 200 MHz). Each boot
 prints `EG_CLOCK hfclk=… vdd=… fps=… idle_fps=… active_fps=…`.
 
-Final low-power build (15 fps while someone is in view, 1 fps idle):
+Final low-power builds (15 fps while someone is in view):
 
 ```bash
-make -C firmware clean && make -C firmware all board=EVBTINY lp=5 active_fps=15
+make -C firmware clean && make -C firmware all board=EVBTINY lp=5 active_fps=15   # 1 fps idle
+make -C firmware clean && make -C firmware all board=EVBTINY lp=5 fast=1          # 3 fps idle, 15 fps active
 ```
+
+`fast=1` (ported from the earlier EdgeGuard firmware's `lp5_fast` / `lp5_f15`
+builds) shortens the blind gap after a wake from up to 1 s to 333 ms, and
+relaxes tracking while idle and for 3 s after the wake (score 0.40, side
+confirmed in 1 frame, min travel 20 px, match distance 45 px; `EG_LP_FAST`
+in `app_config.h`, `fast_score=` to change the score). Those relaxed values
+were set for another model at 6 fps: check false counts on walk tests before
+using them. Idle at 3 fps costs about 3 × the idle core power of 1 fps.
+Boot prints `EG_LP_FAST idle=… active=…`; `EG_LP_RELAX 0` marks the end of
+the relaxed window.
 
 Bench check of the same logic with the UART log on (lp=5 has no PC link):
 
 ```bash
-make -C firmware clean && make -C firmware all board=EVBTINY lp=5 active_fps=15 lp_uart=1
+make -C firmware clean && make -C firmware all board=EVBTINY lp=5 fast=1 lp_uart=1
 ```
 
 **Power at 15 fps (estimate, same model as below).** Energy per inference does

@@ -216,6 +216,18 @@ static uint32_t frames_for_ms(uint32_t ms, uint32_t max) {
   return n;
 }
 
+#if EG_LP(4) && EG_LP_FAST
+/* Relaxed tracking while idle and for EG_LP_FAST_WINDOW_MS after a wake
+ * (app_config.h, EG_LP_FAST): a walker seen in few frames still counts. */
+static uint8_t lp_relaxed = 1;
+static void lp_apply_relaxed(void) {
+  if (lp_relaxed) eg.cfg.side_confirm = 1;
+  eg.cfg.min_travel_px = lp_relaxed ? EG_LP_FAST_TRAVEL_PX : EG_MIN_TRAVEL_PX;
+  eg.cfg.match_max_dist_px = lp_relaxed ? EG_LP_FAST_MATCH_DIST_PX : EG_MATCH_MAX_DIST_PX;
+  eg_set_score_threshold(&eg, lp_relaxed ? EG_LP_FAST_SCORE : EG_SCORE_THRESHOLD);
+}
+#endif
+
 static void apply_fps(void) {
   eg.cfg.static_frames = EG_STATIC_MS ? (uint8_t)frames_for_ms(EG_STATIC_MS, 255) : 0;
   eg.cfg.max_missed = (uint8_t)frames_for_ms(EG_MAX_MISSED_MS, 255);
@@ -230,6 +242,9 @@ static void apply_fps(void) {
     bgm.cfg.learn_frames = (uint16_t)frames_for_ms(EG_BG_LEARN_MS, 65535);
     bgm.cfg.hold_frames = (uint16_t)frames_for_ms(EG_BG_HOLD_MS, 65535);
   }
+#endif
+#if EG_LP(4) && EG_LP_FAST
+  lp_apply_relaxed();                /* after side_confirm above */
 #endif
 }
 
@@ -453,6 +468,9 @@ static void set_fps(uint8_t fps) {
 
 static void adapt_fps(void) {
   static uint32_t quiet_frames = 0;
+#if EG_LP_FAST
+  static uint32_t wake_frame = 0;
+#endif
   uint8_t t, busy = eg.n_dets > 0;
   for (t = 0; t < EG_MAX_TRACKS && !busy; t++)
     busy = eg.tracks[t].active && !eg.tracks[t].is_static;
@@ -461,9 +479,24 @@ static void adapt_fps(void) {
 #endif
   if (busy) {
     quiet_frames = 0;
-    if (eg_fps != EG_LP_ACTIVE_FPS) set_fps(EG_LP_ACTIVE_FPS);
+    if (eg_fps != EG_LP_ACTIVE_FPS) {
+      set_fps(EG_LP_ACTIVE_FPS);
+#if EG_LP_FAST
+      wake_frame = eg.frame_index;   /* relaxed (still on from idle) until the window ends */
+#endif
+    }
+#if EG_LP_FAST
+    else if (lp_relaxed && eg.frame_index - wake_frame >= frames_for_ms(EG_LP_FAST_WINDOW_MS, 1000)) {
+      lp_relaxed = 0;                /* someone lingering: normal tracking at the active rate */
+      apply_fps();                   /* restores side_confirm, then lp_apply_relaxed() */
+      printf("EG_LP_RELAX 0 frame=%u\n", (unsigned)eg.frame_index);
+    }
+#endif
   } else if (eg_fps != EG_LP_IDLE_FPS && ++quiet_frames >= frames_for_ms(EG_LP_IDLE_AFTER_MS, 1000)) {
     quiet_frames = 0;
+#if EG_LP_FAST
+    lp_relaxed = 1;                  /* applied by set_fps -> apply_fps */
+#endif
     set_fps(EG_LP_IDLE_FPS);
   }
 }
@@ -690,6 +723,12 @@ int main() {
          EG_LINE_HYSTERESIS_PX, (unsigned)eg.cfg.side_confirm, EG_MIN_TRAVEL_PX, EG_SIZE_GATE_X10,
          EG_CONTAIN_PCT, (unsigned)eg.cfg.static_frames, EG_STATIC_PCT, EG_MATCH_MAX_DIST_PX,
          (unsigned)eg.cfg.max_missed, EG_COUNT_INVERT, (unsigned)eg_fps);
+#if EG_LP(4) && EG_LP_FAST
+  printf("EG_LP_FAST idle=%u active=%u window=%u score=%u%% travel=%u dist=%u\n",
+         (unsigned)EG_LP_IDLE_FPS, (unsigned)EG_LP_ACTIVE_FPS, (unsigned)EG_LP_FAST_WINDOW_MS,
+         (unsigned)(EG_LP_FAST_SCORE * 100.0f + 0.5f), (unsigned)EG_LP_FAST_TRAVEL_PX,
+         (unsigned)EG_LP_FAST_MATCH_DIST_PX);
+#endif
 #if EG_BG_ENABLE
   printf("EG_BG_CFG fg=%u/%u%% shift=%u flat=%u light=%u%%/%d|%u%% change=%u boot=%u learn=%u hold=%u alpha=1/%u "
          "margin=%u/%u\n",

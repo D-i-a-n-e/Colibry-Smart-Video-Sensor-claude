@@ -79,16 +79,20 @@ void eg_init(eg_state_t *st, const eg_config_t *cfg) {
     st->sigmoid_lut[q] = (uint8_t)(s * 255.0f + 0.5f);
   }
 
-  /* Smallest raw value whose sigmoid passes the threshold. The output scale
-   * is positive, so sigmoid(dequant(q)) increases with q. */
-  {
-    uint8_t thr = (uint8_t)(cfg->score_threshold * 255.0f + 0.5f);
-    st->obj_q_threshold = 255;
-    for (q = 0; q < 256; q++) {
-      if (st->sigmoid_lut[q] >= thr) { st->obj_q_threshold = (uint8_t)q; break; }
-    }
-  }
+  eg_set_score_threshold(st, cfg->score_threshold);
   eg_reset(st);
+}
+
+/* Smallest raw value whose sigmoid passes the threshold. The output scale
+ * is positive, so sigmoid(dequant(q)) increases with q. Tracks are kept. */
+void eg_set_score_threshold(eg_state_t *st, float score_threshold) {
+  uint8_t thr = (uint8_t)(score_threshold * 255.0f + 0.5f);
+  int q;
+  st->cfg.score_threshold = score_threshold;
+  st->obj_q_threshold = 255;
+  for (q = 0; q < 256; q++) {
+    if (st->sigmoid_lut[q] >= thr) { st->obj_q_threshold = (uint8_t)q; break; }
+  }
 }
 
 uint32_t eg_ofmap_offset(const eg_state_t *st, int row, int col, int ch) {

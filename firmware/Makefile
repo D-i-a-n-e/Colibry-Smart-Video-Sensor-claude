@@ -19,6 +19,10 @@ lp ?= 0
 lp_uart ?= 0
 # active_fps=N: frame rate of lp>=4 builds while someone is in view (default 4, app_config.h)
 active_fps ?=
+# fast=1 (lp>=4): idle 3 fps, active 15 fps, relaxed tracking right after a wake
+# (EG_LP_FAST, app_config.h); fast_score=S overrides its score threshold (default 0.40)
+fast ?= 0
+fast_score ?=
 # idle_fps=N: frame rate of lp>=4 builds while nobody is in view (default 1)
 idle_fps ?=
 # fps=N: camera frame rate at boot (lp<4 builds, default 8)
@@ -42,7 +46,10 @@ APP_SRCS = ./main.c ./edgeguard_postproc.c ./eg_bg.c
 
 CFLAGS = -O2 -I$(CURDIR)
 CFLAGS += -DBLE_DEMO_VERSION
-CFLAGS += -DEG_LOW_POWER=$(lp) -DEG_LP_UART=$(lp_uart)
+CFLAGS += -DEG_LOW_POWER=$(lp) -DEG_LP_UART=$(lp_uart) -DEG_LP_FAST=$(fast)
+ifneq ($(fast_score),)
+CFLAGS += -DEG_LP_FAST_SCORE=$(fast_score)f
+endif
 ifneq ($(active_fps),)
 CFLAGS += -DEG_LP_ACTIVE_FPS=$(active_fps)
 endif

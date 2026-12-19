@@ -185,11 +185,49 @@
                                              makes by toggling a pin on each 32768 Hz tick: 16384 Hz.
                                              The SDK assumes 32768 (its RTC times are 2x long).
                                              Board 2026-12-07: 166.4k counts per 10.15 s.        */
+/* lp>=4 fast variant (make ... lp=5 fast=1), from the earlier EdgeGuard
+ * firmware (its edgeguard_lp5_fast / lp5_f15 builds). At 1 fps idle, the
+ * first frame after the waking detection comes up to 1 s later (the camera
+ * finishes its idle frame period first), and a walker crossing in 1-2 s is
+ * mostly gone. The fast variant:
+ *   - idles at EG_LP_IDLE_FPS 3 (blind gap after the wake 333 ms, not 1 s);
+ *   - runs EG_LP_ACTIVE_FPS 15 (final frame rate) after a detection;
+ *   - "relaxed" tracking while idle and for EG_LP_FAST_WINDOW_MS after the
+ *     wake: score threshold EG_LP_FAST_SCORE, side confirmed by 1 frame,
+ *     min travel EG_LP_FAST_TRAVEL_PX, match distance EG_LP_FAST_MATCH_DIST_PX.
+ *     After the window, while still active (someone lingering), the normal
+ *     values above apply.
+ * The relaxed values come from that firmware (another model, 6 fps active):
+ * not yet tuned for this model or 15 fps.                                  */
+#ifndef EG_LP_FAST                        /* make ... fast=1 */
+#define EG_LP_FAST                 0
+#endif
+#if EG_LP_FAST
+#ifndef EG_LP_IDLE_FPS                    /* make ... idle_fps=N */
+#define EG_LP_IDLE_FPS             3
+#endif
+#ifndef EG_LP_ACTIVE_FPS                  /* make ... active_fps=N */
+#define EG_LP_ACTIVE_FPS           15     /* bench lp=0: 14.58 fps, 0 skipped (2026-12-19) */
+#endif
+#ifndef EG_LP_FAST_WINDOW_MS
+#define EG_LP_FAST_WINDOW_MS       3000
+#endif
+#ifndef EG_LP_FAST_SCORE                  /* make ... fast_score=0.40 */
+#define EG_LP_FAST_SCORE           0.40f
+#endif
+#ifndef EG_LP_FAST_TRAVEL_PX
+#define EG_LP_FAST_TRAVEL_PX       20
+#endif
+#ifndef EG_LP_FAST_MATCH_DIST_PX
+#define EG_LP_FAST_MATCH_DIST_PX   45
+#endif
+#else
 #ifndef EG_LP_IDLE_FPS                    /* make ... idle_fps=N */
 #define EG_LP_IDLE_FPS             1
 #endif
 #ifndef EG_LP_ACTIVE_FPS                  /* make ... lp=5 active_fps=8 to change it */
 #define EG_LP_ACTIVE_FPS           4      /* bench: 2..8 fps clean; 1 fps tested 2026-12-07 */
+#endif
 #endif
 #define EG_LP_IDLE_AFTER_MS        3000
 #define EG_LP_BLE_BURST_MS         2000   /* ~7 adverts at 300 ms per message */

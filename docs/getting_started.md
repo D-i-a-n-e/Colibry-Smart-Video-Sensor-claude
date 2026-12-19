@@ -245,8 +245,9 @@ uv run make -C firmware toflash
 ```
 
 This build counts at 1 fps while nobody is in view and at 4 fps from the
-first detection. For 8 fps with people in view (as the bench firmware, at a
-higher power), add `active_fps=8` to the `make all` command.
+first detection. Add `active_fps=15` for the final frame rate (15 fps with
+people in view), or `fast=1` for 3 fps idle, 15 fps active and relaxed
+tracking right after a wake ([`power.md`](power.md#final-frame-rate-15-fps)).
 
 `firmware/build_lp.sh` builds every low-power level into `firmware/bin/lp/`
 (see [`power.md`](power.md)). The model stays in flash at `0x20000` and does

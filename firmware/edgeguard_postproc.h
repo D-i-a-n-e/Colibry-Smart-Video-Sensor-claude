@@ -150,6 +150,9 @@ void eg_init(eg_state_t *st, const eg_config_t *cfg);
 /* Reset tracks and counters (keeps config/tables). */
 void eg_reset(eg_state_t *st);
 
+/* Change the detection score threshold at run time (tracks are kept). */
+void eg_set_score_threshold(eg_state_t *st, float score_threshold);
+
 /* Zero the in/out counters only (tracks are kept). */
 void eg_reset_counts(eg_state_t *st);
 
