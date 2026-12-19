@@ -224,21 +224,24 @@ compared on accuracy versus NNPA energy
 BikeCounter architecture the compiler reproduces the reference figures of the
 challenge description (9,641,484 cycles, 521.6 µJ).
 
-| Architecture | Params | µJ / inference | Max FPS* | COCO val F1 | Test F1 FP32 | Test F1 Aidge 8-bit |
+| Architecture | Params | µJ / inference | Inference ms at 40 / 200 MHz* | COCO val F1 | Test F1 FP32 | Test F1 Aidge 8-bit |
 |---|---|---|---|---|---|---|
-| `eg_xs` | 7,845 | 33.6 | 11.1 | 0.414 | 0.763 | 0.730 |
-| **`eg_v2` (deployed)** | 16,133 | 68.7 | 9.4 | 0.537 | 0.822 | 0.816 |
-| `eg_s` | 31,845 | 133.1 | 7.3 | 0.600 | 0.853 | 0.857 |
-| `eg_m` | 53,941 | 223.5 | 5.6 | 0.639 | 0.853 | 0.875 |
-| `ir_s` (inverted residual) | 61,805 | 251.0 | 5.2 | 0.641 | 0.891 | 0.878 |
-| `eg_l` | 109,637 | 451.0 | 3.5 | 0.677 | 0.910 | 0.902 |
-| `ir_m` (inverted residual) | 117,797 | 477.5 | 3.4 | 0.666 | 0.882 | 0.874 |
-| `bike` (ASYGN BikeCounter) | 127,381 | 521.6 | 3.2 | 0.684 | 0.908 | 0.907 |
+| `eg_xs` | 7,845 | 33.6 | 15.5 / 3.1 | 0.414 | 0.763 | 0.730 |
+| **`eg_v2` (deployed)** | 16,133 | 68.7 | 31.7 / 6.3 | 0.537 | 0.822 | 0.816 |
+| `eg_s` | 31,845 | 133.1 | 61.5 / 12.3 | 0.600 | 0.853 | 0.857 |
+| `eg_m` | 53,941 | 223.5 | 103.3 / 20.7 | 0.639 | 0.853 | 0.875 |
+| `ir_s` (inverted residual) | 61,805 | 251.0 | 116.0 / 23.2 | 0.641 | 0.891 | 0.878 |
+| `eg_l` | 109,637 | 451.0 | 208.4 / 41.7 | 0.677 | 0.910 | 0.902 |
+| `ir_m` (inverted residual) | 117,797 | 477.5 | 220.6 / 44.1 | 0.666 | 0.882 | 0.874 |
+| `bike` (ASYGN BikeCounter) | 127,381 | 521.6 | 241.0 / 48.2 | 0.684 | 0.908 | 0.907 |
 
 ![Accuracy against energy](figures/accuracy_vs_energy.png)
 
-\* Max FPS = 1000 / (camera readout 69.1 ms + inference at 40 MHz +
-post-processing 5.7 ms), with readout and post-processing measured on the board.
+\* Inference time = compiler cycles / clock. At the final 15 fps a frame lasts
+66.7 ms, and inference + post-processing (5.7 ms at 40 MHz, measured) must end
+before the next readout: at 40 MHz only `eg_xs` and `eg_v2` fit (`eg_v2`
+measured on the board: 14.58 fps, 0 frames skipped); the larger models need a
+higher clock (`make ... hfclk=N`, [`docs/power.md`](power.md#final-frame-rate-15-fps)).
 
 **Selection.** `eg_v2` is deployed: it is the lightest architecture above the
 0.80 F1 target, it keeps the highest frame rate among those that do, and it

@@ -73,50 +73,38 @@ heartbeat every 10.1 s.
 At 8 fps (125 ms per frame) the chip is awake 107–124 ms of each frame, so
 deep sleep hardly happens. The frame rate is the main lever.
 
-## Final frame rate: 15 fps (to be verified on the board)
+## Final frame rate: 15 fps
 
-The final version targets **15 fps** while someone is in view (ASYGN's bike
-counter runs 15 fps on the same chip, at 200 MHz). The subject's tiers are
-strict: Or is > 10 fps, Légendaire is > 15 fps, so exactly 15 fps is Or.
+The final version runs **15 fps** while someone is in view (ASYGN's bike
+counter also runs 15 fps on this chip, at 200 MHz). The subject's tiers are
+strict: Or is > 10 fps, Légendaire is > 15 fps.
 
-**Why the 40 MHz firmware stops near 9 fps.** The frame loop is sequential:
-the frame lands in NNPA memory, then the NNPA runs (CAMIF/ISP clocks off, so
-the next readout must not overlap it), then post-processing. At 40 MHz that is
-32.2 ms + 5.7 ms after each landing. The 69.1 ms "readout wait" above was
-measured at 1–4 fps from the exposure pin, so it includes the exposure: it is
-**not** a proven camera limit. The camera's own frame period is set by
-`startVideoMode` (FRAME_TIME = 12 MHz / fps); its readout time alone is not
-measured.
+**Measured on the board (bench firmware, lp=0, 40 MHz, 0.8 V, 2026-12-19):**
+`make all board=EVBTINY fps=15`, live page with preview and UART on:
+board rate **14.58 fps**, skipped 0, late 0, ovf 0. (At 8 fps the same
+firmware gives 7.88 fps: the camera's frame clock runs slightly slow.)
 
-**What changes at 15 fps (66.7 ms per frame).** The processing after a landing
-must end before the next readout starts. Cycle counts stay the same, so time
-scales with the clock (`make ... hfclk=N`):
+So the earlier "9.4 fps maximum" was wrong: the 69.1 ms "readout wait" above
+was measured at 1–4 fps from the exposure pin and is mostly exposure, which the
+sensor shortens when the frame period is shorter. At 15 fps (66.7 ms per frame)
+the 40 MHz pipeline (inference 32 ms + post-processing 6 ms, + UART ≈17 ms in
+lp=0) ends before the next readout starts.
 
-| HFCLK | Inference (1.27 M cycles) | Post-processing | Busy after landing | Margin at 15 fps for the next readout |
-|---|---|---|---|---|
-| 40 MHz (current) | 32 ms | 5.7 ms | 38 ms | 29 ms |
-| 80 MHz | 16 ms | 2.9 ms | 19 ms | 48 ms |
-| 120 MHz | 11 ms | 1.9 ms | 13 ms | 54 ms |
-| 200 MHz (ASYGN bike) | 6.4 ms | 1.1 ms | 7.5 ms | 59 ms |
+A higher clock is therefore not needed for 15 fps. It stays available
+(`make ... hfclk=N`, `vdd=V`) to test rates above 15 fps; inference time scales
+as 1.27 M cycles / clock (16 ms at 80 MHz, 6.4 ms at 200 MHz). Each boot
+prints `EG_CLOCK hfclk=… vdd=… fps=… idle_fps=… active_fps=…`.
 
-Whether a margin is enough depends on the sensor's readout time, which only the
-board shows: `EG_FRAME ... skipped= late= cam_missed=` must stay at 0 and the
-live page's "Board rate" must read ≈ 15 fps. Higher clocks may need a higher
-core voltage (`vdd=`); the SDK examples use 0.76–0.9 V. Each boot prints
-`EG_CLOCK hfclk=… vdd=… fps=… active_fps=…` so a log says what was tested.
-
-Bench test (UART log, preview), in this order, stop at the first clean one:
+Final low-power build (15 fps while someone is in view, 1 fps idle):
 
 ```bash
-make clean && make all board=EVBTINY fps=15
-make clean && make all board=EVBTINY fps=15 hfclk=80
-make clean && make all board=EVBTINY fps=15 hfclk=120
+make -C firmware clean && make -C firmware all board=EVBTINY lp=5 active_fps=15
 ```
 
-Final low-power build once a clock is validated (example with 80 MHz):
+Bench check of the same logic with the UART log on (lp=5 has no PC link):
 
 ```bash
-make clean && make all board=EVBTINY lp=5 active_fps=15 hfclk=80
+make -C firmware clean && make -C firmware all board=EVBTINY lp=5 active_fps=15 lp_uart=1
 ```
 
 **Power at 15 fps (estimate, same model as below).** Energy per inference does

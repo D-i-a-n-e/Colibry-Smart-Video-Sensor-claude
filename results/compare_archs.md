@@ -1,6 +1,6 @@
 # Architecture comparison
 
-F1: person detection at IoU >= 0.5 with the firmware post-processing; score threshold chosen on COCO val. 'test' = the repository evaluation set dataset/ (never used for training or selection). NNPA energy and cycles: ColibryNPU compiler estimates; latency at 40 MHz; max FPS = 1000 / (camera readout 69.1 ms + inference + post-processing 5.7 ms), with readout and post-processing measured on the board (docs/power.md), no overlap.
+F1: person detection at IoU >= 0.5 with the firmware post-processing; score threshold chosen on COCO val. 'test' = the repository evaluation set dataset/ (never used for training or selection). NNPA energy and cycles: ColibryNPU compiler estimates; latency at 40 MHz; max FPS = 1000 / (camera readout 69.1 ms + inference + post-processing 5.7 ms), with readout and post-processing measured on the board (docs/power.md), no overlap. Conservative bound: that readout was measured at 1-4 fps and includes the exposure; eg_v2 runs 14.58 fps on the board at 40 MHz (docs/power.md).
 
 | run | params | M MAC | uJ/inf | mW@10fps | NNPA ms@40MHz | max FPS | COCO val F1 | thr | test F1 | test exact | test ±1 | test MAE | Aidge PTQ test F1 | uint8 TFLite test F1 | Pareto |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

@@ -117,7 +117,9 @@ def main():
         "COCO val. 'test' = the repository evaluation set dataset/ (never used for training or selection). "
         f"NNPA energy and cycles: ColibryNPU compiler estimates; latency at {args.mhz:g} MHz; "
         f"max FPS = 1000 / (camera readout {args.readout_ms:g} ms + inference + post-processing {args.post_ms:g} ms), "
-        "with readout and post-processing measured on the board (docs/power.md), no overlap.\n\n" + text + "\n" + note + "\n")
+        "with readout and post-processing measured on the board (docs/power.md), no overlap. "
+        "Conservative bound: that readout was measured at 1-4 fps and includes the exposure; "
+        "eg_v2 runs 14.58 fps on the board at 40 MHz (docs/power.md).\n\n" + text + "\n" + note + "\n")
     args.out.with_suffix(".json").write_text(json.dumps({"budget_uJ": args.budget_uj, "fps": args.fps,
                                                          "choice": pick and pick["run"], "rows": rows}, indent=1))
     print(f"\nwrote {args.out.with_suffix('.md')} and .json")
