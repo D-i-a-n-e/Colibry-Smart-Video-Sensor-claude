@@ -122,8 +122,8 @@ confirm it, and a higher `vdd` raises every energy term by (V/0.8)².
 |---|---|
 | Firmware | 15 fps (final frame rate, 40 MHz, 0.8 V core) |
 | Supply | MIKROE-1120 Li-polymer battery, 3.7 V nominal, 2000 mAh |
-| Battery current | **0.5505–0.595 mA** (≈ 0.57 mA) |
-| Battery power at 3.7 V nominal | **2.04–2.20 mW** (≈ 2.1 mW) |
+| Battery current | **0.555–0.595 mA** (≈ 0.57 mA) |
+| Battery power at 3.7 V nominal | **2.05–2.20 mW** (≈ 2.1 mW) |
 
 This is the whole board seen from the battery: regulators, LEDs, camera, nRF
 and leakage included. Power scales with the actual battery voltage (a charged
@@ -132,11 +132,11 @@ drop). The estimate above (≈ 1.4 mW at the rails, ≈ 1.6 mW with η 0.85, i.e
 ≈ 0.44 mA at 3.7 V) is ≈ 25–35 % below the measurement: the difference is
 what the model leaves out (regulator efficiency, board LEDs, leakage).
 
-Subject tiers: 2.04–2.20 mW is in **Or** (< 5 mW), just above Légendaire
+Subject tiers: 2.05–2.20 mW is in **Or** (< 5 mW), just above Légendaire
 (< 2 mW).
 
-Battery life on this battery at that current: 2000 mAh / 0.5505–0.595 mA =
-140–151 days (≈ 126–136 days with 90 % usable capacity).
+Battery life on this battery at that current: 2000 mAh / 0.555–0.595 mA =
+140–150 days (≈ 126–135 days with 90 % usable capacity).
 
 ## Estimated average power per step
 

@@ -33,7 +33,7 @@ RISC-V  threshold → NMS → background gate → tracking → line crossing    
 | Detection, own test images (111 images, 211 people, IoU ≥ 0.5) | F1 **0.816** (precision 0.902, recall 0.744) with the deployed Aidge 8-bit model and the firmware post-processing (TFLite route of the same network: 0.831) | > 0.80 |
 | Entry/exit counting on the board (96 annotated clips, 189 crossings) | live on the board with the TFLite bitstream of the same network: crossing F1 **0.877**, count accuracy **0.873**, 76 / 96 clips exact; replay of the recorded frames: Aidge 0.867, TFLite 0.877 (difference not significant) | > 0.80 |
 | Frame rate | **15 fps** while someone is in view: 14.58 fps measured on the board at 40 MHz, 0 frames skipped ([docs/power.md](docs/power.md#final-frame-rate-15-fps)) | > 5 fps (Or > 10, Légendaire > 15) |
-| Power | **measured at 15 fps: 0.55–0.60 mA from a 3.7 V Li-po battery = 2.04–2.20 mW**, whole board ([docs/power.md](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)); estimates: ≈ 1.4 mW at the rails at 15 fps; 0.19 mW idle with the low-power firmware (1 fps idle); 1.33 mW bench at 8 fps | < 2 mW |
+| Power | **measured at 15 fps: 0.555–0.595 mA from a 3.7 V Li-po battery = 2.05–2.20 mW**, whole board ([docs/power.md](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)); estimates: ≈ 1.4 mW at the rails at 15 fps; 0.19 mW idle with the low-power firmware (1 fps idle); 1.33 mW bench at 8 fps | < 2 mW |
 | NNPA resources | 18 kB configuration, 10 of 40 memory buffers (160 kB of 640 kB), 1.27 M cycles | fits |
 | Quantization | FP32 F1 0.822 → 8-bit: Aidge PTQ 0.816, uint8 TFLite 0.831; on the clips the two 8-bit routes are equivalent (F1 0.867 vs 0.877, difference not significant); board inference within 2 LSB of Aidge on the PC (bit-exact for TFLite) | no loss |
 
@@ -64,7 +64,7 @@ Details: [model](docs/model.md) · [evaluation](docs/evaluation.md) ·
 | 3. Model deployed in flash | done: Aidge bitstream `model/edgeguard_v3_aidge.nnpa` at `0x20000`, on-board inference verified against Aidge on the PC (earlier: TFLite bitstream, bit-exact) |
 | 4. Post-processing validated through UART / USER LED | done: unit tests, walk tests, clip evaluation |
 | 5. BLE counter received on the PC | done: web receiver with message history (`receiver/`) |
-| 6. Power measurement | battery current measured at 15 fps: 0.55–0.60 mA at 3.7 V = 2.04–2.20 mW ([`docs/power.md`](docs/power.md)); inference energy alone (PPK2 trace) still to isolate |
+| 6. Power measurement | battery current measured at 15 fps: 0.555–0.595 mA at 3.7 V = 2.05–2.20 mW ([`docs/power.md`](docs/power.md)); inference energy alone (PPK2 trace) still to isolate |
 
 ## Repository structure
 
