@@ -446,6 +446,12 @@ static void __attribute__((unused)) postprocess_and_report(void) {
   NNPA_reg->nnpa_control.fields.cpu_mem_access = 1;
 #if EG_BG_ENABLE
   eg_detect(&eg, nnpa_output_ptr());
+  /* The NNPA output is decoded: give the NNPA memory back now. While the CPU
+   * holds it (cpu_mem_access = 1) the input loader cannot write the next
+   * frame, and a readout that starts during tracking or the UART prints
+   * overflows its FIFO (EG_FRAME ovf=). At 15 fps the next readout can start
+   * ~60 ms after a landing, before the prints of a busy frame have ended. */
+  NNPA_reg->nnpa_control.fields.cpu_mem_access = 0;
   if (bg_sampled) {
     /* state machine, illumination test; hold: no new tracks */
     eg.no_new_tracks = eg_bg_frame(&bgm, eg.dets, eg.n_dets);
