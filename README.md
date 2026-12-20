@@ -32,8 +32,8 @@ RISC-V  threshold → NMS → background gate → tracking → line crossing    
 |---|---|---|
 | Detection, own test images (111 images, 211 people, IoU ≥ 0.5) | F1 **0.816** (precision 0.902, recall 0.744) with the deployed Aidge 8-bit model and the firmware post-processing (TFLite route of the same network: 0.831) | > 0.80 |
 | Entry/exit counting on the board (96 annotated clips, 189 crossings) | live on the board with the TFLite bitstream of the same network: crossing F1 **0.877**, count accuracy **0.873**, 76 / 96 clips exact; replay of the recorded frames: Aidge 0.867, TFLite 0.877 (difference not significant) | > 0.80 |
-| Frame rate | **15 fps** while someone is in view: 14.58 fps measured on the board at 40 MHz, 0 frames skipped ([docs/power.md](docs/power.md#final-frame-rate-15-fps)) | > 5 fps (Or > 10, Légendaire > 15) |
-| Power | **measured at 15 fps: 0.555–0.595 mA from a 3.7 V Li-po battery = 2.05–2.20 mW**, whole board ([docs/power.md](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)); estimates: ≈ 1.4 mW at the rails at 15 fps; 0.19 mW idle with the low-power firmware (1 fps idle); 1.33 mW bench at 8 fps | < 2 mW |
+| Frame rate | **15 fps** all the time: 14.58 fps measured on the board at 40 MHz (bench firmware), 0 frames skipped; 13.8 fps in the low-power build (under study) ([docs/power.md](docs/power.md#final-frame-rate-15-fps)) | > 5 fps (Or > 10, Légendaire > 15) |
+| Power | **measured at 15 fps: 0.555–0.595 mA from a 3.7 V Li-po battery = 2.05–2.20 mW**, whole board ([docs/power.md](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)); 15 fps all the time, no idle mode ([why](docs/power.md#why-no-idle-mode)); estimate ≈ 1.4 mW at the rails | < 2 mW |
 | NNPA resources | 18 kB configuration, 10 of 40 memory buffers (160 kB of 640 kB), 1.27 M cycles | fits |
 | Quantization | FP32 F1 0.822 → 8-bit: Aidge PTQ 0.816, uint8 TFLite 0.831; on the clips the two 8-bit routes are equivalent (F1 0.867 vs 0.877, difference not significant); board inference within 2 LSB of Aidge on the PC (bit-exact for TFLite) | no loss |
 
@@ -52,7 +52,7 @@ Details: [model](docs/model.md) · [evaluation](docs/evaluation.md) ·
 | Memory (weights + activations ≤ 640 kB), cycles, energy per inference | 160 kB, 1,269,976 cycles, 68.7 µJ (compiler) | [`docs/model.md` §7](docs/model.md#7-nnpa-resources-compiler-estimates) |
 | Model outputs: class, score, bounding box | person objectness score + box per grid cell, decoded on the RISC-V | [`docs/model.md` §1](docs/model.md#1-model-contract) |
 | Firmware chain: acquisition → inference → post-processing → BLE | camera/ISP → NNPA → threshold, NMS, tracking, line crossing, counting → nRF52832 advertisement | [`docs/firmware.md`](docs/firmware.md) |
-| RISC-V sleep between inferences | deep sleep between frames, sleep during inference, adaptive frame rate, BLE bursts | [`docs/firmware.md` §6](docs/firmware.md#6-low-power-levels-make--lpn), [`docs/power.md`](docs/power.md) |
+| RISC-V sleep between inferences | deep sleep between frames, sleep during inference, BLE bursts (an adaptive frame rate was tried and dropped for a fixed 15 fps) | [`docs/firmware.md` §6](docs/firmware.md#6-low-power-levels-make--lpn), [`docs/power.md`](docs/power.md) |
 | Dataset, network graph, sequencing | own still images and board clips; ONNX graph; frame state machine | [`dataset/`](dataset/README.md), [`docs/model.md` §2](docs/model.md#2-network-graph-eg_v2-deployed-as-edgeguard_v3), [`docs/firmware.md` §2](docs/firmware.md#2-frame-sequencing) |
 
 ### Roadmap status
@@ -143,15 +143,13 @@ uv run make -C firmware toflash
 
 - People who are very close to each other or occlude each other are
   sometimes counted as one (most still-image errors are under-counts).
-- At 1 fps (low-power idle mode), a fast walker can be first detected after
-  crossing the line; the first detection switches the camera to 4 fps.
 - People walking right to left are sometimes detected only after the line
   and then not counted.
 - The background model learns the scene at boot: the field of view must be
   empty during the first 5 s (it can be relearned later with
   `tools/eg_cmd.py calib`).
-- Power figures are estimates from the product specification, compiler
-  energy and measured timings; the PPK2 measurement remains to be done.
+- Power was measured as the battery current of the whole board; the energy
+  of one inference alone (PPK2 trace) remains to be isolated.
 - The live counting results on the board were recorded with the TFLite
   bitstream of the same network; with the deployed Aidge bitstream they are
   so far estimated by replay of the recorded frames.

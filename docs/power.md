@@ -15,11 +15,11 @@ check only, never for current measurements).
 
 | lp | Adds | Code / bss | SRAM cuts on |
 |---|---|---|---|
-| 0 | Bench firmware: UART log, PC preview, 8 fps, BLE advertising every 300 ms | 53.9 k / 37.2 k | 23 / 32 |
+| 0 | Bench firmware: UART log, PC preview, 15 fps (8 fps until 2026-12-19), BLE advertising every 300 ms | 53.9 k / 37.2 k | 23 / 32 |
 | 1 | printf compiled out (`uart_printf=0`, UART clock off), no crossing LED | 49.7 k / 37.3 k | 22 |
 | 2 | No PC link: SPIS DMA off, no preview buffer (19.2 kB), no PC commands, no frame statistics; RTC tick 1 s | 49.0 k / 14.6 k | 16 |
 | 3 | Frame readout waited for in `LOW_POWER_CLOCK_SLOW_MODE` (CPU halted, PLL slowed, as in the vendor example) instead of a 1 ms polling loop | 49.2 k / 18.6 k | 17 |
-| 4 | Adaptive frame rate: 1 fps idle, 4 fps from the first detection (after the background gate) or live non-static track, back to 1 fps after 3 s with nothing; 4 fps until the background is learned | 49.7 k / 18.1 k | 17 |
+| 4 | BLE heartbeat timed by the RTC. Until 2026-12-20 this step was an adaptive frame rate (1 fps idle, 4 fps from the first detection): **removed**, see "Why no idle mode" | 49.7 k / 18.1 k | 17 |
 | 5 | BLE in bursts: advertise 2 s after each message, then `ADV_STOP`; heartbeat 30 s (receiver: `--heartbeat 30`) | 49.8 k / 17.9 k | 17 |
 
 Present in every build, lp=0 included: deep sleep between frames (PLL off,
@@ -90,42 +90,67 @@ sensor shortens when the frame period is shorter. At 15 fps (66.7 ms per frame)
 the 40 MHz pipeline (inference 32 ms + post-processing 6 ms, + UART ≈17 ms in
 lp=0) ends before the next readout starts.
 
-A higher clock is therefore not needed for 15 fps. It stays available
+**lp=5 at 15 fps (2026-12-19, UART log, 40 MHz):** inference measured
+49.8 ms per frame (not 32 ms), readout wait 10.8–14.9 ms, post-processing
+1.1–5.0 ms, 10 frames in 726 ms: **13.8 fps** processed, 0 skipped frames.
+The longer inference is not explained yet (same 1.27 M-cycle model); a
+higher clock (`hfclk=80`) is the next test.
+
+A higher clock was not needed for 15 fps in the bench firmware. It stays available
 (`make ... hfclk=N`, `vdd=V`) to test rates above 15 fps; inference time scales
 as 1.27 M cycles / clock (16 ms at 80 MHz, 6.4 ms at 200 MHz). Each boot
-prints `EG_CLOCK hfclk=… vdd=… fps=… idle_fps=… active_fps=…`.
+prints `EG_CLOCK hfclk=… vdd=… fps=…`.
 
-Final low-power builds (15 fps while someone is in view):
-
-```bash
-make -C firmware clean && make -C firmware all board=EVBTINY lp=5 active_fps=15   # 1 fps idle
-make -C firmware clean && make -C firmware all board=EVBTINY lp=5 fast=1          # 3 fps idle, 15 fps active
-```
-
-`fast=1` (ported from the earlier EdgeGuard firmware's `lp5_fast` / `lp5_f15`
-builds) shortens the blind gap after a wake from up to 1 s to 333 ms, and
-relaxes tracking while idle and for 3 s after the wake (score 0.40, side
-confirmed in 1 frame, min travel 20 px, match distance 45 px; `EG_LP_FAST`
-in `app_config.h`, `fast_score=` to change the score). Those relaxed values
-were set for another model at 6 fps: check false counts on walk tests before
-using them. Idle at 3 fps costs about 3 × the idle core power of 1 fps.
-Boot prints `EG_LP_FAST idle=… active=…`; `EG_LP_RELAX 0` marks the end of
-the relaxed window.
-
-Bench check of the same logic with the UART log on (lp=5 has no PC link):
+Final low-power build, 15 fps all the time:
 
 ```bash
-make -C firmware clean && make -C firmware all board=EVBTINY lp=5 fast=1 lp_uart=1
+make -C firmware clean && make -C firmware all board=EVBTINY lp=5
 ```
+
+Bench check of the same firmware with the UART log on (lp=5 has no PC link):
+
+```bash
+make -C firmware clean && make -C firmware all board=EVBTINY lp=5 lp_uart=1
+```
+
+### Why no idle mode
+
+The final firmware runs 15 fps **all the time**: there is no idle rate. An
+idle mode was built and tried, then removed (2026-12-20):
+
+- **Adaptive frame rate** (lp=4, from 2026-12-07): 1 fps while nobody is in
+  view, 4 fps from the first detection, back to 1 fps after 3 s. The camera
+  finishes its 1 s idle frame period before a new rate applies, so a walker
+  is first seen up to 1 s late, often already past the line.
+- **`fast=1`** (ported 2026-12-19 from the earlier EdgeGuard firmware's
+  `lp5_fast` / `lp5_f15` builds): 3 fps idle, 15 fps active, relaxed tracking
+  (score 0.40, 1-frame side confirmation) for 3 s after a wake. On the board
+  (2026-12-19, lp=5 lp_uart=1, 40 MHz) the rate changes worked (15 → 3 fps
+  3 s after the last detection), but the UART log stopped 25 frames after the
+  switch to 3 fps; the cause was not found. Its relaxed values were also
+  tuned for another model.
+
+Reasons for the choice:
+1. **Counting.** At a fixed 15 fps every walker is seen from the first frame
+   in view; no blind gap after a wake, no relaxed tracking to tune.
+2. **One configuration to evaluate.** The frame rate scored by the subject
+   ("images acquired and processed per second") is the one the counter
+   really runs, and clips recorded at 15 fps evaluate exactly the deployed
+   firmware.
+3. **Power stays in budget.** Measured 2.05–2.20 mW at 15 fps on the battery
+   (below), within the Or tier (< 5 mW). An idle mode would lower the
+   average only while nobody is in view, at the cost of missed walkers.
+
+The offline replay tool keeps its `--adaptive` option (results in
+[`evaluation.md`](evaluation.md)) as a record of that study.
 
 **Power at 15 fps (estimate, same model as below).** Energy per inference does
 not depend much on the clock at a fixed voltage (compiler: 68.7 µJ at 0.8 V;
 our current model gives 32.2 ms × 2.1 mA × 0.8 V = 54 µJ). Always active at
 15 fps: core ≈ 15 × (54 µJ inference + ≈15 µJ readout wait + ≈5 µJ
 post-processing) ≈ 1.1 mW, camera 0.23 mW, nRF 0.05 mW: **≈ 1.4 mW**,
-≈ 1.6 mW at the battery with η 0.85. With the adaptive mode (1 fps idle) the
-average is far lower when nobody is in view. Not measured: the PPK2 must
-confirm it, and a higher `vdd` raises every energy term by (V/0.8)².
+≈ 1.6 mW at the battery with η 0.85. Measured below: 2.05–2.20 mW. The
+estimate leaves out regulator losses, LEDs and leakage, and a higher `vdd` raises every energy term by (V/0.8)².
 
 ## Measured: battery current at 15 fps (2026-12-19)
 
@@ -169,6 +194,9 @@ Rail voltages used: Colibry core 0.8 V, camera 1.8 V, nRF 3.0 V.
 "Input @3.3 V" is the total power divided by 3.3 V with ideal regulators.
 Regulator losses, board LEDs and leakage are **not** included: that is what
 the PPK2 is for.
+
+Rows 4 and 5 below are for the adaptive frame rate that was removed (kept
+as a record; the final firmware runs 15 fps all the time).
 
 | Step | Colibry core | Camera | nRF | Total | Input @3.3 V |
 |---|---|---|---|---|---|
@@ -305,12 +333,7 @@ voltage instead of 3.3 V.
 
 **Optional experiments** (one change at a time, measured against lp=5):
 - `EG_HFCLK_FREQUENCY_MHZ 20`: longer inference, lower peak
-- `EG_LP_IDLE_FPS 2`: better first-detection latency, higher idle power
 - `EG_LP_BLE_BURST_MS 1000` and a 60 s heartbeat
-
-**Known risk of idle 1 fps:** a fast walker can be first seen already past
-the line. The right→left side-confirm issue from stage A is worse at 1 fps,
-so check counting with walk tests on lp=5 before using it in the field.
 
 ## Battery life (estimate)
 
@@ -320,6 +343,10 @@ efficiency η). η is not known for this board, so the table shows η = 1
 - **CR927:** 30 mAh nominal, ≈24 mAh usable at these currents.
 - **LiPo:** ≈90 % of nominal. 110 mAh and 500 mAh are example sizes that
   fit J6.
+
+Estimates made before the 15 fps choice; the idle rows are for the removed
+adaptive mode. For the final firmware, use the measured current above
+(0.555–0.595 mA: 140–150 days on a 2000 mAh battery).
 
 | Firmware | Battery current (CR927 3.0 V / LiPo 3.7 V, η 0.8) | CR927 | LiPo 110 mAh | LiPo 500 mAh |
 |---|---|---|---|---|

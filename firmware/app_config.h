@@ -21,13 +21,15 @@
 
 /* ---- Camera / board ---------------------------------------------------- */
 #ifndef EG_VIDEO_FPS                      /* make ... fps=N */
-#define EG_VIDEO_FPS               8      /* camera frame rate at boot; the PC can change it at run time
+#define EG_VIDEO_FPS               15     /* camera frame rate at boot; the PC can change it at run time
                                              (EG_CMD_SET_FPS, tools/eg_cmd.py fps N). Bench 2026-12-04:
                                              2..8 fps all 0 skipped/ovf/late, board 7.88 fps at 8, same
                                              with the preview on; brightness held (AE). Was 2: at 4 fps the old
                                              loop cut frames (clocks gated / PLL off during a readout,
                                              1.5 s blocking preview). Now gated only during inference and
-                                             cut frames are detected and skipped (EG_FRAME skipped=)   */
+                                             cut frames are detected and skipped (EG_FRAME skipped=).
+                                             2026-12-19, 15 fps (final): board 14.58 fps, 0 skipped/late/ovf
+                                             (lp=0, 40 MHz). Fixed in every build: no idle rate. */
 #endif
 #define EG_CAMERA_ONCHIP_MCLK      1
 #define EG_BITSTREAM_FLASH_ADDR    0x20000
@@ -158,15 +160,16 @@
  * make all lp=N  (N = 0..5, cumulative; lp=5 is the full EG_LOW_POWER build).
  * Each step is a separate build so the PPK2 can measure what it saves
  * (docs/power.md).
- *   0  bench firmware: UART log, PC preview, 8 fps, BLE 300 ms continuous
+ *   0  bench firmware: UART log, PC preview, 15 fps, BLE 300 ms continuous
  *   1  quiet: printf compiled out (uart_printf=0, UART clock off), no LED
  *   2  no PC link: SPIS DMA off, no preview buffer (19.2 kB), no PC commands,
  *      no frame statistics; RTC tick EG_LP_TICK_MS (wakes less often)
  *   3  frame readout waited for in LOW_POWER_CLOCK_SLOW_MODE (CPU halted,
  *      PLL slowed, as in the vendor example) instead of a 1 ms polling loop
- *   4  adaptive frame rate: EG_LP_IDLE_FPS while nobody is in view,
- *      EG_LP_ACTIVE_FPS from the first detection until EG_LP_IDLE_AFTER_MS
- *      with no detection and no live track
+ *   4  BLE heartbeat timed by the RTC instead of a frame count. (This step
+ *      was an adaptive frame rate, 1 or 3 fps while nobody is in view: it
+ *      was removed, the final firmware runs EG_VIDEO_FPS all the time,
+ *      docs/power.md "Why no idle mode".)
  *   5  BLE in bursts: advertise EG_LP_BLE_BURST_MS after each message, then
  *      stop (the nRF app always advertises at 300 ms and has no opcode to
  *      change it); heartbeat every EG_LP_BLE_HEARTBEAT_MS
@@ -185,51 +188,6 @@
                                              makes by toggling a pin on each 32768 Hz tick: 16384 Hz.
                                              The SDK assumes 32768 (its RTC times are 2x long).
                                              Board 2026-12-07: 166.4k counts per 10.15 s.        */
-/* lp>=4 fast variant (make ... lp=5 fast=1), from the earlier EdgeGuard
- * firmware (its edgeguard_lp5_fast / lp5_f15 builds). At 1 fps idle, the
- * first frame after the waking detection comes up to 1 s later (the camera
- * finishes its idle frame period first), and a walker crossing in 1-2 s is
- * mostly gone. The fast variant:
- *   - idles at EG_LP_IDLE_FPS 3 (blind gap after the wake 333 ms, not 1 s);
- *   - runs EG_LP_ACTIVE_FPS 15 (final frame rate) after a detection;
- *   - "relaxed" tracking while idle and for EG_LP_FAST_WINDOW_MS after the
- *     wake: score threshold EG_LP_FAST_SCORE, side confirmed by 1 frame,
- *     min travel EG_LP_FAST_TRAVEL_PX, match distance EG_LP_FAST_MATCH_DIST_PX.
- *     After the window, while still active (someone lingering), the normal
- *     values above apply.
- * The relaxed values come from that firmware (another model, 6 fps active):
- * not yet tuned for this model or 15 fps.                                  */
-#ifndef EG_LP_FAST                        /* make ... fast=1 */
-#define EG_LP_FAST                 0
-#endif
-#if EG_LP_FAST
-#ifndef EG_LP_IDLE_FPS                    /* make ... idle_fps=N */
-#define EG_LP_IDLE_FPS             3
-#endif
-#ifndef EG_LP_ACTIVE_FPS                  /* make ... active_fps=N */
-#define EG_LP_ACTIVE_FPS           15     /* bench lp=0: 14.58 fps, 0 skipped (2026-12-19) */
-#endif
-#ifndef EG_LP_FAST_WINDOW_MS
-#define EG_LP_FAST_WINDOW_MS       3000
-#endif
-#ifndef EG_LP_FAST_SCORE                  /* make ... fast_score=0.40 */
-#define EG_LP_FAST_SCORE           0.40f
-#endif
-#ifndef EG_LP_FAST_TRAVEL_PX
-#define EG_LP_FAST_TRAVEL_PX       20
-#endif
-#ifndef EG_LP_FAST_MATCH_DIST_PX
-#define EG_LP_FAST_MATCH_DIST_PX   45
-#endif
-#else
-#ifndef EG_LP_IDLE_FPS                    /* make ... idle_fps=N */
-#define EG_LP_IDLE_FPS             1
-#endif
-#ifndef EG_LP_ACTIVE_FPS                  /* make ... lp=5 active_fps=8 to change it */
-#define EG_LP_ACTIVE_FPS           4      /* bench: 2..8 fps clean; 1 fps tested 2026-12-07 */
-#endif
-#endif
-#define EG_LP_IDLE_AFTER_MS        3000
 #define EG_LP_BLE_BURST_MS         2000   /* ~7 adverts at 300 ms per message */
 #define EG_LP_BLE_HEARTBEAT_MS     30000  /* receiver: --heartbeat 30 */
 

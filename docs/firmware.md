@@ -114,11 +114,11 @@ Levels are cumulative; see [`power.md`](power.md) for measurements and estimates
 
 | lp | Adds |
 |---|---|
-| 0 | bench firmware: UART log, PC preview, 8 fps, BLE advertising every 300 ms, heartbeat 10 s |
+| 0 | bench firmware: UART log, PC preview, 15 fps, BLE advertising every 300 ms, heartbeat 10 s |
 | 1 | no UART output, no crossing LED |
 | 2 | no PC link (SPIS DMA and preview buffer removed), fewer SRAM banks powered, 1 s RTC tick |
 | 3 | frame readout waited for in slow-clock mode |
-| 4 | adaptive frame rate: 1 fps when nobody is in view, 4 fps from the first detection, back to 1 fps after 3 s without detection |
+| 4 | BLE heartbeat timed by the RTC (this step was an adaptive frame rate, removed: the firmware runs 15 fps all the time, [`power.md`](power.md#why-no-idle-mode)) |
 | 5 | BLE bursts (2 s per message) and 30 s heartbeat |
 
 Deep sleep between frames, sleep during inference and a 0.8 V core supply at
@@ -128,14 +128,13 @@ Deep sleep between frames, sleep during inference and a 0.8 V core supply at
 
 | Setting | Meaning | Value |
 |---|---|---|
-| `EG_VIDEO_FPS` | frame rate at boot (bench) | 8 |
+| `EG_VIDEO_FPS` | frame rate, all builds, all the time (`make ... fps=N`) | 15 |
 | `EG_SCORE_THRESHOLD` | detection threshold | 0.50 |
 | `EG_NMS_IOU_PCT`, `EG_CONTAIN_PCT` | NMS IoU, nested-box filter | 50 %, 40 % |
 | `EG_LINE_ORIENT`, `EG_LINE_POS_PX` | counting line | vertical, x = 80 |
 | `EG_LINE_HYSTERESIS_PX` | dead band around the line | ±8 px |
 | `EG_BG_ENABLE`, `EG_BG_BOOT_MS` | background model, initial learning time | on, 5 s |
 | `EG_BLE_HEARTBEAT_MS` | heartbeat period (bench) | 10 s |
-| `EG_LP_IDLE_FPS`, `EG_LP_ACTIVE_FPS`, `EG_LP_IDLE_AFTER_MS` | adaptive frame rate (lp ≥ 4) | 1, 4, 3 s |
 | `EG_LP_BLE_BURST_MS`, `EG_LP_BLE_HEARTBEAT_MS` | BLE bursts (lp = 5) | 2 s, 30 s |
 
 ## 8. PC commands (bench builds, through the probe)

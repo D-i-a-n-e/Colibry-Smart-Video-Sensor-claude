@@ -33,8 +33,8 @@ RISC-V  seuil → NMS → filtre de fond → suivi → franchissement de ligne  
 |---|---|---|
 | Détection, images de test du projet (111 images, 211 personnes, IoU ≥ 0,5) | F1 **0,816** (précision 0,902, rappel 0,744) avec le modèle 8 bits Aidge déployé et le post-traitement du firmware (route TFLite du même réseau : 0,831) | > 0,80 |
 | Comptage des entrées/sorties sur la carte (96 clips annotés, 189 passages) | en direct sur la carte avec le bitstream TFLite du même réseau : F1 des passages **0,877**, exactitude du comptage **0,873**, 76 clips exacts sur 96 ; rejeu des images enregistrées : Aidge 0,867, TFLite 0,877 (écart non significatif) | > 0,80 |
-| Cadence | **15 img/s** en présence de personnes : 14,58 img/s mesurées sur la carte à 40 MHz, aucune image perdue ([docs/power.md](docs/power.md#final-frame-rate-15-fps)) | > 5 img/s (Or > 10, Légendaire > 15) |
-| Consommation | **mesurée à 15 img/s : 0,555–0,595 mA sur batterie Li-po 3,7 V = 2,05–2,20 mW**, carte complète ([docs/power.md](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)) ; estimations : ≈ 1,4 mW aux rails à 15 img/s ; 0,19 mW au repos avec le firmware basse consommation (1 img/s au repos) ; 1,33 mW en mise au point à 8 img/s | < 2 mW |
+| Cadence | **15 img/s** en permanence : 14,58 img/s mesurées sur la carte à 40 MHz (firmware de mise au point), aucune image perdue ; 13,8 img/s dans la version basse consommation (en cours d’analyse) ([docs/power.md](docs/power.md#final-frame-rate-15-fps)) | > 5 img/s (Or > 10, Légendaire > 15) |
+| Consommation | **mesurée à 15 img/s : 0,555–0,595 mA sur batterie Li-po 3,7 V = 2,05–2,20 mW**, carte complète ([docs/power.md](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)) ; 15 img/s en permanence, sans mode repos ([pourquoi](docs/power.md#why-no-idle-mode)) ; estimation ≈ 1,4 mW aux rails | < 2 mW |
 | Ressources du NNPA | 18 ko de configuration, 10 tampons mémoire sur 40 (160 ko sur 640 ko), 1,27 M cycles | tient en mémoire |
 | Quantification | F1 FP32 0,822 → 8 bits : PTQ Aidge 0,816, uint8 TFLite 0,831 ; sur les clips les deux routes 8 bits sont équivalentes (F1 0,867 contre 0,877, écart non significatif) ; inférence sur la carte à 2 LSB près d'Aidge sur PC (identique au bit près pour TFLite) | sans perte |
 
@@ -53,7 +53,7 @@ Détails : [modèle](docs/model.md) · [évaluation](docs/evaluation.md) ·
 | Mémoire (poids + activations ≤ 640 ko), cycles, énergie par inférence | 160 ko, 1 269 976 cycles, 68,7 µJ (compilateur) | [`docs/model.md` §7](docs/model.md#7-nnpa-resources-compiler-estimates) |
 | Sorties du modèle : classe, score, boîte englobante | score de présence d'une personne + boîte par cellule de la grille, décodés sur le RISC-V | [`docs/model.md` §1](docs/model.md#1-model-contract) |
 | Chaîne firmware : acquisition → inférence → post-traitement → BLE | caméra/ISP → NNPA → seuil, NMS, suivi, franchissement de ligne, comptage → annonce nRF52832 | [`docs/firmware.md`](docs/firmware.md) |
-| Mise en veille du RISC-V entre les inférences | veille profonde entre les images, veille pendant l'inférence, cadence adaptative, BLE par rafales | [`docs/firmware.md` §6](docs/firmware.md#6-low-power-levels-make--lpn), [`docs/power.md`](docs/power.md) |
+| Mise en veille du RISC-V entre les inférences | veille profonde entre les images, veille pendant l'inférence, BLE par rafales (une cadence adaptative a été essayée puis abandonnée au profit de 15 img/s fixes) | [`docs/firmware.md` §6](docs/firmware.md#6-low-power-levels-make--lpn), [`docs/power.md`](docs/power.md) |
 | Jeu de données, graphe du réseau, séquencement | images fixes et clips filmés par la carte ; graphe ONNX ; machine à états par image | [`dataset/`](dataset/README.md), [`docs/model.md` §2](docs/model.md#2-network-graph-eg_v2-deployed-as-edgeguard_v3), [`docs/firmware.md` §2](docs/firmware.md#2-frame-sequencing) |
 
 ### Avancement de la feuille de route
@@ -148,14 +148,11 @@ uv run make -C firmware toflash
   une seule (la plupart des erreurs sur images fixes sont des sous-comptages).
 - Des personnes qui marchent de droite à gauche sont parfois détectées
   seulement après la ligne et ne sont alors pas comptées.
-- À 1 img/s (repos du mode basse consommation), une personne rapide peut être
-  détectée pour la première fois après avoir franchi la ligne ; la première
-  détection fait passer la caméra à 4 img/s.
 - Le modèle de fond apprend la scène au démarrage : le champ doit être vide
   pendant les 5 premières secondes (réapprentissage possible ensuite avec
   `tools/eg_cmd.py calib`).
-- Les chiffres de consommation sont des estimations (fiche produit, énergie
-  donnée par le compilateur, temps mesurés) ; la mesure au PPK2 reste à faire.
+- La consommation a été mesurée en courant batterie de la carte entière ;
+  l'énergie d'une seule inférence (trace PPK2) reste à isoler.
 - Les résultats de comptage en direct sur la carte ont été enregistrés avec le
   bitstream TFLite du même réseau ; avec le bitstream Aidge déployé, ils sont
   pour l'instant estimés par rejeu des images enregistrées.

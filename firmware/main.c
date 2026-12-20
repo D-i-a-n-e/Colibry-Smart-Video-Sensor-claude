@@ -216,18 +216,6 @@ static uint32_t frames_for_ms(uint32_t ms, uint32_t max) {
   return n;
 }
 
-#if EG_LP(4) && EG_LP_FAST
-/* Relaxed tracking while idle and for EG_LP_FAST_WINDOW_MS after a wake
- * (app_config.h, EG_LP_FAST): a walker seen in few frames still counts. */
-static uint8_t lp_relaxed = 1;
-static void lp_apply_relaxed(void) {
-  if (lp_relaxed) eg.cfg.side_confirm = 1;
-  eg.cfg.min_travel_px = lp_relaxed ? EG_LP_FAST_TRAVEL_PX : EG_MIN_TRAVEL_PX;
-  eg.cfg.match_max_dist_px = lp_relaxed ? EG_LP_FAST_MATCH_DIST_PX : EG_MATCH_MAX_DIST_PX;
-  eg_set_score_threshold(&eg, lp_relaxed ? EG_LP_FAST_SCORE : EG_SCORE_THRESHOLD);
-}
-#endif
-
 static void apply_fps(void) {
   eg.cfg.static_frames = EG_STATIC_MS ? (uint8_t)frames_for_ms(EG_STATIC_MS, 255) : 0;
   eg.cfg.max_missed = (uint8_t)frames_for_ms(EG_MAX_MISSED_MS, 255);
@@ -242,9 +230,6 @@ static void apply_fps(void) {
     bgm.cfg.learn_frames = (uint16_t)frames_for_ms(EG_BG_LEARN_MS, 65535);
     bgm.cfg.hold_frames = (uint16_t)frames_for_ms(EG_BG_HOLD_MS, 65535);
   }
-#endif
-#if EG_LP(4) && EG_LP_FAST
-  lp_apply_relaxed();                /* after side_confirm above */
 #endif
 }
 
@@ -382,7 +367,7 @@ static void hex_dump(const char *tag, volatile const uint8_t *p, uint32_t n) {
 /* BLE beacon (nRF52832 SPI bridge -> manufacturer data, company 0xABAA).
  * 8 payload bytes (nRF app maximum): id(2) seq(1) in(2) out(2) visible(1).
  * why: 'B' boot, 'C' crossing, 'H' heartbeat, 'R' count reset.
- * lp>=4 times the heartbeat in RTC ticks (the frame rate changes);
+ * lp>=4 times the heartbeat in RTC ticks;
  * lp>=5 advertises only EG_LP_BLE_BURST_MS after each message. */
 static uint32_t frames_since_ble = 0;
 #if EG_LP(4)
@@ -453,54 +438,6 @@ static void ble_frame_tick(uint8_t crossed) {
   else if (frames_since_ble >= eg_heartbeat_frames) ble_send_counts('H');
 #endif
 }
-
-#if EG_LP(4)
-/* Adaptive frame rate: someone in view (a detection that passed the
- * background gate, or a live non-static track) or no background yet ->
- * active rate; EG_LP_IDLE_AFTER_MS of nothing -> idle rate. */
-static void set_fps(uint8_t fps) {
-  eg_fps = fps;
-  colibryBoard.startVideoMode(eg_fps);
-  apply_fps();
-  printf("EG_LP_FPS %u frame=%u\n", (unsigned)eg_fps, (unsigned)eg.frame_index);
-  printf_flush();
-}
-
-static void adapt_fps(void) {
-  static uint32_t quiet_frames = 0;
-#if EG_LP_FAST
-  static uint32_t wake_frame = 0;
-#endif
-  uint8_t t, busy = eg.n_dets > 0;
-  for (t = 0; t < EG_MAX_TRACKS && !busy; t++)
-    busy = eg.tracks[t].active && !eg.tracks[t].is_static;
-#if EG_BG_ENABLE
-  busy |= bgm.state != EG_BG_READY;
-#endif
-  if (busy) {
-    quiet_frames = 0;
-    if (eg_fps != EG_LP_ACTIVE_FPS) {
-      set_fps(EG_LP_ACTIVE_FPS);
-#if EG_LP_FAST
-      wake_frame = eg.frame_index;   /* relaxed (still on from idle) until the window ends */
-#endif
-    }
-#if EG_LP_FAST
-    else if (lp_relaxed && eg.frame_index - wake_frame >= frames_for_ms(EG_LP_FAST_WINDOW_MS, 1000)) {
-      lp_relaxed = 0;                /* someone lingering: normal tracking at the active rate */
-      apply_fps();                   /* restores side_confirm, then lp_apply_relaxed() */
-      printf("EG_LP_RELAX 0 frame=%u\n", (unsigned)eg.frame_index);
-    }
-#endif
-  } else if (eg_fps != EG_LP_IDLE_FPS && ++quiet_frames >= frames_for_ms(EG_LP_IDLE_AFTER_MS, 1000)) {
-    quiet_frames = 0;
-#if EG_LP_FAST
-    lp_relaxed = 1;                  /* applied by set_fps -> apply_fps */
-#endif
-    set_fps(EG_LP_IDLE_FPS);
-  }
-}
-#endif
 
 static void __attribute__((unused)) postprocess_and_report(void) {
   static uint8_t led_on = 0;
@@ -588,9 +525,6 @@ int main() {
   board_init_cfg.spim0_csn_margin = 300;
   colibryBoard.global_init(board_init_cfg);
 
-#if EG_LP(4)
-  eg_fps = EG_LP_ACTIVE_FPS;         /* until the background is learned */
-#endif
   colibrySCU->regmap->scu_core_msg_0.word = MSG_NO_STREAMING;
   colibrySCU->regmap->scu_core_msg_1.word = 0;
 
@@ -674,11 +608,10 @@ int main() {
   colibrySCU->regmap->sram_cuts_pd_ctrl.word = (uint32_t) ~((1 << nb_sram_buffers_used) - 1);
   printf("EG_SRAM %u of 32 cuts on (code+data+stack %u bytes) lp=%d\n", (unsigned)nb_sram_buffers_used,
          (unsigned)((uint32_t)&__sram_user_start - 0x10000000), EG_LOW_POWER);
-  /* Build settings that set the frame budget (make ... hfclk= vdd= fps= active_fps=) */
-  printf("EG_CLOCK hfclk=%uMHz apb_div=%u vdd=%umV fps=%u idle_fps=%u active_fps=%u\n",
+  /* Build settings that set the frame budget (make ... hfclk= vdd= fps=) */
+  printf("EG_CLOCK hfclk=%uMHz apb_div=%u vdd=%umV fps=%u\n",
          (unsigned)EG_HFCLK_FREQUENCY_MHZ, (unsigned)EG_APB_CLK_DIV,
-         (unsigned)(EG_CHIP_VDD_VOLTAGE * 1000.0 + 0.5), (unsigned)EG_VIDEO_FPS,
-         (unsigned)EG_LP_IDLE_FPS, (unsigned)EG_LP_ACTIVE_FPS);
+         (unsigned)(EG_CHIP_VDD_VOLTAGE * 1000.0 + 0.5), (unsigned)EG_VIDEO_FPS);
 
   USER_LED_ON(); colibrySCU->delay_ms(200); USER_LED_OFF();
 
@@ -723,12 +656,6 @@ int main() {
          EG_LINE_HYSTERESIS_PX, (unsigned)eg.cfg.side_confirm, EG_MIN_TRAVEL_PX, EG_SIZE_GATE_X10,
          EG_CONTAIN_PCT, (unsigned)eg.cfg.static_frames, EG_STATIC_PCT, EG_MATCH_MAX_DIST_PX,
          (unsigned)eg.cfg.max_missed, EG_COUNT_INVERT, (unsigned)eg_fps);
-#if EG_LP(4) && EG_LP_FAST
-  printf("EG_LP_FAST idle=%u active=%u window=%u score=%u%% travel=%u dist=%u\n",
-         (unsigned)EG_LP_IDLE_FPS, (unsigned)EG_LP_ACTIVE_FPS, (unsigned)EG_LP_FAST_WINDOW_MS,
-         (unsigned)(EG_LP_FAST_SCORE * 100.0f + 0.5f), (unsigned)EG_LP_FAST_TRAVEL_PX,
-         (unsigned)EG_LP_FAST_MATCH_DIST_PX);
-#endif
 #if EG_BG_ENABLE
   printf("EG_BG_CFG fg=%u/%u%% shift=%u flat=%u light=%u%%/%d|%u%% change=%u boot=%u learn=%u hold=%u alpha=1/%u "
          "margin=%u/%u\n",
@@ -1005,9 +932,6 @@ int main() {
                (unsigned)means[3], (unsigned)st_wake_to, (unsigned)eg_rtc_ticks);
         printf_flush();
       }
-#if EG_LP(4)
-      if (!skip_frame) adapt_fps();
-#endif
 #if EG_TICK_MS > 0
       if (frame_pin_ok) rtc_poll();
 #endif
