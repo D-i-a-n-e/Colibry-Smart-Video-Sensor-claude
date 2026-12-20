@@ -52,7 +52,12 @@ def send_pending(d: Path, intf):
     print(f"sent {' '.join(words)} (0x{val:08X}): {'taken' if ok else 'NOT taken'}", flush=True)
 
 
-def run(d: Path, tty: str, seconds: float, sdk: str):
+# Lines echoed to the console (the rest, e.g. per-frame boxes, only goes to uart.jsonl)
+ECHO_PREFIXES = ("EG_CLOCK", "EG_LP", "EG_BLE", "EG_COUNT", "EG_MODEL", "EG_NNPA", "EG_SRAM",
+                 "EG_CFG", "EG_DIAG", "EG_BG_CALIB", "EG_FPS", "EG_SKIP", "CROSSING", "CRC", "Bitstream")
+
+
+def run(d: Path, tty: str, seconds: float, sdk: str, echo: bool = True):
     d.mkdir(parents=True, exist_ok=True)
     if not (d / "phases.jsonl").exists():
         log(d, "phases.jsonl", {"t": time.time(), "event": "test_start", "script": []})
@@ -69,8 +74,9 @@ def run(d: Path, tty: str, seconds: float, sdk: str):
         if v == 0xFFFFFFFF:
             # Seen 2026-12-07: PWR_OFF pressed twice leaves the board off; the
             # UART then only replays a few stale buffered lines.
-            print("WARNING: board does not answer on SPIS (all ones): powered off? "
-                  "Press PWR_OFF once and restart the logger.", flush=True)
+            print("SPIS: no answer (all ones). Normal for low-power builds (lp>=2 turn the PC link "
+                  "off): the UART is logged anyway. With lp=0, the board is off or not running: "
+                  "press PWR_OFF once and restart the logger.", flush=True)
             log(d, "phases.jsonl", {"t": time.time(), "event": "board_not_answering"})
     asm = FrameAssembler()
     buf = b""
@@ -87,6 +93,8 @@ def run(d: Path, tty: str, seconds: float, sdk: str):
             for raw in lines:
                 line = clean_line(raw)
                 log(d, "uart.jsonl", {"t": now, "line": line})
+                if echo and line.startswith(ECHO_PREFIXES):
+                    print(line, flush=True)
                 p = parse_line(line)
                 if p:
                     done = asm.feed(p[0], p[1], now)
