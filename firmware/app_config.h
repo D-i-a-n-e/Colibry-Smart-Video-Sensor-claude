@@ -169,7 +169,7 @@
  *   4  BLE heartbeat timed by the RTC instead of a frame count. (This step
  *      was an adaptive frame rate, 1 or 3 fps while nobody is in view: it
  *      was removed, the final firmware runs EG_VIDEO_FPS all the time,
- *      docs/power.md "Why no idle mode".)
+ *      docs/power.md "Final frame rate: 15 fps".)
  *   5  BLE in bursts: advertise EG_LP_BLE_BURST_MS after each message, then
  *      stop (the nRF app always advertises at 300 ms and has no opcode to
  *      change it); heartbeat every EG_LP_BLE_HEARTBEAT_MS

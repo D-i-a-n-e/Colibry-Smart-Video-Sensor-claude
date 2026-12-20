@@ -58,7 +58,7 @@ input 120×160×1 (uint8)
 |---|---|---|
 | COCO 2017, converted to 160 × 120 grayscale | 41,254 training images (≈ 31,000 with 1–6 people, ≈ 10,000 without people); COCO val for model selection | training and threshold selection |
 | Own still images (`dataset/`) | 111 frames, 211 annotated people, 3 outdoor locations | **test only** |
-| Own board video clips (`dataset/clips/`) | 96 annotated clips, 189 line crossings, recorded with the board camera | **test only** (end-to-end counting) |
+| Own board video clips (`dataset/clips/`) | 143 annotated clips, 271 line crossings, recorded with the board camera, one folder per model and frame rate | **test only** (end-to-end counting) |
 
 COCO images are center-cropped to 4:3, resized to 160 × 120 and converted to
 grayscale (`training/build_coco_160x120.py --full`). Images with crowds or with

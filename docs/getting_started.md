@@ -193,7 +193,10 @@ Open http://127.0.0.1:8000. The page shows the 160 × 120 frame seen by the
 NNPA, the counting line, the detections with their scores (green: kept; dashed
 red: rejected by the background model), the board counters, and buttons to
 reset the counters, relearn the background, run a guided walk test and record
-clips. Only one tool can use the probe at a time.
+clips. Only one tool can use the probe at a time. Clips are saved in
+`dataset/clips/aidge_15fps/` (final model and frame rate); for another
+configuration, give its folder name with `--clips-subset`, e.g.
+`--clips-subset aidge_4fps`.
 
 **Recording a ground-truth clip**: type the location name, click
 **Record clip**, let people walk through (30 s to 2 min, both directions),
@@ -209,8 +212,8 @@ centre crosses the line and press **E** (entry, moving left) or **S** (exit,
 moving right); tick *done* and **Save**. Results:
 
 ```bash
-uv run python tools/clip_report.py
-.venv-gpu/bin/python tools/clip_replay.py --images-only
+uv run python tools/clip_report.py --clips dataset/clips/aidge_15fps
+.venv-gpu/bin/python tools/clip_replay.py --images-only --clips dataset/clips/aidge_15fps
 ```
 
 See [`evaluation.md`](evaluation.md#2-board-video-clips-ground-truth) for the
@@ -245,7 +248,7 @@ uv run make -C firmware toflash
 ```
 
 This build counts at 15 fps all the time (no idle mode,
-[`power.md`](power.md#why-no-idle-mode)).
+[`power.md`](power.md#final-frame-rate-15-fps)).
 
 `firmware/build_lp.sh` builds every low-power level into `firmware/bin/lp/`
 (see [`power.md`](power.md)). The model stays in flash at `0x20000` and does

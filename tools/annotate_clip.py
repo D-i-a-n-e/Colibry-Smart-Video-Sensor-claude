@@ -21,7 +21,7 @@ import json
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 CLIPS = ROOT / "dataset" / "clips"
@@ -29,7 +29,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def clip_dirs(root: Path):
-    return sorted(d for d in root.iterdir() if (d / "frames.jsonl").exists()) if root.exists() else []
+    """Clip folders under root, at any depth: dataset/clips/<model>_<fps>fps/<clip>/
+    (one sub-folder per recording configuration), or a single sub-folder."""
+    return sorted(p.parent for p in root.rglob("frames.jsonl")) if root.exists() else []
+
+
+def clip_id(root: Path, d: Path):
+    """URL-safe id of a clip below root (its relative path, '/' encoded)."""
+    return quote(d.relative_to(root).as_posix(), safe="")
 
 
 def read_jsonl(p: Path):
@@ -177,7 +184,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def clip(self, name):
         d = (self.root / unquote(name)).resolve()
-        if d.parent != self.root.resolve() or not (d / "frames.jsonl").exists():
+        if self.root.resolve() not in d.parents or not (d / "frames.jsonl").exists():
             return None
         return d
 
@@ -189,11 +196,14 @@ class Handler(BaseHTTPRequestHandler):
                 n = sum(1 for _ in (d / "frames.jsonl").open())
                 t = json.loads((d / "truth.json").read_text()) if (d / "truth.json").exists() else None
                 st = "-" if t is None else f"in {t['in']} / out {t['out']}" + (" (done)" if t.get("done") else " (in progress)")
-                rows.append(f'<tr><td><a href="/clip/{d.name}">{d.name}</a></td><td>{n}</td><td>{st}</td></tr>')
+                rel = d.relative_to(self.root).as_posix()
+                rows.append(f'<tr><td><a href="/clip/{clip_id(self.root, d)}">{rel}</a></td><td>{n}</td><td>{st}</td></tr>')
             self.send(200, (INDEX % ("".join(rows) or "<tr><td>no clip yet</td></tr>", self.root)).encode(),
                       "text/html; charset=utf-8")
         elif len(parts) == 2 and parts[0] == "clip" and self.clip(parts[1]):
-            self.send(200, PAGE.replace("__NAME__", parts[1]).encode(), "text/html; charset=utf-8")
+            page = PAGE.replace("<title>Annotate __NAME__", "<title>Annotate " + unquote(parts[1]))
+            page = page.replace("<b>__NAME__</b>", "<b>" + unquote(parts[1]) + "</b>")
+            self.send(200, page.replace("__NAME__", parts[1]).encode(), "text/html; charset=utf-8")
         elif len(parts) == 2 and parts[0] == "meta" and self.clip(parts[1]):
             self.send(200, json.dumps(clip_meta(self.clip(parts[1]))).encode(), "application/json")
         elif len(parts) == 3 and parts[0] == "img" and self.clip(parts[1]):

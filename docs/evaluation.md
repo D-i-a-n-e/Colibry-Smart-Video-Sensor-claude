@@ -61,7 +61,9 @@ other. False detections are rare (0.15 per image).
 ### Protocol
 
 1. The board runs the counting firmware (`mode=run`) at a fixed frame rate.
-   `tools/live_web.py` records each clip into `dataset/clips/<place>_<time>/`:
+   `tools/live_web.py` records each clip into
+   `dataset/clips/<model>_<fps>fps/<place>_<time>/` (one sub-folder per recording
+   configuration, [`dataset/README.md`](../dataset/README.md#2-board-video-clips-clips)):
    the frames received through the probe preview, the board detections, the
    UART log and the board counters; the counters are reset at the start of
    each clip.
@@ -182,7 +184,9 @@ To record every frame for replay, use a frame rate the PC preview can follow
 ```bash
 .venv-gpu/bin/python training/evaluate.py                            # still images, deployed Aidge model
 uv run python training/evaluate.py --model model/edgeguard_v3_uint8.tflite   # still images, TFLite route
-uv run python tools/clip_report.py --out results/clips/board.json    # board clips, live
+uv run python tools/clip_report.py --clips dataset/clips/aidge_4fps --out results/clips/board_aidge_4fps.json   # live, one configuration
+uv run python tools/clip_report.py --clips dataset/clips/tflite_4fps --out results/clips/board_4fps.json
+uv run python tools/clip_report.py --clips dataset/clips/tflite_8fps --out results/clips/board_8fps.json
 .venv-gpu/bin/python tools/clip_replay.py --images-only              # replay comparison (TFLite and Aidge)
 .venv-gpu/bin/python tools/clip_replay.py --images-only --adaptive   # with adaptive frame rate
 ```

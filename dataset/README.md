@@ -29,17 +29,28 @@ Used by `training/evaluate.py` and `training/gpu/train.py` (test report only).
 
 ## 2. Board video clips (`clips/`)
 
-96 clips recorded with the board camera through `tools/live_web.py` and
+Clips recorded with the board camera through `tools/live_web.py` and
 annotated by hand with `tools/annotate_clip.py`. All people filmed consented
 to the publication of the recordings.
 
-| Statistic | Value |
-|---|---|
-| Clips | 96 (40 recorded at 8 fps, 56 at 4 fps) |
-| Annotated crossings | 189 |
-| Scenarios | single walkers, people one after another, people crossing each other, fast walking, carried objects, empty scenes |
+The clips are grouped by recording configuration, **one sub-folder per model
+and frame rate**: a result is only computed on clips recorded with the
+configuration it describes.
 
-Each clip folder `<place>_<YYYYMMDD>_<HHMMSS>/` contains:
+| Sub-folder | Model on the board | Frame rate | Clips | Annotated crossings |
+|---|---|---|---|---|
+| `clips/tflite_8fps/` | edgeguard_v3, TFLite bitstream (ID 0x9246) | 8 fps | 40 | 87 |
+| `clips/tflite_4fps/` | edgeguard_v3, TFLite bitstream (ID 0x9246) | 4 fps | 52 | 90 |
+| `clips/aidge_4fps/` | edgeguard_v3, Aidge bitstream (ID 0x4934, deployed) | 4 fps | 51 | 94 |
+| `clips/aidge_15fps/` | deployed Aidge model at the final frame rate | 15 fps | to record | |
+| **Total** | | | **143** | **271** |
+
+Scenarios: single walkers, people one after another, people crossing each
+other, fast walking, carried objects, empty scenes. Since 2026-12-18 each
+clip's UART log names the model (`EG_MODEL name=... id=0x...`); the frame
+rate is in its `EG_FPS_SET` / `EG_CFG ... fps=` lines.
+
+Each clip folder `<sub-folder>/<place>_<YYYYMMDD>_<HHMMSS>/` contains:
 
 | File | Content |
 |---|---|
@@ -55,5 +66,7 @@ Direction convention: **in** = the person moves towards the left of the image
 body centre crosses the line (x = 80 px).
 
 Used by `tools/clip_report.py` (live board counts) and `tools/clip_replay.py`
-(model comparison by replay). Protocol and results:
+(model comparison by replay); pass `--clips dataset/clips/<sub-folder>` to
+score one configuration (default: all clips). New clips go to
+`clips/aidge_15fps/` (`tools/live_web.py --clips-subset NAME` to change it). Protocol and results:
 [`docs/evaluation.md`](../docs/evaluation.md#2-board-video-clips-ground-truth).

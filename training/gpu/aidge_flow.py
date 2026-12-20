@@ -50,7 +50,7 @@ from aidge_model import (BATCH, DEFAULT_CLIPPING, INPUT_MODES, batches, import_f
 def clip_frames(clips: Path, step: int = 4) -> np.ndarray:
     """Every `step`-th frame of the recorded clips, uint8 [N,120,160] (empty if none)."""
     from PIL import Image
-    files = sorted(clips.glob("*/frames/*"))[::step] if clips and clips.exists() else []
+    files = sorted(clips.glob("**/frames/*"))[::step] if clips and clips.exists() else []
     if not files:
         return np.zeros((0, 120, 160), np.uint8)
     return np.stack([np.asarray(Image.open(f).convert("L").resize((160, 120))) for f in files])

@@ -118,7 +118,7 @@ Levels are cumulative; see [`power.md`](power.md) for measurements and estimates
 | 1 | no UART output, no crossing LED |
 | 2 | no PC link (SPIS DMA and preview buffer removed), fewer SRAM banks powered, 1 s RTC tick |
 | 3 | frame readout waited for in slow-clock mode |
-| 4 | BLE heartbeat timed by the RTC (this step was an adaptive frame rate, removed: the firmware runs 15 fps all the time, [`power.md`](power.md#why-no-idle-mode)) |
+| 4 | BLE heartbeat timed by the RTC (this step was an adaptive frame rate, removed: the firmware runs 15 fps all the time, [`power.md`](power.md#final-frame-rate-15-fps)) |
 | 5 | BLE bursts (2 s per message) and 30 s heartbeat |
 
 Deep sleep between frames, sleep during inference and a 0.8 V core supply at

@@ -34,7 +34,8 @@ sidecar holding the board's boxes for that frame (draft labels / hard
 negatives). Frames nearly identical to the last saved one are skipped.
 
 Clip recording ("Record clip", with a place name) saves EVERY streamed frame,
-the UART log and the board's detections/counters to dataset/clips/<place>_<time>/
+the UART log and the board's detections/counters to
+dataset/clips/<subset>/<place>_<time>/ (--clips-subset, default aidge_15fps)
 (it resets the counts first). Annotate the crossings with
 tools/annotate_clip.py, then score the board with tools/clip_report.py.
 
@@ -70,6 +71,18 @@ LINE_X = 80          # EG_LINE_POS_PX
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "sessions" / "board_cam"
 CLIPS = ROOT / "dataset" / "clips"
+# Clips go to dataset/clips/<subset>/: one folder per recording configuration
+# (model and frame rate), set with --clips-subset (default: the final one).
+CLIP_SUBSET = "aidge_15fps"
+
+
+def clip_root():
+    return CLIPS / CLIP_SUBSET
+
+
+def set_clip_subset(name):
+    global CLIP_SUBSET
+    CLIP_SUBSET = name or CLIP_SUBSET
 CLASSES = ("person", "negative")
 SCU_CORE_MSG1_OFFSET = 4             # SCU_CORE_MSG_1 = SCU_CORE_MSG_0 + 4
 EG_CMD_RESET_COUNTS = 0xEC0DE001     # must match main.c
@@ -204,7 +217,7 @@ class State:
 
     def start_clip(self, place):
         place = "".join(c if c.isalnum() or c in "-_" else "_" for c in place.strip())[:40] or "clip"
-        p = CLIPS / f"{place}_{time.strftime('%Y%m%d_%H%M%S')}"
+        p = clip_root() / f"{place}_{time.strftime('%Y%m%d_%H%M%S')}"
         ensure_dir(p)
         self.close_session()
         self.session = p
@@ -229,9 +242,9 @@ class State:
         return c
 
     def delete_clip(self, name):
-        """Delete a clip folder of dataset/clips (frames, logs, annotation)."""
-        d = (CLIPS / name).resolve()
-        if d.parent != CLIPS.resolve() or not d.is_dir():
+        """Delete a clip folder of dataset/clips/<subset> (frames, logs, annotation)."""
+        d = (clip_root() / name).resolve()
+        if d.parent != clip_root().resolve() or not d.is_dir():
             return False
         if self.clip is not None and self.clip["dir"].resolve() == d:
             self.stop_clip()
@@ -795,7 +808,10 @@ def main():
     ap.add_argument("--legacy-spis", action="store_true",
                     help="use the vendor handshake (board waits for each download)")
     ap.add_argument("--fps", type=int, default=0, help="set the camera frame rate at start (EG_CMD_SET_FPS)")
+    ap.add_argument("--clips-subset", default="aidge_15fps",
+                    help="clips go to dataset/clips/<this>/ (model_fps, default %(default)s)")
     args = ap.parse_args()
+    set_clip_subset("".join(c if c.isalnum() or c in "-_" else "_" for c in args.clips_subset))
     check_sdk(args.sdk)
     S.snap_every = args.test_snapshot_s
     S.test_pause = args.test_pause

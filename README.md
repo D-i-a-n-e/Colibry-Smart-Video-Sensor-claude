@@ -32,8 +32,8 @@ RISC-V  threshold → NMS → background gate → tracking → line crossing    
 |---|---|---|
 | Detection, own test images (111 images, 211 people, IoU ≥ 0.5) | F1 **0.816** (precision 0.902, recall 0.744) with the deployed Aidge 8-bit model and the firmware post-processing (TFLite route of the same network: 0.831) | > 0.80 |
 | Entry/exit counting on the board (96 annotated clips, 189 crossings) | live on the board with the TFLite bitstream of the same network: crossing F1 **0.877**, count accuracy **0.873**, 76 / 96 clips exact; replay of the recorded frames: Aidge 0.867, TFLite 0.877 (difference not significant) | > 0.80 |
-| Frame rate | **15 fps** all the time: 14.58 fps measured on the board at 40 MHz (bench firmware), 0 frames skipped; 13.8 fps in the low-power build (under study) ([docs/power.md](docs/power.md#final-frame-rate-15-fps)) | > 5 fps (Or > 10, Légendaire > 15) |
-| Power | **measured at 15 fps: 0.555–0.595 mA from a 3.7 V Li-po battery = 2.05–2.20 mW**, whole board ([docs/power.md](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)); 15 fps all the time, no idle mode ([why](docs/power.md#why-no-idle-mode)); estimate ≈ 1.4 mW at the rails | < 2 mW |
+| Frame rate | **15 fps** all the time: 14.58 fps measured on the board at 40 MHz (bench firmware), 0 frames skipped; 13.8 fps in the low-power build at 40 MHz ([docs/power.md](docs/power.md#final-frame-rate-15-fps)) | > 5 fps (Or > 10, Légendaire > 15) |
+| Power | **measured at 15 fps: 0.555–0.595 mA from a 3.7 V Li-po battery = 2.05–2.20 mW**, whole board ([docs/power.md](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)); 15 fps all the time, no idle mode ([why](docs/power.md#final-frame-rate-15-fps)); estimate ≈ 1.4 mW at the rails | < 2 mW |
 | NNPA resources | 18 kB configuration, 10 of 40 memory buffers (160 kB of 640 kB), 1.27 M cycles | fits |
 | Quantization | FP32 F1 0.822 → 8-bit: Aidge PTQ 0.816, uint8 TFLite 0.831; on the clips the two 8-bit routes are equivalent (F1 0.867 vs 0.877, difference not significant); board inference within 2 LSB of Aidge on the PC (bit-exact for TFLite) | no loss |
 
@@ -60,7 +60,7 @@ Details: [model](docs/model.md) · [evaluation](docs/evaluation.md) ·
 | Step | Status |
 |---|---|
 | 1. SDK example running | done |
-| 2. Image stream to the PC, dataset enrichment | done: live view and clip recorder (`tools/live_web.py`), 96 annotated board clips |
+| 2. Image stream to the PC, dataset enrichment | done: live view and clip recorder (`tools/live_web.py`), 143 annotated board clips, one folder per model and frame rate |
 | 3. Model deployed in flash | done: Aidge bitstream `model/edgeguard_v3_aidge.nnpa` at `0x20000`, on-board inference verified against Aidge on the PC (earlier: TFLite bitstream, bit-exact) |
 | 4. Post-processing validated through UART / USER LED | done: unit tests, walk tests, clip evaluation |
 | 5. BLE counter received on the PC | done: web receiver with message history (`receiver/`) |
@@ -74,7 +74,7 @@ Details: [model](docs/model.md) · [evaluation](docs/evaluation.md) ·
 | [`model/`](model/README.md) | deployed model (`.tflite` and compiled `.nnpa`), legacy models |
 | [`training/`](training) | dataset preparation, Keras training and export, evaluation with the firmware C code, format comparison, firmware parameter generation |
 | [`training/gpu/`](training/gpu/README.md) | GPU training (PyTorch), architecture comparison, Aidge flow, TFLite/NNPA export |
-| [`dataset/`](dataset/README.md) | test data: 111 annotated still images and 96 annotated board clips |
+| [`dataset/`](dataset/README.md) | test data: 111 annotated still images and 143 annotated board clips (one folder per model and frame rate) |
 | [`tools/`](tools) | PC tools for the board: live view and clip recorder, clip annotation, clip reports and replay, inference verification, commands, UART logging, flash backup |
 | [`receiver/`](receiver) | BLE receiver: web page (`/` counters, `/history` all messages) and terminal version |
 | [`results/`](results/README.md) | evaluation reports, architecture comparison, compiler estimates, clip results |
