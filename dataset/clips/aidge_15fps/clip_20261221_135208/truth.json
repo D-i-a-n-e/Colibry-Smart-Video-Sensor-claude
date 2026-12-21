@@ -1,0 +1,22 @@
+{
+ "clip": "aidge_15fps%2Fclip_20261221_135208",
+ "events": [
+  {
+   "seq": 9022,
+   "t": 1797857535.2097816,
+   "board_frame": 45966,
+   "dir": "out"
+  },
+  {
+   "seq": 9037,
+   "t": 1797857540.5909076,
+   "board_frame": 46047,
+   "dir": "out"
+  }
+ ],
+ "notes": "",
+ "done": true,
+ "in": 0,
+ "out": 2,
+ "convention": "in = moves to the image LEFT (EG_COUNT_INVERT 1); event at the line crossing"
+}

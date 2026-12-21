@@ -1,0 +1,46 @@
+{
+ "clip": "aidge_15fps%2Fclip_20261221_142224",
+ "events": [
+  {
+   "seq": 14413,
+   "t": 1797859350.1723926,
+   "board_frame": 73253,
+   "dir": "out"
+  },
+  {
+   "seq": 14426,
+   "t": 1797859354.94139,
+   "board_frame": 73324,
+   "dir": "in"
+  },
+  {
+   "seq": 14442,
+   "t": 1797859360.4133103,
+   "board_frame": 73406,
+   "dir": "out"
+  },
+  {
+   "seq": 14456,
+   "t": 1797859365.39037,
+   "board_frame": 73481,
+   "dir": "in"
+  },
+  {
+   "seq": 14471,
+   "t": 1797859370.50353,
+   "board_frame": 73558,
+   "dir": "out"
+  },
+  {
+   "seq": 14486,
+   "t": 1797859375.667838,
+   "board_frame": 73636,
+   "dir": "in"
+  }
+ ],
+ "notes": "",
+ "done": true,
+ "in": 3,
+ "out": 3,
+ "convention": "in = moves to the image LEFT (EG_COUNT_INVERT 1); event at the line crossing"
+}
