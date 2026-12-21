@@ -42,12 +42,14 @@ configuration it describes.
 | `clips/tflite_8fps/` | edgeguard_v3, TFLite bitstream (ID 0x9246) | 8 fps | 40 | 87 |
 | `clips/tflite_4fps/` | edgeguard_v3, TFLite bitstream (ID 0x9246) | 4 fps | 52 | 90 |
 | `clips/aidge_4fps/` | edgeguard_v3, Aidge bitstream (ID 0x4934, deployed) | 4 fps | 51 | 94 |
-| `clips/aidge_15fps/` | deployed Aidge model at the final frame rate | 15 fps | to record | |
-| **Total** | | | **143** | **271** |
+| `clips/aidge_15fps/` | edgeguard_v3, Aidge bitstream (deployed), final frame rate | 15 fps | 100 | 159 |
+| **Total** | | | **243** | **430** |
 
 Scenarios: single walkers, people one after another, people crossing each
 other, fast walking, carried objects, empty scenes. Since 2026-12-18 each
-clip's UART log names the model (`EG_MODEL name=... id=0x...`); the frame
+clip's UART log names the model (`EG_MODEL name=...`; the `id=` printed in
+run mode before 2026-12-21 is not reliable: the firmware read it without NNPA
+memory access, e.g. 0x545d or 0xc006 for the 0x4934 bitstream); the frame
 rate is in its `EG_FPS_SET` / `EG_CFG ... fps=` lines.
 
 Each clip folder `<sub-folder>/<place>_<YYYYMMDD>_<HHMMSS>/` contains:

@@ -10,7 +10,7 @@ not depend on the clips at all.
 | Evaluation | What it measures | Data | Tool |
 |---|---|---|---|
 | Still images | detection (precision, recall, F1) and per-image people count of the 8-bit model + firmware post-processing | 111 own frames, 211 people | `training/evaluate.py` |
-| Board clips, live | end-to-end entry/exit counting by the board (camera, NNPA, firmware) | 143 annotated clips, 271 crossings | `tools/clip_report.py` |
+| Board clips, live | end-to-end entry/exit counting by the board (camera, NNPA, firmware) | 243 annotated clips, 430 crossings | `tools/clip_report.py` |
 | Board clips, replay | the clips replayed on the PC through several models and the firmware C code | 96 clips (comparison below), 51 Aidge clips | `tools/clip_replay.py` |
 
 ## 1. Still-image test set
@@ -88,10 +88,26 @@ All people filmed gave their consent for the recordings to be published.
 
 | Recording | Board model | Clips | True crossings | Board crossings | Exact clips | Count accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|---|---|---|
-| **4 fps (deployed model)** | **Aidge** | **51** | **94** | **81** | **39** | **0.862** | **0.901** | **0.777** | **0.834** |
+| **15 fps (final firmware)** | **Aidge** | **100** | **159** | **152** | **95** | **0.956** | **0.967** | **0.925** | **0.945** |
+| 4 fps | Aidge | 51 | 94 | 81 | 39 | 0.862 | 0.901 | 0.777 | 0.834 |
 | 8 fps | TFLite | 40 | 87 | 79 | 30 | 0.862 | 0.899 | 0.816 | 0.855 |
 | 4 fps | TFLite | 52 | 90 | 83 | 46 | 0.922 | 0.964 | 0.889 | 0.925 |
 | All TFLite | TFLite | 92 | 177 | 162 | 76 | 0.893 | 0.932 | 0.853 | 0.891 |
+
+**Final configuration (15 fps, Aidge, 40 MHz, bench firmware with the UART
+log and preview):** 100 clips, 25 min, recorded on 2026-12-21. 95 / 100 clips
+exactly counted; F1 0.945, 95 % CI [0.900, 0.981] (bootstrap over clips);
+count accuracy 0.956 [0.913, 0.989]. Board rate 15.03 fps on average
+(14.89–15.09), 0.09 % of frames skipped (max 2.4 % in one clip). Of the 5
+wrong clips, 4 have only missed crossings and 1 a crossing counted in the
+wrong direction; 9 clips have no crossing and none of them got a count.
+
+Compared with the 4 fps series, F1 is higher by 0.111 [0.039, 0.182] (Aidge,
+4 fps) and 0.090 [0.013, 0.172] (TFLite, 8 fps); against TFLite 4 fps the
+difference is 0.020 [−0.042, +0.090], not significant. These series were
+filmed on other days and scenes, so the gain is not due to the frame rate
+alone; the 15 fps series is the one that evaluates the delivered
+configuration. All 15 fps clips come from one session in one place.
 
 The Aidge clips were recorded with the deployed bitstream; the TFLite clips
 with the TFLite bitstream of the same network, before the switch to Aidge.
@@ -106,7 +122,9 @@ the board) were removed from the dataset after its first evaluation. With them
 the series gave F1 0.896, count accuracy 0.882 and 46 / 56 exact clips: the
 4 fps TFLite row above is therefore optimistic.
 
-Reports: [`results/clips/board_8fps.json`](../results/clips/board_8fps.json),
+Reports: [`results/clips/board_aidge_15fps.json`](../results/clips/board_aidge_15fps.json),
+[`results/clips/board_aidge_4fps.json`](../results/clips/board_aidge_4fps.json),
+[`results/clips/board_8fps.json`](../results/clips/board_8fps.json),
 [`results/clips/board_4fps.json`](../results/clips/board_4fps.json).
 
 ### Replay: model comparison on the same clips
@@ -184,7 +202,8 @@ To record every frame for replay, use a frame rate the PC preview can follow
 ```bash
 .venv-gpu/bin/python training/evaluate.py                            # still images, deployed Aidge model
 uv run python training/evaluate.py --model model/edgeguard_v3_uint8.tflite   # still images, TFLite route
-uv run python tools/clip_report.py --clips dataset/clips/aidge_4fps --out results/clips/board_aidge_4fps.json   # live, one configuration
+uv run python tools/clip_report.py --clips dataset/clips/aidge_15fps --out results/clips/board_aidge_15fps.json  # live, final configuration
+uv run python tools/clip_report.py --clips dataset/clips/aidge_4fps --out results/clips/board_aidge_4fps.json
 uv run python tools/clip_report.py --clips dataset/clips/tflite_4fps --out results/clips/board_4fps.json
 uv run python tools/clip_report.py --clips dataset/clips/tflite_8fps --out results/clips/board_8fps.json
 .venv-gpu/bin/python tools/clip_replay.py --images-only              # replay comparison (TFLite and Aidge)

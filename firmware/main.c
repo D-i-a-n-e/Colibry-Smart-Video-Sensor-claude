@@ -340,7 +340,12 @@ static volatile uint8_t *nnpa_output_ptr(void) {
 static void print_nnpa_info(void) {
   /* Model ID: first 16 bits of the bitstream header (the compiler prints it as "Model ID is 0x...").
    * Lets the tools check which .nnpa was in flash when a log was recorded. */
+  /* The CPU reads NNPA memory only with cpu_mem_access = 1; without it (boot,
+   * run mode) the read returned another value (0x545d, 0xc006 for 0x4934). */
+  uint32_t access = NNPA_reg->nnpa_control.fields.cpu_mem_access;
+  NNPA_reg->nnpa_control.fields.cpu_mem_access = 1;
   unsigned model_id = (unsigned)(*(volatile const uint32_t *)NNPAMEM_BASE_ADDR & 0xFFFFu);
+  NNPA_reg->nnpa_control.fields.cpu_mem_access = access;
   eg_model_id = model_id;
   printf("EG_NNPA model_id=0x%04x model_size=%u input_size=%u data_size=%u ifmap=0x%08x ofmap=0x%08x "
          "input_addr=%u output_addr=%u\n",

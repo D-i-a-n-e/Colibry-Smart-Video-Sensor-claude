@@ -32,8 +32,8 @@ RISC-V  seuil → NMS → filtre de fond → suivi → franchissement de ligne  
 | Critère | Résultat | Palier du challenge |
 |---|---|---|
 | Détection, images de test du projet (111 images, 211 personnes, IoU ≥ 0,5) | F1 **0,816** (précision 0,902, rappel 0,744) avec le modèle 8 bits Aidge déployé et le post-traitement du firmware (route TFLite du même réseau : 0,831) | > 0,80 |
-| Comptage des entrées/sorties sur la carte (96 clips annotés, 189 passages) | en direct sur la carte avec le bitstream TFLite du même réseau : F1 des passages **0,877**, exactitude du comptage **0,873**, 76 clips exacts sur 96 ; rejeu des images enregistrées : Aidge 0,867, TFLite 0,877 (écart non significatif) | > 0,80 |
-| Cadence | **15 img/s** en permanence : 14,58 img/s mesurées sur la carte à 40 MHz (firmware de mise au point), aucune image perdue ; 13,8 img/s dans la version basse consommation à 40 MHz ([docs/power.md](docs/power.md#final-frame-rate-15-fps)) | > 5 img/s (Or > 10, Légendaire > 15) |
+| Comptage des entrées/sorties sur la carte, configuration finale (modèle Aidge, 15 img/s ; 100 clips annotés, 159 passages) | en direct sur la carte : F1 des passages **0,945** (IC 95 % 0,900–0,981), exactitude du comptage **0,956**, 95 clips exacts sur 100, 15,03 img/s mesurées pendant les clips ([docs/evaluation.md](docs/evaluation.md#live-results-on-the-board)) | > 0,80 |
+| Cadence | **15 img/s** en permanence : 15,03 img/s mesurées sur la carte à 40 MHz sur les 100 clips (firmware de mise au point), 0,09 % d’images ignorées ; 13,8 img/s dans la version basse consommation à 40 MHz ([docs/power.md](docs/power.md#final-frame-rate-15-fps)) | > 5 img/s (Or > 10, Légendaire > 15) |
 | Consommation | **mesurée à 15 img/s : 0,555–0,595 mA sur batterie Li-po 3,7 V = 2,05–2,20 mW**, carte complète ([docs/power.md](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)) ; 15 img/s en permanence, sans mode repos ([pourquoi](docs/power.md#final-frame-rate-15-fps)) ; estimation ≈ 1,4 mW aux rails | < 2 mW |
 | Ressources du NNPA | 18 ko de configuration, 10 tampons mémoire sur 40 (160 ko sur 640 ko), 1,27 M cycles | tient en mémoire |
 | Quantification | F1 FP32 0,822 → 8 bits : PTQ Aidge 0,816, uint8 TFLite 0,831 ; sur les clips les deux routes 8 bits sont équivalentes (F1 0,867 contre 0,877, écart non significatif) ; inférence sur la carte à 2 LSB près d'Aidge sur PC (identique au bit près pour TFLite) | sans perte |
@@ -61,7 +61,7 @@ Détails : [modèle](docs/model.md) · [évaluation](docs/evaluation.md) ·
 | Étape | État |
 |---|---|
 | 1. Exemple du SDK fonctionnel | fait |
-| 2. Flux d'images vers le PC, enrichissement du jeu de données | fait : visualisation en direct et enregistreur de clips (`tools/live_web.py`), 143 clips annotés filmés par la carte, un dossier par modèle et cadence |
+| 2. Flux d'images vers le PC, enrichissement du jeu de données | fait : visualisation en direct et enregistreur de clips (`tools/live_web.py`), 243 clips annotés filmés par la carte, un dossier par modèle et cadence |
 | 3. Modèle déployé en flash | fait : bitstream Aidge `model/edgeguard_v3_aidge.nnpa` à `0x20000`, inférence sur la carte vérifiée par rapport à Aidge sur PC (auparavant : bitstream TFLite, identique au bit près) |
 | 4. Post-traitement validé par UART / LED USER | fait : tests unitaires, tests de passage, évaluation sur clips |
 | 5. Compteur BLE reçu sur le PC | fait : récepteur web avec historique des messages (`receiver/`) |
@@ -75,7 +75,7 @@ Détails : [modèle](docs/model.md) · [évaluation](docs/evaluation.md) ·
 | [`model/`](model/README.md) | modèle déployé (`.tflite` et `.nnpa` compilé), anciens modèles |
 | [`training/`](training) | préparation des données, entraînement et export Keras, évaluation avec le code C du firmware, comparaison des formats, génération des paramètres du firmware |
 | [`training/gpu/`](training/gpu/README.md) | entraînement GPU (PyTorch), comparaison d'architectures, flux Aidge, export TFLite/NNPA |
-| [`dataset/`](dataset/README.md) | données de test : 111 images fixes annotées et 143 clips annotés filmés par la carte (un dossier par modèle et cadence) |
+| [`dataset/`](dataset/README.md) | données de test : 111 images fixes annotées et 243 clips annotés filmés par la carte (un dossier par modèle et cadence) |
 | [`tools/`](tools) | outils PC pour la carte : visualisation en direct et enregistrement de clips, annotation, rapports et rejeu des clips, vérification de l'inférence, commandes, journal UART, sauvegarde de la flash |
 | [`receiver/`](receiver) | récepteur BLE : page web (`/` compteurs, `/history` tous les messages) et version terminal |
 | [`results/`](results/README.md) | rapports d'évaluation, comparaison d'architectures, estimations du compilateur, résultats sur clips |
