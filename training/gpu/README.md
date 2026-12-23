@@ -98,10 +98,16 @@ PyPI. Install it into `.venv-gpu` from the ASYGN GitLab repository
 (`gitlab.eclipse.org/eclipse/aidge/aidge_export_colibry`):
 
 ```bash
-uv pip install --python .venv-gpu git+https://gitlab.eclipse.org/eclipse/aidge/aidge_export_colibry.git
+uv pip install --python .venv-gpu git+https://gitlab.eclipse.org/eclipse/aidge/aidge_export_colibry.git@162a4c7ae5954ebfab02150c377f2e8160832e82
 ```
 
 or, from a local clone, `uv pip install --python .venv-gpu -e ../aidge_export_colibry`.
+
+Commit `162a4c7` is the one the deployed bitstream was checked with: from the
+model of `results/archs/eg_v2`, `aidge_flow.py` and `EdgeGuard.ipynb` export a
+`.nnpa` identical to `model/edgeguard_v3_aidge.nnpa` (md5
+`9168823eeedf174a90cf4f84c34787cd`). It requires Aidge 0.10.0.post3, the
+version pinned in `requirements.txt`.
 
 Without it, everything else works (training, Aidge quantization, metrics);
 only the `.nnpa` export by Aidge is skipped. The TFLite route (step 6) always

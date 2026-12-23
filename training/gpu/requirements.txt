@@ -2,20 +2,24 @@
 #   uv venv --python 3.12 .venv-gpu
 #   uv pip install --python .venv-gpu -r training/gpu/requirements.txt
 # The Linux torch wheel from PyPI bundles CUDA: a recent NVIDIA driver is enough.
-torch>=2.5.1,<2.9          # upper bound required by aidge-interop-torch 0.10.1
+torch>=2.5.1,<2.9          # range required by aidge-interop-torch 0.10.0.post3
 numpy
 pillow
 matplotlib                 # figures (EdgeGuard.ipynb, plot_results.py)
 onnx
 onnxsim                    # folds padding into convolutions (the NNPA compiler rejects Pad)
 onnxscript
-# Aidge 0.10.1: same API as the ASYGN BikeCounter example notebook
-# (auto_assign_node_precision, quantize_network).
-aidge-core==0.10.1
-aidge-backend-cpu==0.10.1
-aidge-quantization==0.10.1
-aidge-interop-torch==0.10.1
-aidge-learning==0.10.1
-aidge-onnx==0.10.1
-# aidge_export_colibry (Aidge export to .nnpa) is not on PyPI: install it from the
-# ASYGN GitLab repository (see training/gpu/README.md).
+# Aidge 0.10.0.post3: the version aidge_export_colibry requires (commit 162a4c7),
+# same API as the ASYGN BikeCounter example notebook (auto_assign_node_precision,
+# quantize_network).
+aidge-core==0.10.0.post3
+aidge-backend-cpu==0.10.0.post3
+aidge-quantization==0.10.0.post3
+aidge-interop-torch==0.10.0.post3
+aidge-learning==0.10.0.post3
+aidge-onnx==0.10.0.post3
+fastapi                    # imported by aidge-learning 0.10.0.post3 (declared only as an extra)
+uvicorn
+# aidge_export_colibry (Aidge export to .nnpa) is not on PyPI; install it from git
+# (gitlab.eclipse.org must be reachable), after this file:
+#   uv pip install --python .venv-gpu git+https://gitlab.eclipse.org/eclipse/aidge/aidge_export_colibry.git@162a4c7ae5954ebfab02150c377f2e8160832e82

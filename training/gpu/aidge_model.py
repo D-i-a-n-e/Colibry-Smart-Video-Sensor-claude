@@ -50,7 +50,7 @@ def need_aidge():
     import aidge_quantization as q
     if not hasattr(q, "quantize_network") or not hasattr(q, "auto_assign_node_precision"):
         sys.exit("This Aidge version has no quantize_network/auto_assign_node_precision (the API of the "
-                 "BikeCounter notebook). Install the versions of training/gpu/requirements.txt (0.10.1) "
+                 "BikeCounter notebook). Install the versions of training/gpu/requirements.txt (0.10.0.post3) "
                  "or the ones ASYGN gives with aidge_export_colibry.")
 
 

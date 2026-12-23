@@ -108,8 +108,14 @@ results) without the board, in a few minutes on a CPU:
 ```bash
 uv venv --python 3.12 .venv-gpu
 uv pip install --python .venv-gpu -r training/gpu/requirements-lock.txt
+uv pip install --python .venv-gpu --no-deps git+https://gitlab.eclipse.org/eclipse/aidge/aidge_export_colibry.git@162a4c7ae5954ebfab02150c377f2e8160832e82
 .venv-gpu/bin/jupyter lab EdgeGuard.ipynb
 ```
+
+The second command installs ASYGN's `aidge_export_colibry` (Aidge export to
+`.nnpa`, not on PyPI; gitlab.eclipse.org must be reachable). With it, the
+notebook exports the bitstream and checks that it is identical to the deployed
+`model/edgeguard_v3_aidge.nnpa`; without it, every other step runs.
 
 Host tests and model evaluation (no board needed). The deployed model is the
 Aidge one and runs in the GPU environment ([`training/gpu/`](training/gpu/README.md));

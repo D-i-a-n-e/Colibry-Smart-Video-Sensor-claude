@@ -202,8 +202,11 @@ def main():
                   "(see training/gpu/README.md), then run this script again. Everything else above is valid.")
         if aidge_export_colibry:
             x0, _ = batches(next(iter(sets.values()))[0][:1], quantized=True, input_mode=args.input_mode)
-            inp = aidge_core.Tensor(x0[0][:1])
+            inp = aidge_core.Tensor(np.ascontiguousarray(x0[0][:1]))
             inp.to_dtype(aidge_core.dtype.int8)
+            # one forward pass with the export's input (batch 1): the export needs the tensor sizes
+            ptq.forward_dims(dims=[[1, 1, 120, 160]], allow_data_dependency=True)
+            aidge_core.SequentialScheduler(ptq).forward(True, [inp])
             aidge_core.fuse_to_metaop(ptq, "@NNPA")
             folder = aidge_export_colibry.export(graph=ptq, input_tensors=[inp], dtype="int8")
             folder = Path(folder) if folder else Path("export_graph_int8_colibry")

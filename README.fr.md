@@ -109,8 +109,15 @@ chaîne du modèle entraîné jusqu'aux résultats sur la carte (flux Aidge,
 ```bash
 uv venv --python 3.12 .venv-gpu
 uv pip install --python .venv-gpu -r training/gpu/requirements-lock.txt
+uv pip install --python .venv-gpu --no-deps git+https://gitlab.eclipse.org/eclipse/aidge/aidge_export_colibry.git@162a4c7ae5954ebfab02150c377f2e8160832e82
 .venv-gpu/bin/jupyter lab EdgeGuard.ipynb
 ```
+
+La deuxième commande installe `aidge_export_colibry` d'ASYGN (export Aidge vers
+`.nnpa`, absent de PyPI ; gitlab.eclipse.org doit être accessible). Avec lui, le
+notebook exporte le bitstream et vérifie qu'il est identique au
+`model/edgeguard_v3_aidge.nnpa` déployé ; sans lui, toutes les autres étapes
+s'exécutent.
 
 Tests sur PC et évaluation du modèle (sans la carte). Le modèle déployé est
 celui d'Aidge et tourne dans l'environnement GPU ([`training/gpu/`](training/gpu/README.md)) ;
