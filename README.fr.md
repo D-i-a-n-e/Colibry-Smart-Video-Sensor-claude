@@ -76,7 +76,7 @@ Détails : [modèle](docs/model.md) · [évaluation](docs/evaluation.md) ·
 
 | Chemin | Contenu |
 |---|---|
-| [`EdgeGuard.ipynb`](EdgeGuard.ipynb) | **notebook de démonstration** : données, modèle FP32, quantification et export Aidge, évaluation avec le post-traitement du firmware, résultats enregistrés sur la carte, commandes de déploiement |
+| [`EdgeGuard.ipynb`](EdgeGuard.ipynb) | **notebook de démonstration**, dans l'ordre des étapes du sujet : jeu de données, entraînement, compression et export avec Aidge, conception du firmware, déploiement matériel (feuille de route de la phase 2), optimisation, résultats terrain, bilan |
 | [`firmware/`](firmware) | firmware de la carte (C) : boucle principale, post-traitement, modèle de fond, configuration, versions basse consommation, tests unitaires sur PC |
 | [`model/`](model/README.md) | modèle déployé (`.tflite` et `.nnpa` compilé), anciens modèles |
 | [`training/`](training) | préparation des données, entraînement et export Keras, évaluation avec le code C du firmware, comparaison des formats, génération des paramètres du firmware |

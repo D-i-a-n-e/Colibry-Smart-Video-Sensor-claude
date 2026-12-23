@@ -75,7 +75,7 @@ Details: [model](docs/model.md) · [evaluation](docs/evaluation.md) ·
 
 | Path | Content |
 |---|---|
-| [`EdgeGuard.ipynb`](EdgeGuard.ipynb) | **demonstration notebook**: data, FP32 model, Aidge quantization and export, evaluation with the firmware post-processing, results recorded on the board, deployment commands |
+| [`EdgeGuard.ipynb`](EdgeGuard.ipynb) | **demonstration notebook**, in the steps of the subject: dataset, training, compression and export with Aidge, firmware design, hardware deployment (phase 2 roadmap), optimization, field results, summary |
 | [`firmware/`](firmware) | board firmware (C): main loop, post-processing, background model, configuration, low-power builds, host unit tests |
 | [`model/`](model/README.md) | deployed model (`.tflite` and compiled `.nnpa`), legacy models |
 | [`training/`](training) | dataset preparation, Keras training and export, evaluation with the firmware C code, format comparison, firmware parameter generation |
