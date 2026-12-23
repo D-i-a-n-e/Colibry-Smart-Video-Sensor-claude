@@ -85,7 +85,7 @@ Détails : [modèle](docs/model.md) · [évaluation](docs/evaluation.md) ·
 | [`receiver/`](receiver) | récepteur BLE : page web (`/` compteurs, `/history` tous les messages) et version terminal |
 | [`results/`](results/README.md) | rapports d'évaluation, comparaison d'architectures, estimations du compilateur, résultats sur clips |
 | [`docs/`](docs) | documentation technique |
-| [`doc_challenge/`](doc_challenge/README.md) | documents publics du challenge (affiche, plaquette) |
+| [`doc_challenge/`](doc_challenge/README.md) | documents publics du challenge (affiche, plaquette, présentation du sujet) |
 
 ## Démarrage rapide
 

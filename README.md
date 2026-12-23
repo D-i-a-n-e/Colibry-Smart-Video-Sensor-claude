@@ -84,7 +84,7 @@ Details: [model](docs/model.md) · [evaluation](docs/evaluation.md) ·
 | [`receiver/`](receiver) | BLE receiver: web page (`/` counters, `/history` all messages) and terminal version |
 | [`results/`](results/README.md) | evaluation reports, architecture comparison, compiler estimates, clip results |
 | [`docs/`](docs) | technical documentation |
-| [`doc_challenge/`](doc_challenge/README.md) | public challenge documents (poster, brochure) |
+| [`doc_challenge/`](doc_challenge/README.md) | public challenge documents (poster, brochure, subject presentation) |
 
 ## Quick start
 
