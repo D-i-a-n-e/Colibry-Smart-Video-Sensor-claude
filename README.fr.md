@@ -1,6 +1,6 @@
 # EdgeGuard — Compteur d'entrées et de sorties de personnes sur ColibryNPU
 
-[![Tests](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor-claude/actions/workflows/tests.yml/badge.svg)](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor-claude/actions/workflows/tests.yml)
+[![Tests](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor/actions/workflows/tests.yml/badge.svg)](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor/actions/workflows/tests.yml)
 
 [English](README.md) · **Français**
 
@@ -31,11 +31,11 @@ RISC-V  seuil → NMS → filtre de fond → suivi → franchissement de ligne  
 
 Configuration finale : modèle Aidge 8 bits, 15 img/s, 40 MHz, cœur à 0,8 V.
 
-| Critère (sujet) | Résultat | Palier (seuils du sujet) |
-|---|---|---|
-| **Performance** : comptage des entrées/sorties sur la carte, 100 clips annotés, 159 passages | exactitude du comptage **0,956**, F1 des passages **0,945** (IC 95 % 0,900–0,981 ; précision 0,967, rappel 0,925), 95 clips exacts sur 100 ([évaluation](docs/evaluation.md#live-results-on-the-board)) | Or (> 0,95) sur l'exactitude du comptage, Argent (> 0,90) sur le F1 |
-| **Cadence** : images acquises et traitées par seconde | **15,03 img/s** mesurées sur la carte pendant les 100 clips (firmware de mise au point), 0,09 % d'images ignorées ; 13,8 img/s mesurées dans la version basse consommation ([consommation](docs/power.md#final-frame-rate-15-fps)) | Or (> 10 img/s) |
-| **Consommation** : puissance moyenne de la carte entière | **2,05–2,20 mW** à 15 img/s : courant batterie 0,555–0,595 mA sous 3,7 V ([consommation](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)) | Or (< 5 mW) |
+| Critère (sujet) | Résultat |
+|---|---|
+| **Performance** : comptage des entrées/sorties sur la carte, 100 clips annotés, 159 passages | exactitude du comptage **0,956**, F1 des passages **0,945** (IC 95 % 0,900–0,981 ; précision 0,967, rappel 0,925), 95 clips exacts sur 100 ([évaluation](docs/evaluation.md#live-results-on-the-board)) |
+| **Cadence** : images acquises et traitées par seconde | **15,03 img/s** mesurées sur la carte pendant les 100 clips (firmware de mise au point), 0,09 % d'images ignorées ; 13,8 img/s mesurées dans la version basse consommation ([consommation](docs/power.md#final-frame-rate-15-fps)) |
+| **Consommation** : puissance moyenne de la carte entière | **2,05–2,20 mW** à 15 img/s : courant batterie 0,555–0,595 mA sous 3,7 V ([consommation](docs/power.md#measured-battery-current-at-15-fps)) |
 
 | Résultat complémentaire | Valeur |
 |---|---|
@@ -94,8 +94,8 @@ La procédure complète (règles udev, vérifications, dépannage) est décrite 
 [`docs/getting_started.md`](docs/getting_started.md).
 
 ```bash
-git clone https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor-claude.git colibry-smart-video-sensor
-cd colibry-smart-video-sensor
+git clone https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor.git
+cd Colibry-Smart-Video-Sensor
 uv venv --python 3.12
 uv pip install -r requirements.txt
 ```
@@ -145,9 +145,8 @@ uv run make -C firmware toflash
 | [`docs/evaluation.md`](docs/evaluation.md) | jeux de données, protocoles d'évaluation, résultats, comparaison de modèles sur les clips, analyse des fuites de données |
 | [`docs/power.md`](docs/power.md) | versions basse consommation, temps mesurés, estimation de la consommation, procédure PPK2, autonomie |
 | [`training/gpu/README.md`](training/gpu/README.md) | entraînement GPU, comparaison d'architectures et flux Aidge |
-| [`docs/history/`](docs/history) | rapports et notes d'avancement archivés |
 
-## Limites connues
+## Limites connues et pistes d'amélioration
 
 - Des personnes très proches ou qui se masquent sont parfois comptées comme
   une seule (la plupart des erreurs sur images fixes sont des sous-comptages).
@@ -158,11 +157,10 @@ uv run make -C firmware toflash
   `tools/eg_cmd.py calib`).
 - La consommation a été mesurée en courant batterie de la carte entière ;
   l'énergie d'une seule inférence (trace PPK2) reste à isoler.
-- Les clips à 15 img/s proviennent d'une seule session, dans un seul lieu ;
-  d'autres scènes (éclairage, hauteur de caméra, densité de passage) ne sont
-  pas encore couvertes.
-- Le résultat à 15 img/s a été obtenu avec le firmware de mise au point (log
-  UART et aperçu) ; la version basse consommation traite 13,8 img/s à 40 MHz.
+- Baisse de la consommation totale : la cadence pourrait être réduite quand
+  personne n'est dans le champ, puis remontée dès la première détection
+  (cadence adaptative). Le firmware final garde 15 img/s en permanence pour
+  que chaque passant soit vu dès sa première image dans le champ.
 - Le modèle est entraîné uniquement sur COCO ; des images prises avec la
   caméra de la carte sur le lieu d'installation amélioreraient probablement
   encore le rappel.

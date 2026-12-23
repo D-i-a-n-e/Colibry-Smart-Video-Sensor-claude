@@ -16,8 +16,8 @@ For every clip marked "done" in tools/annotate_clip.py, and every model:
   -> entries / exits, scored against truth.json like tools/clip_report.py.
 
 1. Replay check (the model the board ran while the clips were recorded,
-   --recorded-with; the clips of December 2026 were recorded with the TFLite
-   route model edgeguard_v3_uint8): its replay must give the board's own counts. If it does, the replay measures what the
+   --recorded-with; default: the TFLite route model edgeguard_v3_uint8,
+   used for the first clip series): its replay must give the board's own counts. If it does, the replay measures what the
    board would count, and the other models can be compared in replay.
    It can differ a little: the board ran the NNPA (not TFLite), and the replay
    starts with a background learned from the clip (median image) and no
@@ -93,7 +93,7 @@ BOARD_MODELS = {"edgeguard_v3_uint8": "model/edgeguard_v3_uint8.tflite",
 
 def clip_board_model(d: Path, default: str) -> str:
     """Model the board ran during a clip: from its EG_MODEL line (printed at each counter
-    reset since the firmware of December 2026), else `default`."""
+    reset by the current firmware), else `default`."""
     for e in read_jsonl(d / "uart.jsonl"):
         m = re.match(r"EG_MODEL name=(\S+)", e["line"])
         if m:

@@ -32,8 +32,8 @@ Contents:
 ## 2. Installation
 
 ```bash
-git clone https://github.com/D-i-a-n-e/colibry-smart-video-sensor.git
-cd colibry-smart-video-sensor
+git clone https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor.git
+cd Colibry-Smart-Video-Sensor
 ```
 
 **SDK location.** If the SDK is not in `~/colibryNPU_SDK`:

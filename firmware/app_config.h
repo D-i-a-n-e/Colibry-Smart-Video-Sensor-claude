@@ -22,14 +22,11 @@
 /* ---- Camera / board ---------------------------------------------------- */
 #ifndef EG_VIDEO_FPS                      /* make ... fps=N */
 #define EG_VIDEO_FPS               15     /* camera frame rate at boot; the PC can change it at run time
-                                             (EG_CMD_SET_FPS, tools/eg_cmd.py fps N). Bench 2026-12-04:
-                                             2..8 fps all 0 skipped/ovf/late, board 7.88 fps at 8, same
-                                             with the preview on; brightness held (AE). Was 2: at 4 fps the old
-                                             loop cut frames (clocks gated / PLL off during a readout,
-                                             1.5 s blocking preview). Now gated only during inference and
-                                             cut frames are detected and skipped (EG_FRAME skipped=).
-                                             2026-12-19, 15 fps (final): board 14.58 fps, 0 skipped/late/ovf
-                                             (lp=0, 40 MHz). Fixed in every build: no idle rate. */
+                                             (EG_CMD_SET_FPS, tools/eg_cmd.py fps N). Board at 15 fps
+                                             (lp=0, 40 MHz): 14.58 fps, 0 skipped/late/ovf. Clocks are
+                                             gated only during inference; a frame cut by a readout
+                                             overlap is detected and skipped (EG_FRAME skipped=).
+                                             Fixed in every build: no idle rate. */
 #endif
 #define EG_CAMERA_ONCHIP_MCLK      1
 #define EG_BITSTREAM_FLASH_ADDR    0x20000
@@ -55,7 +52,7 @@
                                              frames; the sleep ends after ~2 frame periods without
                                              an exposure edge (backstop: before this, a camera pin
                                              that stopped toggling left the chip asleep for good,
-                                             seen twice on 2026-12-07). Keeps the nRF's 32 kHz
+                                             seen on the bench). Keeps the nRF's 32 kHz
                                              clock on (~1 uA). 0 = no RTC, no backstop (old). */
 
 /* ---- Detection / tracking (see eg_config_t) ---------------------------- */
@@ -99,7 +96,7 @@
  * structure (correlation >= EG_BG_LIGHT_NCC %), or EG_BG_LIGHT_ALL_PCT % of
  * them change whatever the structure, the background is re-learned
  * (people's cells re-lit, not copied) and for EG_BG_HOLD_MS no new track may
- * start; tracked people go on and still count. Board 2026-12-07: a walker
+ * start; tracked people go on and still count. Bench: a walker
  * close to the camera (60-90 % of the frame) was taken for a light change
  * and the old hold (all boxes dropped) lost the count.
  * Slow update outside tracks and kept boxes, time constant EG_BG_TAU_MS.  */
@@ -107,7 +104,7 @@
 #define EG_BG_BOOT_MS              5000
 #define EG_BG_LEARN_MS             1000
 #define EG_BG_FG_LEVEL             16
-#define EG_BG_FG_PCT               8      /* was 20. Board 2026-12-07 (walk 4, 11 passes): static boxes
+#define EG_BG_FG_PCT               8      /* was 20. Bench walk (11 passes): static boxes
                                              0-4 % (2020 boxes), a walker half out of the frame or
                                              entering a static false box 5-19 %: 20 counted 2/11
                                              passes, 8 counts 9/11 in replay (6: 10/11). */
@@ -117,7 +114,7 @@
 #define EG_BG_LIGHT_PCT            60
 #define EG_BG_LIGHT_NCC            50
 #define EG_BG_LIGHT_ALL_PCT        90     /* >= this % of the free cells changed: light change
-                                             whatever the correlation. Board 2026-12-07: light
+                                             whatever the correlation. Bench: light
                                              back on saturates (mean 240, NCC 38-47) for 4 frames;
                                              a false box kept then was protected by the relearn
                                              and stayed kept (fg 20) for 40 s. */
@@ -129,7 +126,7 @@
                                              it appeared (a person standing still). A box static
                                              from birth (false positive) stops being protected
                                              once the tracker calls it static (EG_STATIC_MS) and
-                                             fades into the background. Board 2026-12-07: a false
+                                             fades into the background. Bench: a false
                                              box at fg 10-12 % protected itself for minutes. */
 #define EG_BG_HOLD_MARGIN_CELLS    3      /* protection margin during a hold (people keep moving) */
 #define EG_BG_DIAG                 1      /* EG_BG line: per frame with boxes or an event, else every 10 frames */
@@ -187,7 +184,7 @@
 #define EG_LF_HZ                   16384  /* Colibry RTC clock = the nRF's LFCLK output, which the nRF
                                              makes by toggling a pin on each 32768 Hz tick: 16384 Hz.
                                              The SDK assumes 32768 (its RTC times are 2x long).
-                                             Board 2026-12-07: 166.4k counts per 10.15 s.        */
+                                             Bench: 166.4k counts per 10.15 s.        */
 #define EG_LP_BLE_BURST_MS         2000   /* ~7 adverts at 300 ms per message */
 #define EG_LP_BLE_HEARTBEAT_MS     30000  /* receiver: --heartbeat 30 */
 

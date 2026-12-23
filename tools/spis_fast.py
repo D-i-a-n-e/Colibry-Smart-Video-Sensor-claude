@@ -47,7 +47,7 @@ SPIS_BURST_RD_INIT_OPCODE = 0xA1B2C335
 IMG_W, IMG_H = 160, 120
 FRAME_BYTES = IMG_W * IMG_H            # NNPA input layout, 1 byte per pixel
 SAFE_FREQ = 10e6                       # SDK default
-# Words per SPI transfer. Measured on the board (2026-12-04): 4 and 8 read
+# Words per SPI transfer. Measured on the board: 4 and 8 read
 # correctly; 16 and more return corrupted data (the SPIS TX FIFO holds 8 words
 # and is not refilled fast enough inside one long transfer), and a transfer
 # that comes back short leaves the chip's burst DMA unfinished, which hangs
@@ -83,7 +83,7 @@ UART_URL = "ftdi://ftdi:4232hp/3"      # board UART = 3rd FTDI channel (= /dev/t
 def open_uart(dev=UART_URL, timeout=0.2):
     """Board UART at 115200. Through pyftdi by default: with the kernel's
     ftdi_sio driver on the UART channel (/dev/ttyUSB2), pyftdi's SPI on channel
-    2 of the same chip returns stale words (seen 2026-12-04, without sudo).
+    2 of the same chip returns stale words (seen without sudo).
     A /dev/tty... path still works when SPIS is not used."""
     if dev.startswith("ftdi://"):
         from pyftdi.serialext import serial_for_url

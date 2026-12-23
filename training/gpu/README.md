@@ -46,8 +46,7 @@ All architectures fit in NNPA memory (9 to 130 kB of configuration out of
 640 kB). Pairs of similar cost compare families at equal budget: `eg_m` vs
 `ir_s`, and `eg_l` vs `ir_m` vs `bike`.
 
-The challenge scores the power of the **whole system** (Gold < 5 mW, Legendary
-< 2 mW) and the frame rate (Gold > 10 fps, Legendary > 15 fps). The NNPA is
+The challenge scores the power of the **whole system** and the frame rate. The NNPA is
 only one part of the budget (camera, RISC-V and Bluetooth add to it): above
 about 200 µJ per inference, the NNPA alone uses 2 mW at 10 fps. The comparison
 script therefore recommends the best model **under an energy budget**
@@ -66,8 +65,8 @@ Results: [`results/compare_archs.md`](../../results/compare_archs.md).
 ## 1. Installation
 
 ```bash
-git clone https://github.com/D-i-a-n-e/colibry-smart-video-sensor.git
-cd colibry-smart-video-sensor
+git clone https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor.git
+cd Colibry-Smart-Video-Sensor
 ```
 
 GPU + Aidge environment (`.venv-gpu`):

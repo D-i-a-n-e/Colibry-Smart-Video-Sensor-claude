@@ -3,9 +3,9 @@
 format (uart.jsonl, dets.jsonl, phases.jsonl) that walk_report.py scores.
 For scripted board tests (no image preview).
 
-    python tools/uart_log.py run sessions/20261207_board_A        # logs until Ctrl+C / --seconds
-    python tools/uart_log.py mark sessions/20261207_board_A "LAMP ON/OFF" wait 0 0 [seconds]
-    python tools/uart_log.py cmd sessions/20261207_board_A calib  # calib | reset | fps N
+    python tools/uart_log.py run sessions/board_A        # logs until Ctrl+C / --seconds
+    python tools/uart_log.py mark sessions/board_A "LAMP ON/OFF" wait 0 0 [seconds]
+    python tools/uart_log.py cmd sessions/board_A calib  # calib | reset | fps N
 
 'run' opens the SPIS channel first and then the UART through pyftdi, in one
 process (with the kernel ftdi_sio driver on the UART channel, SPIS reads return
@@ -72,7 +72,7 @@ def run(d: Path, tty: str, seconds: float, sdk: str, echo: bool = True):
         v = intf.mmap_read(0x2001E004)
         print("SPIS check: CAMIF size register 0x%08x (0x007800a0 = 160x120)" % v, flush=True)
         if v == 0xFFFFFFFF:
-            # Seen 2026-12-07: PWR_OFF pressed twice leaves the board off; the
+            # Seen on the bench: PWR_OFF pressed twice leaves the board off; the
             # UART then only replays a few stale buffered lines.
             print("SPIS: no answer (all ones). Normal for low-power builds (lp>=2 turn the PC link "
                   "off): the UART is logged anyway. With lp=0, the board is off or not running: "

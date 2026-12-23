@@ -95,7 +95,7 @@ All people filmed gave their consent for the recordings to be published.
 | All TFLite | TFLite | 92 | 177 | 162 | 76 | 0.893 | 0.932 | 0.853 | 0.891 |
 
 **Final configuration (15 fps, Aidge, 40 MHz, bench firmware with the UART
-log and preview):** 100 clips, 25 min, recorded on 2026-12-21. 95 / 100 clips
+log and preview):** 100 clips, 25 min. 95 / 100 clips
 exactly counted; F1 0.945, 95 % CI [0.900, 0.981] (bootstrap over clips);
 count accuracy 0.956 [0.913, 0.989]. Board rate 15.03 fps on average
 (14.89–15.09), 0.09 % of frames skipped (max 2.4 % in one clip). Of the 5

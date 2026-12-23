@@ -1,6 +1,6 @@
 # EdgeGuard — People entry/exit counter on ColibryNPU
 
-[![Tests](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor-claude/actions/workflows/tests.yml/badge.svg)](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor-claude/actions/workflows/tests.yml)
+[![Tests](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor/actions/workflows/tests.yml/badge.svg)](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor/actions/workflows/tests.yml)
 
 **English** · [Français](README.fr.md)
 
@@ -30,11 +30,11 @@ RISC-V  threshold → NMS → background gate → tracking → line crossing    
 
 Final configuration: Aidge 8-bit model, 15 fps, 40 MHz, 0.8 V core.
 
-| Criterion (challenge) | Result | Tier (challenge thresholds) |
-|---|---|---|
-| **Performance**: entry/exit counting on the board, 100 annotated clips, 159 crossings | count accuracy **0.956**, crossing F1 **0.945** (95 % CI 0.900–0.981; precision 0.967, recall 0.925), 95 / 100 clips exact ([evaluation](docs/evaluation.md#live-results-on-the-board)) | Or (> 0.95) on count accuracy, Argent (> 0.90) on F1 |
-| **Frame rate**: images acquired and processed per second | **15.03 fps** measured on the board during the 100 clips (bench firmware), 0.09 % of frames skipped; 13.8 fps measured in the low-power build ([power](docs/power.md#final-frame-rate-15-fps)) | Or (> 10 fps) |
-| **Power**: average power of the whole board | **2.05–2.20 mW** at 15 fps: battery current 0.555–0.595 mA at 3.7 V ([power](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)) | Or (< 5 mW) |
+| Criterion (challenge) | Result |
+|---|---|
+| **Performance**: entry/exit counting on the board, 100 annotated clips, 159 crossings | count accuracy **0.956**, crossing F1 **0.945** (95 % CI 0.900–0.981; precision 0.967, recall 0.925), 95 / 100 clips exact ([evaluation](docs/evaluation.md#live-results-on-the-board)) |
+| **Frame rate**: images acquired and processed per second | **15.03 fps** measured on the board during the 100 clips (bench firmware), 0.09 % of frames skipped; 13.8 fps measured in the low-power build ([power](docs/power.md#final-frame-rate-15-fps)) |
+| **Power**: average power of the whole board | **2.05–2.20 mW** at 15 fps: battery current 0.555–0.595 mA at 3.7 V ([power](docs/power.md#measured-battery-current-at-15-fps)) |
 
 | Supporting result | Value |
 |---|---|
@@ -93,8 +93,8 @@ procedure (udev rules, verification, troubleshooting) is in
 [`docs/getting_started.md`](docs/getting_started.md).
 
 ```bash
-git clone https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor-claude.git colibry-smart-video-sensor
-cd colibry-smart-video-sensor
+git clone https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor.git
+cd Colibry-Smart-Video-Sensor
 uv venv --python 3.12
 uv pip install -r requirements.txt
 ```
@@ -142,9 +142,8 @@ uv run make -C firmware toflash
 | [`docs/evaluation.md`](docs/evaluation.md) | datasets, evaluation protocols, results, model comparison on board clips, data leakage review |
 | [`docs/power.md`](docs/power.md) | low-power builds, measured timing, power estimates, PPK2 procedure, battery life |
 | [`training/gpu/README.md`](training/gpu/README.md) | GPU training, architecture comparison and Aidge flow |
-| [`docs/history/`](docs/history) | archived reports and status notes |
 
-## Known limitations
+## Known limitations and next steps
 
 - People who are very close to each other or occlude each other are
   sometimes counted as one (most still-image errors are under-counts).
@@ -155,9 +154,9 @@ uv run make -C firmware toflash
   `tools/eg_cmd.py calib`).
 - Power was measured as the battery current of the whole board; the energy
   of one inference alone (PPK2 trace) remains to be isolated.
-- The 15 fps clips come from one recording session in one place; other
-  scenes (lighting, camera height, crowd density) are not yet covered.
-- The 15 fps result was recorded with the bench firmware (UART log and
-  preview); the low-power build processes 13.8 fps at 40 MHz.
+- Lower total power: the frame rate could be reduced when nobody is in view
+  and raised again on the first detection (adaptive frame rate). The final
+  firmware keeps a fixed 15 fps so that every walker is seen from the first
+  frame.
 - The training data is COCO only; images captured with the board camera at the
   installation site would likely improve recall further.

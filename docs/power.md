@@ -2,8 +2,8 @@
 
 This document describes the cumulative low-power builds (`lp=0..5`), the
 measured per-frame timing, the estimated power budget, the PPK2 measurement
-procedure and battery-life estimates. Bench data were recorded on 2026-12-07.
-**All power figures below are estimates; PPK2 measurements are pending.**
+procedure and battery-life estimates. The battery current of the whole board
+was measured at 15 fps; the other power figures are estimates.
 
 ## Builds
 
@@ -15,7 +15,7 @@ check only, never for current measurements).
 
 | lp | Adds | Code / bss | SRAM cuts on |
 |---|---|---|---|
-| 0 | Bench firmware: UART log, PC preview, 15 fps (8 fps until 2026-12-19), BLE advertising every 300 ms | 53.9 k / 37.2 k | 23 / 32 |
+| 0 | Bench firmware: UART log, PC preview, 15 fps, BLE advertising every 300 ms | 53.9 k / 37.2 k | 23 / 32 |
 | 1 | printf compiled out (`uart_printf=0`, UART clock off), no crossing LED | 49.7 k / 37.3 k | 22 |
 | 2 | No PC link: SPIS DMA off, no preview buffer (19.2 kB), no PC commands, no frame statistics; RTC tick 1 s | 49.0 k / 14.6 k | 16 |
 | 3 | Frame readout waited for in `LOW_POWER_CLOCK_SLOW_MODE` (CPU halted, PLL slowed, as in the vendor example) instead of a 1 ms polling loop | 49.2 k / 18.6 k | 17 |
@@ -40,8 +40,7 @@ Not changed:
 
 - **RTC ticks stopped.** The SDK's RTC handler never clears
   `RTC_INT_STATUS`, so the tick counter froze after some minutes (`rtc=`
-  stuck at 34 in walk session `20261207_board_A`, at 96 in the stage B log).
-  That also disabled stage A's sleep backstop. `main.c` now has its own
+  stuck after a few minutes). That also disabled the sleep backstop. `main.c` now has its own
   handler (clear, count, reload), plus a once-per-frame poll that recovers a
   compare event lost while another interrupt was being serviced.
 - **The RTC runs at 16384 Hz, not 32768.** The nRF's LF clock output
@@ -49,17 +48,9 @@ Not changed:
   RTC times were 2× too long (250 ms ticks were really 500 ms).
   `EG_LF_HZ 16384` corrects our own uses. Measured: 166.4 k counts in 10.15 s.
 
-Bench result, lp=5 with the UART log (2026-12-07, room empty, then one walk):
-- ticks every 1.0 s
-- heartbeat every 30.5 s
-- advertising off 1.5–2 s after each message
-- 1 → 4 fps on the first detection
-- crossing counted (in=1), and a `C` message sent in the same frame
-- back to 1 fps when the room was empty again
-- 0 skipped frames, 0 late frames
-
-lp=0 after the fix: ticks every 0.250 s, 7.88 fps, 0 skipped frames,
-heartbeat every 10.1 s.
+Bench result after the fix, lp=5 with the UART log: ticks every 1.0 s,
+heartbeat every 30.5 s, advertising off 1.5–2 s after each message, crossing
+counted and its `C` message sent in the same frame, 0 skipped frames.
 
 ## Measured per-frame timing (lp=5, RTC at 16384 Hz)
 
@@ -70,30 +61,29 @@ heartbeat every 10.1 s.
 | Post-processing: detect, gate, track, background update | 5.7 ms |
 | UART log in lp=0 (≈195 chars/frame at 115200 with 2 gated boxes, busy-wait flush) | ≈17 ms (estimate) |
 
-At 8 fps (125 ms per frame, the bench rate at the time) the chip was awake
-107–124 ms of each frame, so deep sleep hardly happened. The frame rate is the main lever.
+These times were measured at low frame rates (1–4 fps); the readout wait is
+mostly exposure and becomes shorter at 15 fps (below).
 
 ## Final frame rate: 15 fps
 
-The final version runs **15 fps** while someone is in view (ASYGN's bike
-counter also runs 15 fps on this chip, at 200 MHz). The subject's tiers are
-strict: Or is > 10 fps, Légendaire is > 15 fps.
+The final version runs **15 fps** all the time (ASYGN's bike counter also
+runs 15 fps on this chip, at 200 MHz).
 
-**Measured on the board (bench firmware, lp=0, 40 MHz, 0.8 V, 2026-12-19):**
+**Measured on the board (bench firmware, lp=0, 40 MHz, 0.8 V):**
 `make all board=EVBTINY fps=15`, live page with preview and UART on:
 board rate **14.58 fps**, skipped 0, late 0, ovf 0. (At 8 fps the same
 firmware gives 7.88 fps: the camera's frame clock runs slightly slow.)
 
-So the earlier "9.4 fps maximum" was wrong: the 69.1 ms "readout wait" above
-was measured at 1–4 fps from the exposure pin and is mostly exposure, which the
-sensor shortens when the frame period is shorter. At 15 fps (66.7 ms per frame)
+The 69.1 ms readout wait above was measured at 1–4 fps from the exposure pin
+and is mostly exposure, which the sensor shortens when the frame period is
+shorter. At 15 fps (66.7 ms per frame)
 the 40 MHz pipeline (inference 32 ms + post-processing 6 ms, + UART ≈17 ms in
 lp=0) ends before the next readout starts.
 
-**lp=5 at 15 fps (2026-12-19, UART log, 40 MHz):** inference 49.8 ms per
+**lp=5 at 15 fps (UART log, 40 MHz):** inference 49.8 ms per
 frame, readout wait 10.8–14.9 ms, post-processing 1.1–5.0 ms, 10 frames in
 726 ms: **13.8 fps** processed, 0 skipped frames. A higher clock
-(`hfclk=80`) shortens the inference and brings the low-power build to 15 fps.
+(`hfclk=80`) shortens the inference (16 ms at 80 MHz instead of 32 ms).
 
 A higher clock was not needed for 15 fps in the bench firmware. It stays available
 (`make ... hfclk=N`, `vdd=V`) to test rates above 15 fps; inference time scales
@@ -114,10 +104,9 @@ make -C firmware clean && make -C firmware all board=EVBTINY lp=5 lp_uart=1
 
 **No idle mode.** The final firmware runs 15 fps all the time. A reduced
 idle rate was considered and built (adaptive 1 fps / 4 fps, then a 3 fps /
-15 fps variant taken from the earlier EdgeGuard firmware), but not kept: at a
-fixed 15 fps every walker is seen from the first frame in view, the frame rate
-scored is the one the counter really runs, and the measured power
-(2.05–2.20 mW, below) is already within the Or tier.
+15 fps variant), but not kept: at a fixed 15 fps every walker is seen from
+the first frame in view. Lowering the frame rate while nobody is in view
+remains a way to reduce the total power.
 
 **Power at 15 fps (estimate, same model as below).** Energy per inference does
 not depend much on the clock at a fixed voltage (compiler: 68.7 µJ at 0.8 V;
@@ -127,7 +116,7 @@ post-processing) ≈ 1.1 mW, camera 0.23 mW, nRF 0.05 mW: **≈ 1.4 mW**,
 ≈ 1.6 mW at the battery with η 0.85. Measured below: 2.05–2.20 mW. The
 estimate leaves out regulator losses, LEDs and leakage, and a higher `vdd` raises every energy term by (V/0.8)².
 
-## Measured: battery current at 15 fps (2026-12-19)
+## Measured: battery current at 15 fps
 
 | | Value |
 |---|---|
@@ -142,9 +131,6 @@ Li-po is near 4.2 V, ≈ 2.3–2.5 mW at the same current if the current does no
 drop). The estimate above (≈ 1.4 mW at the rails, ≈ 1.6 mW with η 0.85, i.e.
 ≈ 0.44 mA at 3.7 V) is ≈ 25–35 % below the measurement: the difference is
 what the model leaves out (regulator efficiency, board LEDs, leakage).
-
-Subject tiers: 2.05–2.20 mW is in **Or** (< 5 mW), just above Légendaire
-(< 2 mW).
 
 Battery life on this battery at that current: 2000 mAh / 0.555–0.595 mA =
 140–150 days (≈ 126–135 days with 90 % usable capacity).

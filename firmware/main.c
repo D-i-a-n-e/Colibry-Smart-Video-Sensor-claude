@@ -87,8 +87,8 @@ static uint32_t st_wake_to = 0;     /* sleeps ended by the RTC backstop */
 /* Own RTC handler (replaces the SDK's weak one). The SDK handler never
  * clears RTC_INT_STATUS (sticky flags, write 1 to clear), so after a while
  * no new compare event reaches the CPU, the compare value is passed without
- * a reload, and the ticks stop for good: rtc= stuck at 34 (walk session
- * 20261207_board_A) and 96 (stage B log), which also disabled the sleep
+ * a reload, and the ticks stop for good: rtc= stuck after a few minutes on the
+ * bench, which also disabled the sleep
  * backstop. Here: clear, count, reload from the previous compare value.
  * Note: the nRF's LF clock output toggles on each 32 kHz tick, so the RTC
  * counts at 16384 Hz while the SDK assumes 32768: every RTC time is 2x the
@@ -98,7 +98,7 @@ static uint32_t rtc_reload = 0;
 /* Count a tick if the compare event is pending, or if the counter passed the
  * compare value without one (an event lost while another IRQ was serviced:
  * its sticky flag then blocks every later edge - the likely SDK stall, and
- * seen once with the clearing handler alone, lp5 bench 2026-12-07). Called
+ * seen once on the bench with the clearing handler alone). Called
  * from the IRQ and once per frame with interrupts masked. */
 static void rtc_service(void) {
   uint32_t st = colibryRTC->regmap->rtc_int_status.word;
