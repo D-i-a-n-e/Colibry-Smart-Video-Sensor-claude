@@ -180,8 +180,8 @@ synthetic clip: 100 % agreement). The frame alignment between the recorded
 images and the board detections was verified (offset 0, 80 % raw box
 agreement).
 
-To record every frame for replay, use a frame rate the PC preview can follow
-(`tools/live_web.py --fps 2`).
+The PC preview receives about 3 frames per second, so the replay of a 15 fps
+clip uses a subset of the frames; the live result does not depend on it.
 
 ## 3. Data leakage review
 

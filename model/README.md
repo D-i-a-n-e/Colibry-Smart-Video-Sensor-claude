@@ -3,7 +3,7 @@
 | File | Description |
 |---|---|
 | `edgeguard_v3_aidge.nnpa` | **Deployed model** (architecture `eg_v2`), quantized (8-bit per-tensor) and exported by the Aidge flow (`training/gpu/aidge_flow.py`, `aidge_export_colibry`), written to flash at `0x20000`; model ID `0x4934` |
-| `edgeguard_v3_uint8.tflite` | the same network through the TFLite route: uint8 per-tensor, input 120 × 160 × 1, output 30 × 40 × 5 (cross-check, model on the board when the clips were recorded) |
+| `edgeguard_v3_uint8.tflite` | the same network through the TFLite route: uint8 per-tensor, input 120 × 160 × 1, output 30 × 40 × 5 (cross-check; on the board for the TFLite clip series) |
 | `edgeguard_v3_uint8.tflite.nnpa` | the TFLite model compiled for the NNPA (`nnpa-compiler` 0.2.1), model ID `0x9246` |
 | `legacy/` | earlier models kept for comparison: `edgeguard_coco` (Keras, COCO subset) and `edgeguard_v2` (fine-tuned on own frames), as `.keras`, `.tflite` and `.nnpa` |
 

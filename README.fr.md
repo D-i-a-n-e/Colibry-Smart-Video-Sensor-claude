@@ -1,6 +1,6 @@
 # EdgeGuard — Compteur d'entrées et de sorties de personnes sur ColibryNPU
 
-[![Tests](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor/actions/workflows/tests.yml/badge.svg)](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor/actions/workflows/tests.yml)
+[![Tests](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor-claude/actions/workflows/tests.yml/badge.svg)](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor-claude/actions/workflows/tests.yml)
 
 [English](README.md) · **Français**
 
@@ -29,14 +29,19 @@ RISC-V  seuil → NMS → filtre de fond → suivi → franchissement de ligne  
 
 ## Principaux résultats
 
-| Critère | Résultat | Palier du challenge |
+Configuration finale : modèle Aidge 8 bits, 15 img/s, 40 MHz, cœur à 0,8 V.
+
+| Critère (sujet) | Résultat | Palier (seuils du sujet) |
 |---|---|---|
-| Détection, images de test du projet (111 images, 211 personnes, IoU ≥ 0,5) | F1 **0,816** (précision 0,902, rappel 0,744) avec le modèle 8 bits Aidge déployé et le post-traitement du firmware (route TFLite du même réseau : 0,831) | > 0,80 |
-| Comptage des entrées/sorties sur la carte, configuration finale (modèle Aidge, 15 img/s ; 100 clips annotés, 159 passages) | en direct sur la carte : F1 des passages **0,945** (IC 95 % 0,900–0,981), exactitude du comptage **0,956**, 95 clips exacts sur 100, 15,03 img/s mesurées pendant les clips ([docs/evaluation.md](docs/evaluation.md#live-results-on-the-board)) | > 0,80 |
-| Cadence | **15 img/s** en permanence : 15,03 img/s mesurées sur la carte à 40 MHz sur les 100 clips (firmware de mise au point), 0,09 % d’images ignorées ; 13,8 img/s dans la version basse consommation à 40 MHz ([docs/power.md](docs/power.md#final-frame-rate-15-fps)) | > 5 img/s (Or > 10, Légendaire > 15) |
-| Consommation | **mesurée à 15 img/s : 0,555–0,595 mA sur batterie Li-po 3,7 V = 2,05–2,20 mW**, carte complète ([docs/power.md](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)) ; 15 img/s en permanence, sans mode repos ([pourquoi](docs/power.md#final-frame-rate-15-fps)) ; estimation ≈ 1,4 mW aux rails | < 2 mW |
-| Ressources du NNPA | 18 ko de configuration, 10 tampons mémoire sur 40 (160 ko sur 640 ko), 1,27 M cycles | tient en mémoire |
-| Quantification | F1 FP32 0,822 → 8 bits : PTQ Aidge 0,816, uint8 TFLite 0,831 ; sur les clips les deux routes 8 bits sont équivalentes (F1 0,867 contre 0,877, écart non significatif) ; inférence sur la carte à 2 LSB près d'Aidge sur PC (identique au bit près pour TFLite) | sans perte |
+| **Performance** : comptage des entrées/sorties sur la carte, 100 clips annotés, 159 passages | exactitude du comptage **0,956**, F1 des passages **0,945** (IC 95 % 0,900–0,981 ; précision 0,967, rappel 0,925), 95 clips exacts sur 100 ([évaluation](docs/evaluation.md#live-results-on-the-board)) | Or (> 0,95) sur l'exactitude du comptage, Argent (> 0,90) sur le F1 |
+| **Cadence** : images acquises et traitées par seconde | **15,03 img/s** mesurées sur la carte pendant les 100 clips (firmware de mise au point), 0,09 % d'images ignorées ; 13,8 img/s mesurées dans la version basse consommation ([consommation](docs/power.md#final-frame-rate-15-fps)) | Or (> 10 img/s) |
+| **Consommation** : puissance moyenne de la carte entière | **2,05–2,20 mW** à 15 img/s : courant batterie 0,555–0,595 mA sous 3,7 V ([consommation](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)) | Or (< 5 mW) |
+
+| Résultat complémentaire | Valeur |
+|---|---|
+| Détection, images de test du projet (111 images, 211 personnes, IoU ≥ 0,5) | F1 0,816 (précision 0,902, rappel 0,744), modèle déployé avec le post-traitement du firmware |
+| Quantification | F1 de test : FP32 0,822, Aidge 8 bits 0,816, TFLite uint8 0,831 ; inférence sur la carte à 2 LSB près d'Aidge sur PC |
+| Ressources NNPA (compilateur) | 18 ko de configuration, 160 ko sur 640 ko de mémoire, 1,27 M cycles, 68,7 µJ par inférence |
 
 ![Précision en fonction de l'énergie des 8 architectures comparées](docs/figures/accuracy_vs_energy.png)
 
@@ -89,7 +94,7 @@ La procédure complète (règles udev, vérifications, dépannage) est décrite 
 [`docs/getting_started.md`](docs/getting_started.md).
 
 ```bash
-git clone https://github.com/D-i-a-n-e/colibry-smart-video-sensor.git
+git clone https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor-claude.git colibry-smart-video-sensor
 cd colibry-smart-video-sensor
 uv venv --python 3.12
 uv pip install -r requirements.txt
@@ -153,9 +158,11 @@ uv run make -C firmware toflash
   `tools/eg_cmd.py calib`).
 - La consommation a été mesurée en courant batterie de la carte entière ;
   l'énergie d'une seule inférence (trace PPK2) reste à isoler.
-- Les résultats de comptage en direct sur la carte ont été enregistrés avec le
-  bitstream TFLite du même réseau ; avec le bitstream Aidge déployé, ils sont
-  pour l'instant estimés par rejeu des images enregistrées.
+- Les clips à 15 img/s proviennent d'une seule session, dans un seul lieu ;
+  d'autres scènes (éclairage, hauteur de caméra, densité de passage) ne sont
+  pas encore couvertes.
+- Le résultat à 15 img/s a été obtenu avec le firmware de mise au point (log
+  UART et aperçu) ; la version basse consommation traite 13,8 img/s à 40 MHz.
 - Le modèle est entraîné uniquement sur COCO ; des images prises avec la
   caméra de la carte sur le lieu d'installation amélioreraient probablement
   encore le rappel.

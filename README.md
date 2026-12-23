@@ -1,6 +1,6 @@
 # EdgeGuard — People entry/exit counter on ColibryNPU
 
-[![Tests](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor/actions/workflows/tests.yml/badge.svg)](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor/actions/workflows/tests.yml)
+[![Tests](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor-claude/actions/workflows/tests.yml/badge.svg)](https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor-claude/actions/workflows/tests.yml)
 
 **English** · [Français](README.fr.md)
 
@@ -28,14 +28,19 @@ RISC-V  threshold → NMS → background gate → tracking → line crossing    
 
 ## Key results
 
-| Criterion | Result | Challenge tier |
+Final configuration: Aidge 8-bit model, 15 fps, 40 MHz, 0.8 V core.
+
+| Criterion (challenge) | Result | Tier (challenge thresholds) |
 |---|---|---|
-| Detection, own test images (111 images, 211 people, IoU ≥ 0.5) | F1 **0.816** (precision 0.902, recall 0.744) with the deployed Aidge 8-bit model and the firmware post-processing (TFLite route of the same network: 0.831) | > 0.80 |
-| Entry/exit counting on the board, final configuration (Aidge model, 15 fps; 100 annotated clips, 159 crossings) | live on the board: crossing F1 **0.945** (95 % CI 0.900–0.981), count accuracy **0.956**, 95 / 100 clips exact, 15.03 fps measured during the clips ([docs/evaluation.md](docs/evaluation.md#live-results-on-the-board)) | > 0.80 |
-| Frame rate | **15 fps** all the time: 15.03 fps measured on the board at 40 MHz over the 100 clips (bench firmware), 0.09 % of frames skipped; 13.8 fps in the low-power build at 40 MHz ([docs/power.md](docs/power.md#final-frame-rate-15-fps)) | > 5 fps (Or > 10, Légendaire > 15) |
-| Power | **measured at 15 fps: 0.555–0.595 mA from a 3.7 V Li-po battery = 2.05–2.20 mW**, whole board ([docs/power.md](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)); 15 fps all the time, no idle mode ([why](docs/power.md#final-frame-rate-15-fps)); estimate ≈ 1.4 mW at the rails | < 2 mW |
-| NNPA resources | 18 kB configuration, 10 of 40 memory buffers (160 kB of 640 kB), 1.27 M cycles | fits |
-| Quantization | FP32 F1 0.822 → 8-bit: Aidge PTQ 0.816, uint8 TFLite 0.831; on the clips the two 8-bit routes are equivalent (F1 0.867 vs 0.877, difference not significant); board inference within 2 LSB of Aidge on the PC (bit-exact for TFLite) | no loss |
+| **Performance**: entry/exit counting on the board, 100 annotated clips, 159 crossings | count accuracy **0.956**, crossing F1 **0.945** (95 % CI 0.900–0.981; precision 0.967, recall 0.925), 95 / 100 clips exact ([evaluation](docs/evaluation.md#live-results-on-the-board)) | Or (> 0.95) on count accuracy, Argent (> 0.90) on F1 |
+| **Frame rate**: images acquired and processed per second | **15.03 fps** measured on the board during the 100 clips (bench firmware), 0.09 % of frames skipped; 13.8 fps measured in the low-power build ([power](docs/power.md#final-frame-rate-15-fps)) | Or (> 10 fps) |
+| **Power**: average power of the whole board | **2.05–2.20 mW** at 15 fps: battery current 0.555–0.595 mA at 3.7 V ([power](docs/power.md#measured-battery-current-at-15-fps-2026-12-19)) | Or (< 5 mW) |
+
+| Supporting result | Value |
+|---|---|
+| Detection, own test images (111 images, 211 people, IoU ≥ 0.5) | F1 0.816 (precision 0.902, recall 0.744), deployed model with the firmware post-processing |
+| Quantization | test F1: FP32 0.822, Aidge 8-bit 0.816, uint8 TFLite 0.831; board inference within 2 LSB of Aidge on the PC |
+| NNPA resources (compiler) | 18 kB configuration, 160 kB of 640 kB memory, 1.27 M cycles, 68.7 µJ per inference |
 
 ![Accuracy against energy of the 8 compared architectures](docs/figures/accuracy_vs_energy.png)
 
@@ -88,7 +93,7 @@ procedure (udev rules, verification, troubleshooting) is in
 [`docs/getting_started.md`](docs/getting_started.md).
 
 ```bash
-git clone https://github.com/D-i-a-n-e/colibry-smart-video-sensor.git
+git clone https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor-claude.git colibry-smart-video-sensor
 cd colibry-smart-video-sensor
 uv venv --python 3.12
 uv pip install -r requirements.txt
@@ -150,8 +155,9 @@ uv run make -C firmware toflash
   `tools/eg_cmd.py calib`).
 - Power was measured as the battery current of the whole board; the energy
   of one inference alone (PPK2 trace) remains to be isolated.
-- The live counting results on the board were recorded with the TFLite
-  bitstream of the same network; with the deployed Aidge bitstream they are
-  so far estimated by replay of the recorded frames.
+- The 15 fps clips come from one recording session in one place; other
+  scenes (lighting, camera height, crowd density) are not yet covered.
+- The 15 fps result was recorded with the bench firmware (UART log and
+  preview); the low-power build processes 13.8 fps at 40 MHz.
 - The training data is COCO only; images captured with the board camera at the
   installation site would likely improve recall further.

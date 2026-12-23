@@ -177,7 +177,7 @@ Commands while running:
 ```bash
 uv run python tools/eg_cmd.py calib     # relearn the background
 uv run python tools/eg_cmd.py reset     # reset the counters
-uv run python tools/eg_cmd.py fps 4     # change the frame rate
+uv run python tools/eg_cmd.py fps 10    # change the frame rate
 ```
 
 ## 7. Live view and clip recording

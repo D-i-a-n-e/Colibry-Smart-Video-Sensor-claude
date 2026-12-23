@@ -142,7 +142,7 @@ Deep sleep between frames, sleep during inference and a 0.8 V core supply at
 ```bash
 uv run python tools/eg_cmd.py calib     # relearn the background (empty field of view)
 uv run python tools/eg_cmd.py reset     # reset the counters
-uv run python tools/eg_cmd.py fps 4     # change the camera frame rate
+uv run python tools/eg_cmd.py fps 10    # change the camera frame rate
 ```
 
 ## 9. UART log format (bench builds, 115200 baud)

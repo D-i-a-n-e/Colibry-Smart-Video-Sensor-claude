@@ -70,8 +70,8 @@ heartbeat every 10.1 s.
 | Post-processing: detect, gate, track, background update | 5.7 ms |
 | UART log in lp=0 (≈195 chars/frame at 115200 with 2 gated boxes, busy-wait flush) | ≈17 ms (estimate) |
 
-At 8 fps (125 ms per frame) the chip is awake 107–124 ms of each frame, so
-deep sleep hardly happens. The frame rate is the main lever.
+At 8 fps (125 ms per frame, the bench rate at the time) the chip was awake
+107–124 ms of each frame, so deep sleep hardly happened. The frame rate is the main lever.
 
 ## Final frame rate: 15 fps
 
@@ -273,7 +273,7 @@ voltage instead of 3.3 V.
 
 ### Record (nRF Connect Power Profiler, 100 kS/s, both methods)
 
-9. Wait 15 s: the background learns (≈6 s), then lp≥4 drops to 1 fps.
+9. Wait 15 s: the background learns (≈6 s).
 10. **Idle:** room empty, 120 s window (four lp=5 heartbeats). Note the
     average current.
 11. **Active:** someone walks back and forth across the line for 60 s. Note
