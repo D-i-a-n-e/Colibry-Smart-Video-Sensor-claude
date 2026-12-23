@@ -40,7 +40,7 @@ Final configuration: Aidge 8-bit model, 15 fps, 40 MHz, 0.8 V core.
 |---|---|
 | Detection, own test images (111 images, 211 people, IoU ≥ 0.5) | F1 0.816 (precision 0.902, recall 0.744), deployed model with the firmware post-processing |
 | Quantization | test F1: FP32 0.822, Aidge 8-bit 0.816, uint8 TFLite 0.831; board inference within 2 LSB of Aidge on the PC |
-| NNPA resources (compiler) | 18 kB configuration, 160 kB of 640 kB memory, 1.27 M cycles, 68.7 µJ per inference |
+| NNPA resources (compiler) | 130.2 kB of 640 kB memory (configuration 17.7 kB + peak activations 112.5 kB), 1.27 M cycles, 68.7 µJ per inference |
 
 ![Accuracy against energy of the 8 compared architectures](docs/figures/accuracy_vs_energy.png)
 
@@ -54,7 +54,7 @@ Details: [model](docs/model.md) · [evaluation](docs/evaluation.md) ·
 | FP32 training | PyTorch training on full COCO 2017 converted to 160×120 grayscale (41,254 images, 150 epochs), 8 architectures compared; models imported into Aidge as in the ASYGN BikeCounter example (FP32 Aidge = PyTorch within 1e-5) | [`training/gpu/`](training/gpu/README.md) |
 | 8-bit quantization with Aidge and export | Aidge PTQ (8-bit per-tensor, SIGMA5 clipping, first layer adapted to the NNPA input `x − 128`) run on all 8 architectures, with logs, metrics and graphs versioned; **deployed bitstream exported with ASYGN's `aidge_export_colibry`** (model ID `0x4934`) and verified on the board; the TFLite uint8 route of the same network is kept as a cross-check | [`docs/model.md` §5](docs/model.md#5-quantization-and-export) |
 | Accuracy close to FP32 | test F1: FP32 0.822 / Aidge PTQ 0.816 / uint8 TFLite 0.831; clips: Aidge 0.867 / TFLite 0.877 | [`docs/model.md` §6](docs/model.md#6-fp32--quantized--nnpa-comparison) |
-| Memory (weights + activations ≤ 640 kB), cycles, energy per inference | 160 kB, 1,269,976 cycles, 68.7 µJ (compiler) | [`docs/model.md` §7](docs/model.md#7-nnpa-resources-compiler-estimates) |
+| Memory (weights + activations ≤ 640 kB), cycles, energy per inference | 130.2 kB (configuration 17.7 kB + activations 112.5 kB), 1,269,976 cycles, 68.7 µJ (compiler) | [`docs/model.md` §7](docs/model.md#7-nnpa-resources-compiler-estimates) |
 | Model outputs: class, score, bounding box | person objectness score + box per grid cell, decoded on the RISC-V | [`docs/model.md` §1](docs/model.md#1-model-contract) |
 | Firmware chain: acquisition → inference → post-processing → BLE | camera/ISP → NNPA → threshold, NMS, tracking, line crossing, counting → nRF52832 advertisement | [`docs/firmware.md`](docs/firmware.md) |
 | RISC-V sleep between inferences | deep sleep between frames, sleep during inference, BLE bursts (an adaptive frame rate was tried and dropped for a fixed 15 fps) | [`docs/firmware.md` §6](docs/firmware.md#6-low-power-levels-make--lpn), [`docs/power.md`](docs/power.md) |
@@ -107,7 +107,7 @@ results) without the board, in a few minutes on a CPU:
 
 ```bash
 uv venv --python 3.12 .venv-gpu
-uv pip install --python .venv-gpu -r training/gpu/requirements.txt jupyter
+uv pip install --python .venv-gpu -r training/gpu/requirements-lock.txt
 .venv-gpu/bin/jupyter lab EdgeGuard.ipynb
 ```
 
@@ -154,6 +154,20 @@ uv run make -C firmware toflash
 | [`docs/evaluation.md`](docs/evaluation.md) | datasets, evaluation protocols, results, model comparison on board clips, data leakage review |
 | [`docs/power.md`](docs/power.md) | low-power builds, measured timing, power estimates, PPK2 procedure, battery life |
 | [`training/gpu/README.md`](training/gpu/README.md) | GPU training, architecture comparison and Aidge flow |
+
+## Data and licences
+
+- **Own data** (`dataset/`): the 111 still images and the 243 board clips were
+  recorded and annotated by the team; every person filmed gave their consent
+  for the recordings to be published.
+- **COCO** (training, and the 300 calibration images in
+  `results/archs/*/calib.npz`): images from the [COCO dataset](https://cocodataset.org/),
+  converted to 160 × 120 grayscale. The annotations are under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the images keep
+  their own Flickr licences ([COCO terms of use](https://cocodataset.org/#termsofuse)).
+- **Software**: Aidge and `aidge_export_colibry` are Eclipse Aidge projects
+  (EPL-2.0); the ColibryNPU SDK and `colibry-npu` are ASYGN's, under their own
+  licence, and are not included in this repository.
 
 ## Known limitations and next steps
 

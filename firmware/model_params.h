@@ -8,5 +8,8 @@
 #define EG_OUT_SCALE             0.116639316f
 #define EG_OUT_ZERO_POINT        128
 #define EG_OFMAP_LAYOUT          EG_LAYOUT_HWC_PAD8
+#define EG_MODEL_NNPA            "model/edgeguard_v3_aidge.nnpa"
+#define EG_MODEL_NNPA_MD5        "9168823eeedf174a90cf4f84c34787cd"
+#define EG_MODEL_ID              0x4934u
 
 #endif /* EDGEGUARD_MODEL_PARAMS_H */

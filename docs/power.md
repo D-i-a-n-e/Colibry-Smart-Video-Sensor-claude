@@ -120,7 +120,7 @@ estimate leaves out regulator losses, LEDs and leakage, and a higher `vdd` raise
 
 | | Value |
 |---|---|
-| Firmware | 15 fps (final frame rate, 40 MHz, 0.8 V core) |
+| Firmware | final low-power build of this repository (`make all board=EVBTINY lp=5`): 15 fps, 40 MHz, 0.8 V core, deployed Aidge model |
 | Supply | MIKROE-1120 Li-polymer battery, 3.7 V nominal, 2000 mAh |
 | Battery current | **0.555–0.595 mA** (≈ 0.57 mA) |
 | Battery power at 3.7 V nominal | **2.05–2.20 mW** (≈ 2.1 mW) |

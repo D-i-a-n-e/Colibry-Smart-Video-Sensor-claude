@@ -8,6 +8,7 @@
 #   make all board=EVBTINY lp=5                    # low-power build (lp=1..5 = steps, docs/power.md)
 #   make all board=EVBTINY lp=5 lp_uart=1          # same logic with the UART log (bench check)
 #   make test                                      # host unit tests (no board)
+#   make check_model                               # model_params.h belongs to the model's .nnpa
 #
 # Set COLIBRY_SDK_PATH if the SDK is not at ~/colibryNPU_SDK.
 
@@ -64,7 +65,38 @@ else
 CFLAGS += -DEG_MODE=EG_MODE_RUN
 endif
 
-ifneq ($(MAKECMDGOALS),test)
+# Model check. model_params.h holds the output quantization of one bitstream and
+# its md5 (training/gen_model_params.py --nnpa). "make all" stops if that file has
+# changed since, and "make nnpa" refuses to flash another bitstream, so the
+# firmware never decodes a model with the scale of another one. force_model=1
+# skips the check (e.g. to flash a bitstream under test).
+MODEL_NNPA := $(shell sed -n 's/^\#define EG_MODEL_NNPA *"\([^"]*\)".*/\1/p' model_params.h)
+MODEL_MD5  := $(shell sed -n 's/^\#define EG_MODEL_NNPA_MD5 *"\([0-9a-f]*\)".*/\1/p' model_params.h)
+force_model ?= 0
+md5_of = $(firstword $(shell (md5sum "$(1)" 2>/dev/null || md5 -r "$(1)") 2>/dev/null))
+
+.PHONY: check_model check_bitstream
+check_model:
+ifeq ($(MODEL_MD5),)
+	@echo "check_model: model_params.h names no bitstream (regenerate it with training/gen_model_params.py --nnpa)"
+else ifeq ($(force_model),1)
+	@echo "check_model: skipped (force_model=1)"
+else
+	@test "$(call md5_of,../$(MODEL_NNPA))" = "$(MODEL_MD5)" \
+	  || { echo "check_model: FAILED: ../$(MODEL_NNPA) is not the bitstream of model_params.h (md5 $(MODEL_MD5)); regenerate model_params.h with training/gen_model_params.py, or force_model=1"; exit 1; }
+	@echo "check_model: OK, model_params.h belongs to ../$(MODEL_NNPA) (md5 $(MODEL_MD5))"
+endif
+
+check_bitstream:
+ifneq ($(force_model),1)
+ifneq ($(MODEL_MD5),)
+	@test "$(call md5_of,$(bitstream))" = "$(MODEL_MD5)" \
+	  || { echo "check_model: FAILED: $(bitstream) is not the model this firmware is built for ($(MODEL_NNPA), md5 $(MODEL_MD5)); regenerate model_params.h and rebuild, or force_model=1"; exit 1; }
+	@echo "check_model: OK, $(bitstream) is the model of model_params.h"
+endif
+endif
+
+ifeq ($(filter test check_model,$(MAKECMDGOALS)),)
 ifeq ($(wildcard ${COLIBRY_SDK_PATH}/riscv_runtime/runtime.mk),)
 $(error ColibryNPU SDK not found in ${COLIBRY_SDK_PATH}. Run: export COLIBRY_SDK_PATH=/path/to/colibryNPU_SDK)
 endif
@@ -75,6 +107,8 @@ ifeq ($(wildcard ${COLIBRY_SDK_PATH}/components_drivers/LIS2DW12/lis2dw12.c),)
 APP_SRCS := $(subst lis2dw12.c,lis2dw12.cpp,$(APP_SRCS))
 endif
 include ${COLIBRY_SDK_PATH}/riscv_runtime/runtime.mk
+all: check_model
+nnpa: check_bitstream
 endif
 
 custom:

@@ -203,9 +203,10 @@ Notes:
 
 | Resource | Value | Limit |
 |---|---|---|
-| Configuration (weights + program) | 18,112 bytes, 2 buffers of 16 kB | – |
-| Activations | 8 data buffers of 16 kB | – |
-| NNPA memory used | 10 of 40 buffers (160 kB) | 640 kB |
+| Parameters | 16,133 (15,552 weights + 581 biases): 63.0 kB in float32, 17.5 kB quantized (int8 weights, int32 biases) | – |
+| Configuration (weights, biases, layer settings) | 18,112 bytes = 17.7 kB (1,132 words of 16 bytes), 2 buffers of 16 kB | – |
+| Peak activations | 115,200 bytes = 112.5 kB (7,200 words), 8 buffers of 16 kB | – |
+| NNPA memory used | 130.2 kB; 10 of 40 buffers allocated (160 kB) | 640 kB |
 | Cycles per inference | 1,269,976 | – |
 | Latency | 31.7 ms at 40 MHz (6.35 ms at 200 MHz) | – |
 | Energy per inference | 68.7 µJ | – |

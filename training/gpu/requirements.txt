@@ -5,6 +5,7 @@
 torch>=2.5.1,<2.9          # upper bound required by aidge-interop-torch 0.10.1
 numpy
 pillow
+matplotlib                 # figures (EdgeGuard.ipynb, plot_results.py)
 onnx
 onnxsim                    # folds padding into convolutions (the NNPA compiler rejects Pad)
 onnxscript

@@ -76,6 +76,10 @@ uv venv --python 3.12 .venv-gpu
 uv pip install --python .venv-gpu -r training/gpu/requirements.txt
 ```
 
+`requirements-lock.txt` pins the exact versions of the environment
+`EdgeGuard.ipynb` was run in (Linux x86_64); use it instead of
+`requirements.txt` to reproduce that environment.
+
 Check that PyTorch sees the GPU (prints `True` and the GPU name):
 
 ```bash
@@ -91,12 +95,13 @@ uv pip install -r requirements.txt
 
 **Aidge export to ColibryNPU.** The `aidge_export_colibry` package is not on
 PyPI. Install it into `.venv-gpu` from the ASYGN GitLab repository
-(`gitlab.eclipse.org/eclipse/aidge/aidge_export_colibry`, access granted by
-ASYGN), for example from a local clone:
+(`gitlab.eclipse.org/eclipse/aidge/aidge_export_colibry`):
 
 ```bash
-uv pip install --python .venv-gpu -e ../aidge_export_colibry
+uv pip install --python .venv-gpu git+https://gitlab.eclipse.org/eclipse/aidge/aidge_export_colibry.git
 ```
+
+or, from a local clone, `uv pip install --python .venv-gpu -e ../aidge_export_colibry`.
 
 Without it, everything else works (training, Aidge quantization, metrics);
 only the `.nnpa` export by Aidge is skipped. The TFLite route (step 6) always

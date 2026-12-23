@@ -347,6 +347,12 @@ static void print_nnpa_info(void) {
   unsigned model_id = (unsigned)(*(volatile const uint32_t *)NNPAMEM_BASE_ADDR & 0xFFFFu);
   NNPA_reg->nnpa_control.fields.cpu_mem_access = access;
   eg_model_id = model_id;
+#ifdef EG_MODEL_ID
+  /* The output scale in model_params.h belongs to one bitstream: warn if flash holds another */
+  if (model_id != (EG_MODEL_ID & 0xFFFFu))
+    printf("EG_MODEL_MISMATCH flash=0x%04x firmware=0x%04x (%s): flash the model of model_params.h\n",
+           model_id, (unsigned)(EG_MODEL_ID & 0xFFFFu), EG_MODEL_NAME);
+#endif
   printf("EG_NNPA model_id=0x%04x model_size=%u input_size=%u data_size=%u ifmap=0x%08x ofmap=0x%08x "
          "input_addr=%u output_addr=%u\n",
          model_id, NNPA_reg->rd_model_size.word, NNPA_reg->rd_input_size.word,

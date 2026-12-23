@@ -290,11 +290,17 @@ Example with `eg_s`:
 
 ```bash
 uv run python training/evaluate.py --model results/archs/eg_s/eg_s_uint8.tflite --thresholds 0.5,0.6
+uv run python training/gen_model_params.py results/archs/eg_s/eg_s_uint8.tflite --nnpa results/archs/eg_s/eg_s_uint8.tflite.nnpa
 uv run make -C firmware nnpa bitstream=../results/archs/eg_s/eg_s_uint8.tflite.nnpa
 ```
 
-Then verify the output layout (section 5) with the new `.tflite`, regenerate
-`firmware/model_params.h` with `training/gen_model_params.py`, set
+`firmware/model_params.h` holds the output quantization, the md5 and the model
+ID of one bitstream. `make nnpa` refuses to flash another bitstream and
+`make all` stops if the bitstream has changed (`check_model: FAILED`): generate
+`model_params.h` first, as above (`force_model=1` skips the check, for a test).
+At boot the firmware also prints `EG_MODEL_MISMATCH` if the model in flash is
+not the one it was built for. Then verify the output layout (section 5) with
+the new `.tflite`, set
 `EG_SCORE_THRESHOLD` to the model's `chosen_threshold`
 (`results/archs/<arch>/metrics.json`) and rebuild the firmware. Training a new
 model is described in [`training/gpu/README.md`](../training/gpu/README.md).

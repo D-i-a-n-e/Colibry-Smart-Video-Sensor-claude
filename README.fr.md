@@ -41,7 +41,7 @@ Configuration finale : modèle Aidge 8 bits, 15 img/s, 40 MHz, cœur à 0,8 V.
 |---|---|
 | Détection, images de test du projet (111 images, 211 personnes, IoU ≥ 0,5) | F1 0,816 (précision 0,902, rappel 0,744), modèle déployé avec le post-traitement du firmware |
 | Quantification | F1 de test : FP32 0,822, Aidge 8 bits 0,816, TFLite uint8 0,831 ; inférence sur la carte à 2 LSB près d'Aidge sur PC |
-| Ressources NNPA (compilateur) | 18 ko de configuration, 160 ko sur 640 ko de mémoire, 1,27 M cycles, 68,7 µJ par inférence |
+| Ressources NNPA (compilateur) | 130,2 ko sur 640 ko de mémoire (configuration 17,7 ko + pic d'activations 112,5 ko), 1,27 M cycles, 68,7 µJ par inférence |
 
 ![Précision en fonction de l'énergie des 8 architectures comparées](docs/figures/accuracy_vs_energy.png)
 
@@ -55,7 +55,7 @@ Détails : [modèle](docs/model.md) · [évaluation](docs/evaluation.md) ·
 | Entraînement FP32 | entraînement PyTorch sur COCO 2017 complet converti en 160×120 niveaux de gris (41 254 images, 150 époques), 8 architectures comparées ; modèles importés dans Aidge comme dans l'exemple BikeCounter d'ASYGN (FP32 Aidge = PyTorch à 1e-5 près) | [`training/gpu/`](training/gpu/README.md) |
 | Quantification 8 bits avec Aidge et export | PTQ Aidge (8 bits par tenseur, écrêtage SIGMA5, première couche adaptée à l'entrée du NNPA `x − 128`) appliquée aux 8 architectures, journaux, métriques et graphes versionnés ; **bitstream déployé exporté avec `aidge_export_colibry` d'ASYGN** (ID de modèle `0x4934`) et vérifié sur la carte ; la route TFLite uint8 du même réseau est conservée comme contre-vérification | [`docs/model.md` §5](docs/model.md#5-quantization-and-export) |
 | Précision proche du FP32 | F1 de test : FP32 0,822 / PTQ Aidge 0,816 / uint8 TFLite 0,831 ; clips : Aidge 0,867 / TFLite 0,877 | [`docs/model.md` §6](docs/model.md#6-fp32--quantized--nnpa-comparison) |
-| Mémoire (poids + activations ≤ 640 ko), cycles, énergie par inférence | 160 ko, 1 269 976 cycles, 68,7 µJ (compilateur) | [`docs/model.md` §7](docs/model.md#7-nnpa-resources-compiler-estimates) |
+| Mémoire (poids + activations ≤ 640 ko), cycles, énergie par inférence | 130,2 ko (configuration 17,7 ko + activations 112,5 ko), 1 269 976 cycles, 68,7 µJ (compilateur) | [`docs/model.md` §7](docs/model.md#7-nnpa-resources-compiler-estimates) |
 | Sorties du modèle : classe, score, boîte englobante | score de présence d'une personne + boîte par cellule de la grille, décodés sur le RISC-V | [`docs/model.md` §1](docs/model.md#1-model-contract) |
 | Chaîne firmware : acquisition → inférence → post-traitement → BLE | caméra/ISP → NNPA → seuil, NMS, suivi, franchissement de ligne, comptage → annonce nRF52832 | [`docs/firmware.md`](docs/firmware.md) |
 | Mise en veille du RISC-V entre les inférences | veille profonde entre les images, veille pendant l'inférence, BLE par rafales (une cadence adaptative a été essayée puis abandonnée au profit de 15 img/s fixes) | [`docs/firmware.md` §6](docs/firmware.md#6-low-power-levels-make--lpn), [`docs/power.md`](docs/power.md) |
@@ -108,7 +108,7 @@ chaîne du modèle entraîné jusqu'aux résultats sur la carte (flux Aidge,
 
 ```bash
 uv venv --python 3.12 .venv-gpu
-uv pip install --python .venv-gpu -r training/gpu/requirements.txt jupyter
+uv pip install --python .venv-gpu -r training/gpu/requirements-lock.txt
 .venv-gpu/bin/jupyter lab EdgeGuard.ipynb
 ```
 
@@ -157,6 +157,20 @@ uv run make -C firmware toflash
 | [`docs/evaluation.md`](docs/evaluation.md) | jeux de données, protocoles d'évaluation, résultats, comparaison de modèles sur les clips, analyse des fuites de données |
 | [`docs/power.md`](docs/power.md) | versions basse consommation, temps mesurés, estimation de la consommation, procédure PPK2, autonomie |
 | [`training/gpu/README.md`](training/gpu/README.md) | entraînement GPU, comparaison d'architectures et flux Aidge |
+
+## Données et licences
+
+- **Données du projet** (`dataset/`) : les 111 images fixes et les 243 clips de
+  la carte ont été enregistrés et annotés par l'équipe ; toutes les personnes
+  filmées ont donné leur accord pour la publication des enregistrements.
+- **COCO** (entraînement, et les 300 images de calibration de
+  `results/archs/*/calib.npz`) : images du [jeu COCO](https://cocodataset.org/),
+  converties en 160 × 120 niveaux de gris. Les annotations sont sous licence
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ; les images gardent
+  leurs licences Flickr ([conditions d'utilisation COCO](https://cocodataset.org/#termsofuse)).
+- **Logiciels** : Aidge et `aidge_export_colibry` sont des projets Eclipse Aidge
+  (EPL-2.0) ; le SDK ColibryNPU et `colibry-npu` appartiennent à ASYGN, sous leur
+  propre licence, et ne sont pas inclus dans ce dépôt.
 
 ## Limites connues et pistes d'amélioration
 
