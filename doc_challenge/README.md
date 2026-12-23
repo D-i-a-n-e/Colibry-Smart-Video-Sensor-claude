@@ -1,6 +1,6 @@
 # Challenge documents
 
-Public documents of the **AIDGE Challenge 2026** (CEA and Embedded France),
+Documents of the **AIDGE Challenge 2026** (CEA and Embedded France),
 inter-school challenge on embedded AI with Aidge.
 
 | File | Content |
