@@ -32,7 +32,7 @@ Final configuration: Aidge 8-bit model, 15 fps, 40 MHz, 0.8 V core.
 
 | Criterion (challenge) | Result |
 |---|---|
-| **Performance**: entry/exit counting on the board, 100 annotated clips, 159 crossings | count accuracy **0.956**, crossing F1 **0.945** (95 % CI 0.900–0.981; precision 0.967, recall 0.925), 95 / 100 clips exact ([evaluation](docs/evaluation.md#live-results-on-the-board)) |
+| **Performance**: entry/exit counting on the board, 100 annotated clips, 159 crossings | count accuracy **0.956**, crossing F1 **0.945** (95 % CI 0.901–0.981; precision 0.967, recall 0.925), 95 / 100 clips exact ([evaluation](docs/evaluation.md#live-results-on-the-board)) |
 | **Frame rate**: images acquired and processed per second | **15.03 fps** measured on the board during the 100 clips (bench firmware), 0.09 % of frames skipped; 13.8 fps measured in the low-power build ([power](docs/power.md#final-frame-rate-15-fps)) |
 | **Power**: average power of the whole board | **2.05–2.20 mW** at 15 fps: battery current 0.555–0.595 mA at 3.7 V ([power](docs/power.md#measured-battery-current-at-15-fps)) |
 
@@ -75,6 +75,7 @@ Details: [model](docs/model.md) · [evaluation](docs/evaluation.md) ·
 
 | Path | Content |
 |---|---|
+| [`EdgeGuard.ipynb`](EdgeGuard.ipynb) | **demonstration notebook**: data, FP32 model, Aidge quantization and export, evaluation with the firmware post-processing, results recorded on the board, deployment commands |
 | [`firmware/`](firmware) | board firmware (C): main loop, post-processing, background model, configuration, low-power builds, host unit tests |
 | [`model/`](model/README.md) | deployed model (`.tflite` and compiled `.nnpa`), legacy models |
 | [`training/`](training) | dataset preparation, Keras training and export, evaluation with the firmware C code, format comparison, firmware parameter generation |
@@ -98,6 +99,16 @@ git clone https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor.git
 cd Colibry-Smart-Video-Sensor
 uv venv --python 3.12
 uv pip install -r requirements.txt
+```
+
+**Demonstration notebook.** [`EdgeGuard.ipynb`](EdgeGuard.ipynb) reproduces the
+chain from the trained model to the board results (Aidge flow, evaluation, clip
+results) without the board, in a few minutes on a CPU:
+
+```bash
+uv venv --python 3.12 .venv-gpu
+uv pip install --python .venv-gpu -r training/gpu/requirements.txt jupyter
+.venv-gpu/bin/jupyter lab EdgeGuard.ipynb
 ```
 
 Host tests and model evaluation (no board needed). The deployed model is the

@@ -96,8 +96,8 @@ All people filmed gave their consent for the recordings to be published.
 
 **Final configuration (15 fps, Aidge, 40 MHz, bench firmware with the UART
 log and preview):** 100 clips, 25 min. 95 / 100 clips
-exactly counted; F1 0.945, 95 % CI [0.900, 0.981] (bootstrap over clips);
-count accuracy 0.956 [0.913, 0.989]. Board rate 15.03 fps on average
+exactly counted; F1 0.945, 95 % CI [0.901, 0.981] (bootstrap over clips, 2000 resamples, seed 0, `EdgeGuard.ipynb`);
+count accuracy 0.956 [0.912, 0.989]. Board rate 15.03 fps on average
 (14.89–15.09), 0.09 % of frames skipped (max 2.4 % in one clip). Of the 5
 wrong clips, 4 have only missed crossings and 1 a crossing counted in the
 wrong direction; 9 clips have no crossing and none of them got a count.

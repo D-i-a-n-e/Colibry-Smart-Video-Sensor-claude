@@ -33,7 +33,7 @@ Configuration finale : modèle Aidge 8 bits, 15 img/s, 40 MHz, cœur à 0,8 V.
 
 | Critère (sujet) | Résultat |
 |---|---|
-| **Performance** : comptage des entrées/sorties sur la carte, 100 clips annotés, 159 passages | exactitude du comptage **0,956**, F1 des passages **0,945** (IC 95 % 0,900–0,981 ; précision 0,967, rappel 0,925), 95 clips exacts sur 100 ([évaluation](docs/evaluation.md#live-results-on-the-board)) |
+| **Performance** : comptage des entrées/sorties sur la carte, 100 clips annotés, 159 passages | exactitude du comptage **0,956**, F1 des passages **0,945** (IC 95 % 0,901–0,981 ; précision 0,967, rappel 0,925), 95 clips exacts sur 100 ([évaluation](docs/evaluation.md#live-results-on-the-board)) |
 | **Cadence** : images acquises et traitées par seconde | **15,03 img/s** mesurées sur la carte pendant les 100 clips (firmware de mise au point), 0,09 % d'images ignorées ; 13,8 img/s mesurées dans la version basse consommation ([consommation](docs/power.md#final-frame-rate-15-fps)) |
 | **Consommation** : puissance moyenne de la carte entière | **2,05–2,20 mW** à 15 img/s : courant batterie 0,555–0,595 mA sous 3,7 V ([consommation](docs/power.md#measured-battery-current-at-15-fps)) |
 
@@ -76,6 +76,7 @@ Détails : [modèle](docs/model.md) · [évaluation](docs/evaluation.md) ·
 
 | Chemin | Contenu |
 |---|---|
+| [`EdgeGuard.ipynb`](EdgeGuard.ipynb) | **notebook de démonstration** : données, modèle FP32, quantification et export Aidge, évaluation avec le post-traitement du firmware, résultats enregistrés sur la carte, commandes de déploiement |
 | [`firmware/`](firmware) | firmware de la carte (C) : boucle principale, post-traitement, modèle de fond, configuration, versions basse consommation, tests unitaires sur PC |
 | [`model/`](model/README.md) | modèle déployé (`.tflite` et `.nnpa` compilé), anciens modèles |
 | [`training/`](training) | préparation des données, entraînement et export Keras, évaluation avec le code C du firmware, comparaison des formats, génération des paramètres du firmware |
@@ -99,6 +100,16 @@ git clone https://github.com/D-i-a-n-e/Colibry-Smart-Video-Sensor.git
 cd Colibry-Smart-Video-Sensor
 uv venv --python 3.12
 uv pip install -r requirements.txt
+```
+
+**Notebook de démonstration.** [`EdgeGuard.ipynb`](EdgeGuard.ipynb) reproduit la
+chaîne du modèle entraîné jusqu'aux résultats sur la carte (flux Aidge,
+évaluation, résultats des clips) sans la carte, en quelques minutes sur CPU :
+
+```bash
+uv venv --python 3.12 .venv-gpu
+uv pip install --python .venv-gpu -r training/gpu/requirements.txt jupyter
+.venv-gpu/bin/jupyter lab EdgeGuard.ipynb
 ```
 
 Tests sur PC et évaluation du modèle (sans la carte). Le modèle déployé est
