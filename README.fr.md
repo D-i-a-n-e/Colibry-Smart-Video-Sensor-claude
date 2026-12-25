@@ -115,9 +115,9 @@ uv pip install --python .venv-gpu --no-deps git+https://gitlab.eclipse.org/eclip
 .venv-gpu/bin/jupyter lab EdgeGuard.ipynb
 ```
 
-La dernière commande installe `aidge_export_colibry` d'ASYGN depuis le dépôt
-GitLab d'Eclipse Aidge, au commit avec lequel le bitstream exporté est identique
-au `model/edgeguard_v3_aidge.nnpa` déployé. L'introduction du notebook liste
+La dernière commande installe `aidge_export_colibry` d'ASYGN, qui exporte le
+modèle quantifié au format `.nnpa` du NNPA, depuis le dépôt GitLab d'Eclipse
+Aidge. L'introduction du notebook liste
 tous les prérequis.
 
 Tests sur PC et évaluation du modèle (sans la carte). Le modèle déployé est
