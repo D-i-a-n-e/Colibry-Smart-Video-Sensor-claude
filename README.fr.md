@@ -104,7 +104,9 @@ uv pip install -r requirements.txt
 
 **Notebook de démonstration.** [`EdgeGuard.ipynb`](EdgeGuard.ipynb) reproduit la
 chaîne du modèle entraîné jusqu'aux résultats sur la carte (flux Aidge,
-évaluation, résultats des clips) sans la carte, en quelques minutes sur CPU :
+évaluation, résultats des clips) sans la carte, en quelques minutes sur CPU. Il faut Linux
+x86_64 (ou Windows avec WSL 2 : Aidge n'a pas de paquets macOS), un compilateur C
+et un accès à gitlab.eclipse.org :
 
 ```bash
 uv venv --python 3.12 .venv-gpu
@@ -113,11 +115,10 @@ uv pip install --python .venv-gpu --no-deps git+https://gitlab.eclipse.org/eclip
 .venv-gpu/bin/jupyter lab EdgeGuard.ipynb
 ```
 
-La deuxième commande installe `aidge_export_colibry` d'ASYGN (export Aidge vers
-`.nnpa`, absent de PyPI ; gitlab.eclipse.org doit être accessible). Avec lui, le
-notebook exporte le bitstream et vérifie qu'il est identique au
-`model/edgeguard_v3_aidge.nnpa` déployé ; sans lui, toutes les autres étapes
-s'exécutent.
+La dernière commande installe `aidge_export_colibry` d'ASYGN depuis le dépôt
+GitLab d'Eclipse Aidge, au commit avec lequel le bitstream exporté est identique
+au `model/edgeguard_v3_aidge.nnpa` déployé. L'introduction du notebook liste
+tous les prérequis.
 
 Tests sur PC et évaluation du modèle (sans la carte). Le modèle déployé est
 celui d'Aidge et tourne dans l'environnement GPU ([`training/gpu/`](training/gpu/README.md)) ;
